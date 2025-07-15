@@ -1,0 +1,316 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { usePathname } from "next/navigation";
+import { useSession } from "next-auth/react";
+import toast from "react-hot-toast";
+import SidebarSkeleton from "@/app/components/skeletons/SidebarSkeleton";
+
+const menuItems = [
+  { name: "Onboarding", icon: "/rocket_launch.svg", href: "/onboarding" },
+  { type: "divider" },
+  { name: "Home", icon: "/home.svg", href: "/dashboard" },
+  { name: "Users", icon: "/users.svg", href: "/users" },
+];
+
+export default function Sidebar() {
+  const [isLoading, setIsLoading] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(true);
+  const [showFeedbackModal, setShowFeedbackModal] = useState(false);
+  const [feedbackText, setFeedbackText] = useState("");
+  const [feedbackType, setFeedbackType] = useState("other");
+  const [isSending, setIsSending] = useState(false);
+  const pathname = usePathname();
+  const { data: session, status } = useSession();
+
+  useEffect(() => {
+    // Check session storage on initial load
+    if (typeof window !== "undefined") {
+      const stored = sessionStorage.getItem("sidebarExpanded");
+      if (stored !== null) {
+        setIsExpanded(stored === "true");
+      }
+      // Add a small delay to allow for smooth animation
+      setTimeout(() => {
+        setIsLoading(false);
+      }, 100);
+    }
+  }, []);
+
+  // Add effect to save state changes
+  useEffect(() => {
+    if (!isLoading && typeof window !== "undefined") {
+      sessionStorage.setItem("sidebarExpanded", isExpanded);
+    }
+  }, [isExpanded, isLoading]);
+
+  // Show skeleton while loading or session is loading
+  if (isLoading || status === "loading") {
+    return <SidebarSkeleton />;
+  }
+
+  const sidebarWidth = isExpanded ? "w-64" : "w-17";
+
+  const handleFeedbackSubmit = async (e) => {
+    e.preventDefault();
+    if (!feedbackText.trim()) {
+      toast.error("Please enter your feedback");
+      return;
+    }
+
+    setIsSending(true);
+    try {
+      const response = await fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          feedback: feedbackText,
+          type: feedbackType,
+        }),
+      });
+
+      if (response.ok) {
+        toast.success("Thank you for your feedback!");
+        setFeedbackText("");
+        setFeedbackType("other");
+        setShowFeedbackModal(false);
+      } else {
+        throw new Error("Failed to send feedback");
+      }
+    } catch (error) {
+      toast.error("Failed to send feedback. Please try again.");
+    } finally {
+      setIsSending(false);
+    }
+  };
+
+  const handleModalClick = (e) => {
+    // Only close if clicking the backdrop, not the modal content
+    if (e.target === e.currentTarget) {
+      setShowFeedbackModal(false);
+    }
+  };
+
+  return (
+    <>
+      <aside
+        className={`h-screen bg-[#1A1B1B] transition-all duration-300 ${sidebarWidth} fixed left-0 top-0 z-40 border-r border-white/10`}
+      >
+        <div className="flex flex-col h-full">
+          <div className="flex items-center justify-between p-3 border-b border-gray-200 dark:border-gray-700">
+            {isExpanded && (
+              <Image
+                src="/logo.svg"
+                alt="Logo"
+                width={24}
+                height={24}
+                className="object-contain"
+              />
+            )}
+            <button
+              onClick={() => setIsExpanded(!isExpanded)}
+              className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
+            >
+              <svg
+                className="w-6 h-6"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                {isExpanded ? (
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M11 19l-7-7 7-7m8 14l-7-7 7-7"
+                  />
+                ) : (
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M13 5l7 7-7 7M5 5l7 7-7 7"
+                  />
+                )}
+              </svg>
+            </button>
+          </div>
+
+          <nav className="flex-1 overflow-hidden p-4">
+            <ul className="space-y-2">
+              {menuItems.map((item, index) =>
+                item.type === "divider" ? (
+                  <li key={`divider-${index}`} className="my-4">
+                    <hr className="border-gray-200 dark:border-gray-700" />
+                  </li>
+                ) : (
+                  <li key={item.name}>
+                    <Link
+                      href={item.href}
+                      className={`flex items-center p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 ${
+                        pathname === item.href
+                          ? "bg-gray-100 dark:bg-gray-700"
+                          : ""
+                      } ${isExpanded ? "pl-4" : "justify-center"}`}
+                    >
+                      <div className="w-6 h-6 relative flex-shrink-0">
+                        <Image
+                          src={item.icon}
+                          alt={item.name}
+                          width={24}
+                          height={24}
+                          className="object-contain filter brightness-0 invert"
+                        />
+                      </div>
+                      {isExpanded && (
+                        <span className="ml-3 whitespace-nowrap">
+                          {item.name}
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                )
+              )}
+            </ul>
+          </nav>
+
+          {/* Bottom Actions */}
+          <div className="mt-auto p-4 border-t border-gray-200 dark:border-gray-700">
+            <div className="space-y-2">
+              <Link
+                href="/settings"
+                className={`flex items-center p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 ${
+                  pathname === "/settings" ? "bg-gray-100 dark:bg-gray-700" : ""
+                } ${isExpanded ? "pl-4" : "justify-center"}`}
+              >
+                <div className="w-6 h-6 relative flex-shrink-0">
+                  <Image
+                    src="/settings.svg"
+                    alt="Settings"
+                    width={24}
+                    height={24}
+                    className="object-contain filter brightness-0 invert"
+                  />
+                </div>
+                {isExpanded && (
+                  <span className="ml-3 whitespace-nowrap">Settings</span>
+                )}
+              </Link>
+
+              <button
+                onClick={() => setShowFeedbackModal(true)}
+                className={`w-full flex items-center p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 ${
+                  isExpanded ? "pl-4" : "justify-center"
+                }`}
+              >
+                <div className="w-6 h-6 relative flex-shrink-0">
+                  <Image
+                    src="/feedback.svg"
+                    alt="Feedback"
+                    width={24}
+                    height={24}
+                    className="object-contain filter brightness-0 invert"
+                  />
+                </div>
+                {isExpanded && (
+                  <span className="ml-3 whitespace-nowrap">Feedback</span>
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* User Profile Section */}
+          <div className="p-4 border-t border-gray-200 dark:border-gray-700">
+            {session?.user && (
+              <div className="flex items-center gap-3">
+                {session.user.image && (
+                  <div className="w-8 h-8 relative rounded-full overflow-hidden flex-shrink-0">
+                    <Image
+                      src={session.user.image}
+                      alt="Profile"
+                      width={32}
+                      height={32}
+                      className="object-cover"
+                    />
+                  </div>
+                )}
+                {isExpanded && (
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium truncate">
+                      {session.user.name}
+                    </p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                      {session.user.email}
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </aside>
+
+      {/* Feedback Modal */}
+      {showFeedbackModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+          onClick={handleModalClick}
+        >
+          <div
+            className="bg-[#1A1B1B] rounded-lg p-6 max-w-md w-full mx-4 border border-white/10"
+            onClick={(e) => e.stopPropagation()} // Prevent clicks inside modal from closing
+          >
+            <h2 className="text-xl font-semibold mb-4 text-white">
+              Send Feedback
+            </h2>
+            <form onSubmit={handleFeedbackSubmit}>
+              <div className="mb-4">
+                <label className="block text-sm font-medium text-gray-400 mb-2">
+                  Feedback Type
+                </label>
+                <select
+                  value={feedbackType}
+                  onChange={(e) => setFeedbackType(e.target.value)}
+                  className="w-full bg-[#2A2A2B] text-white px-4 py-2 rounded-lg border border-white/10 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="bug">Bug Report</option>
+                  <option value="feature">Feature Request</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              <textarea
+                value={feedbackText}
+                onChange={(e) => setFeedbackText(e.target.value)}
+                placeholder="Tell us what you think..."
+                className="w-full h-32 p-3 bg-[#2A2A2B] text-white border border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 mb-4"
+                disabled={isSending}
+              />
+              <div className="flex justify-end space-x-3">
+                <button
+                  type="button"
+                  onClick={() => setShowFeedbackModal(false)}
+                  className="px-4 py-2 text-gray-400 hover:text-white hover:bg-[#2A2A2B] rounded-lg transition-colors"
+                  disabled={isSending}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors"
+                  disabled={isSending}
+                >
+                  {isSending ? "Sending..." : "Send Feedback"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Spacer div */}
+      <div className={`transition-all duration-300 ${sidebarWidth}`} />
+    </>
+  );
+}
