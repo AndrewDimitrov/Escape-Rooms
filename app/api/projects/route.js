@@ -2,13 +2,13 @@ import { auth } from "@/lib/auth";
 import { NextResponse } from "next/server";
 import connectMongo from "@/lib/mongoose";
 import Project from "@/models/Project";
+import User from "@/models/User";
 import crypto from "crypto";
 
 // URL validation helper
 const validateUrl = (url) => {
   try {
     const parsedUrl = new URL(url);
-
     // Check if it's localhost or IP
     const hostname = parsedUrl.hostname;
     if (
@@ -18,7 +18,6 @@ const validateUrl = (url) => {
     ) {
       return parsedUrl.protocol === "http:";
     }
-
     // For all other URLs, require HTTPS
     return parsedUrl.protocol === "https:";
   } catch (e) {
@@ -26,7 +25,7 @@ const validateUrl = (url) => {
   }
 };
 
-export async function GET(request) {
+export async function GET() {
   try {
     const session = await auth();
     if (!session?.user) {
@@ -35,15 +34,30 @@ export async function GET(request) {
 
     await connectMongo();
 
-    // Find all projects for the user
-    const projects = await Project.find({ user: session.user.id });
+    // Find all projects where the user is a member
+    const projects = await Project.find({
+      "members.user": session.user.id,
+    })
+      .populate({
+        path: "members.user",
+        model: User,
+        select: "name email image",
+      })
+      .lean();
 
-    // Transform projects to plain objects
-    const transformedProjects = projects.map((project) => ({
+    // Transform MongoDB objects to plain objects
+    const serializedProjects = projects.map((project) => ({
       id: project._id.toString(),
       websiteUrl: project.websiteUrl,
       settings: project.settings,
       embedToken: project.embedToken,
+      members: project.members.map((member) => ({
+        ...member,
+        user: {
+          ...member.user,
+          _id: member.user._id.toString(),
+        },
+      })),
       coupons: project.coupons.map((coupon) => ({
         id: coupon._id.toString(),
         code: coupon.code,
@@ -52,9 +66,21 @@ export async function GET(request) {
         isUsed: coupon.isUsed,
         usedAt: coupon.usedAt,
       })),
+      inviteTokens: project.inviteTokens
+        ? project.inviteTokens.map((token) => ({
+            ...token,
+            _id: token._id.toString(),
+            inviterId: token.inviterId.toString(),
+            usedBy: token.usedBy ? token.usedBy.toString() : null,
+            expiresAt: token.expiresAt.toISOString(),
+            usedAt: token.usedAt ? token.usedAt.toISOString() : null,
+          }))
+        : [],
+      createdAt: project.createdAt.toISOString(),
+      updatedAt: project.updatedAt.toISOString(),
     }));
 
-    return NextResponse.json(transformedProjects);
+    return NextResponse.json({ projects: serializedProjects });
   } catch (error) {
     console.error("Error fetching projects:", error);
     return NextResponse.json(
@@ -72,13 +98,8 @@ export async function POST(request) {
     }
 
     await connectMongo();
-    const {
-      websiteUrl,
-      exitIntentEnabled,
-      timeSpentEnabled,
-      timeSpentSeconds,
-      coupon,
-    } = await request.json();
+
+    const { websiteUrl, settings } = await request.json();
 
     // Validate required fields
     if (!websiteUrl) {
@@ -99,10 +120,23 @@ export async function POST(request) {
       );
     }
 
+    // Check if user already has a project
+    const existingProject = await Project.findOne({
+      "members.user": session.user.id,
+    });
+
+    if (existingProject) {
+      return NextResponse.json(
+        { error: "You already have a project" },
+        { status: 400 }
+      );
+    }
+
     // Validate time spent settings if enabled
     if (
-      timeSpentEnabled &&
-      (typeof timeSpentSeconds !== "number" || timeSpentSeconds < 0)
+      settings?.timeSpentEnabled &&
+      (typeof settings.timeSpentSeconds !== "number" ||
+        settings.timeSpentSeconds < 0)
     ) {
       return NextResponse.json(
         { error: "Time spent must be a positive number" },
@@ -110,52 +144,52 @@ export async function POST(request) {
       );
     }
 
-    // Validate coupon data
-    if (
-      !coupon ||
-      !coupon.code ||
-      !coupon.discountPercentage ||
-      !coupon.expiresAt
-    ) {
-      return NextResponse.json(
-        { error: "Invalid coupon data" },
-        { status: 400 }
-      );
-    }
-
-    // Generate a unique embed token
-    const embedToken = crypto.randomUUID();
-
-    // Create new project with initial coupon
-    const project = new Project({
+    // Create new project
+    const project = await Project.create({
       user: session.user.id,
       websiteUrl,
       settings: {
-        timeSpentEnabled,
-        timeSpentSeconds,
-        exitIntentEnabled,
+        timeSpentEnabled: settings?.timeSpentEnabled ?? false,
+        timeSpentSeconds: settings?.timeSpentSeconds ?? 300,
+        exitIntentEnabled: settings?.exitIntentEnabled ?? true,
+        discountPercentage: settings?.discountPercentage ?? 15,
+        couponExpiryDays: settings?.couponExpiryDays ?? 7,
       },
-      embedToken,
-      coupons: [
+      embedToken: crypto.randomUUID(),
+      members: [
         {
-          code: coupon.code,
-          discountPercentage: coupon.discountPercentage,
-          expiresAt: coupon.expiresAt,
+          user: session.user.id,
+          role: "owner",
+          addedAt: new Date(),
         },
       ],
     });
 
-    await project.save();
+    // Populate member details
+    await project.populate({
+      path: "members.user",
+      model: User,
+      select: "name email image",
+    });
+
+    // Transform response
+    const serializedProject = {
+      id: project._id.toString(),
+      websiteUrl: project.websiteUrl,
+      settings: project.settings,
+      embedToken: project.embedToken,
+      members: project.members.map((member) => ({
+        ...member,
+        user: {
+          ...member.user.toObject(),
+          _id: member.user._id.toString(),
+        },
+      })),
+    };
 
     return NextResponse.json({
       success: true,
-      project: {
-        id: project._id.toString(),
-        websiteUrl: project.websiteUrl,
-        settings: project.settings,
-        embedToken: project.embedToken,
-        coupon: project.coupons[0],
-      },
+      project: serializedProject,
     });
   } catch (error) {
     console.error("Error creating project:", error);
@@ -169,29 +203,52 @@ export async function POST(request) {
 export async function PATCH(request) {
   try {
     const session = await auth();
-    if (!session) {
+    if (!session?.user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const data = await request.json();
     await connectMongo();
 
-    const user = await User.findOne({ email: session.user.email });
-    const project = await Project.findOne({ userId: user._id });
+    // Find project where user is a member
+    const project = await Project.findOne({
+      "members.user": session.user.id,
+    });
 
     if (!project) {
       return NextResponse.json({ error: "Project not found" }, { status: 404 });
     }
 
+    // Only allow updating certain fields
+    const allowedUpdates = ["websiteUrl", "settings"];
+    const updates = {};
+    for (const key of allowedUpdates) {
+      if (key in data) {
+        updates[key] = data[key];
+      }
+    }
+
     // Update project with new data
-    Object.assign(project, data);
+    Object.assign(project, updates);
     await project.save();
 
-    return NextResponse.json(project);
+    // Transform response
+    const serializedProject = {
+      id: project._id.toString(),
+      websiteUrl: project.websiteUrl,
+      settings: project.settings,
+      embedToken: project.embedToken,
+      members: project.members.map((member) => ({
+        ...member,
+        user: member.user.toString(),
+      })),
+    };
+
+    return NextResponse.json({ success: true, project: serializedProject });
   } catch (error) {
     console.error("Error updating project:", error);
     return NextResponse.json(
-      { error: "Failed to update project" },
+      { error: error.message || "Failed to update project" },
       { status: 500 }
     );
   }

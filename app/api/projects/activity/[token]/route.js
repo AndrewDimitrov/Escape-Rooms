@@ -107,7 +107,6 @@ export async function POST(request, { params }) {
     );
   }
 }
-
 // Handle preflight requests
 export async function OPTIONS(request) {
   const headersList = await headers();

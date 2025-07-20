@@ -9,10 +9,10 @@ import toast from "react-hot-toast";
 import SidebarSkeleton from "@/app/components/skeletons/SidebarSkeleton";
 
 const menuItems = [
-  { name: "Onboarding", icon: "/rocket_launch.svg", href: "/onboarding" },
+  { name: "Onboarding", icon: "/rocket.svg", href: "/onboarding" },
   { type: "divider" },
   { name: "Home", icon: "/home.svg", href: "/dashboard" },
-  { name: "Users", icon: "/users.svg", href: "/users" },
+  { name: "Team", icon: "/team.svg", href: "/team" },
 ];
 
 export default function Sidebar() {
@@ -26,23 +26,21 @@ export default function Sidebar() {
   const { data: session, status } = useSession();
 
   useEffect(() => {
-    // Check session storage on initial load
+    // Check local storage on initial load
     if (typeof window !== "undefined") {
-      const stored = sessionStorage.getItem("sidebarExpanded");
+      const stored = localStorage.getItem("sidebarExpanded");
       if (stored !== null) {
         setIsExpanded(stored === "true");
       }
-      // Add a small delay to allow for smooth animation
-      setTimeout(() => {
-        setIsLoading(false);
-      }, 100);
+      // Remove the delay since we're using visibility to handle the transition
+      setIsLoading(false);
     }
   }, []);
 
   // Add effect to save state changes
   useEffect(() => {
     if (!isLoading && typeof window !== "undefined") {
-      sessionStorage.setItem("sidebarExpanded", isExpanded);
+      localStorage.setItem("sidebarExpanded", isExpanded);
     }
   }, [isExpanded, isLoading]);
 

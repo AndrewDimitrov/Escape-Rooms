@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { auth } from "@/lib/auth";
 import Header from "@/components/Header";
-import PopupGame from "@/components/PopupGame";
 import FeatureCard from "@/components/FeatureCard";
 import StatCard from "@/components/StatCard";
 
@@ -30,12 +29,12 @@ export default async function Home() {
               <h1 className="text-5xl md:text-6xl font-bold text-white mb-6 leading-tight">
                 Boost Your Escape Room's
                 <span className="text-blue-500"> Conversion Rate</span>
-        </h1>
+              </h1>
               <p className="text-xl text-gray-400 mb-8">
                 Turn leaving visitors into customers with our innovative
                 exit-intent game system. Offer engaging mini escape rooms that
                 reward potential customers with discount codes.
-        </p>
+              </p>
               <div className="flex gap-4">
                 <Link
                   href="/signup"
@@ -43,18 +42,18 @@ export default async function Home() {
                 >
                   Start Free Trial
                 </Link>
-          <Link
+                <Link
                   href="#demo"
                   className="px-8 py-3 bg-white/10 text-white font-medium rounded-lg hover:bg-white/20 transition-all duration-200 hover:scale-105 backdrop-blur-sm"
-          >
+                >
                   See Demo
-          </Link>
-        </div>
-      </div>
+                </Link>
+              </div>
+            </div>
           </div>
         </section>
 
-      {/* Features Section */}
+        {/* Features Section */}
         <section id="features" className="py-16 px-4 bg-[#1A1A1B]">
           <div className="max-w-7xl mx-auto">
             <h2 className="text-3xl font-bold text-white text-center mb-12">
@@ -77,7 +76,7 @@ export default async function Home() {
                       strokeWidth={2}
                       d="M15 12H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"
                     />
-                </svg>
+                  </svg>
                 }
               />
               <FeatureCard
@@ -96,7 +95,7 @@ export default async function Home() {
                       strokeWidth={2}
                       d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"
                     />
-                </svg>
+                  </svg>
                 }
               />
               <FeatureCard
@@ -115,11 +114,11 @@ export default async function Home() {
                       strokeWidth={2}
                       d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
                     />
-                </svg>
+                  </svg>
                 }
               />
             </div>
-              </div>
+          </div>
         </section>
 
         {/* Stats Section */}
@@ -133,7 +132,7 @@ export default async function Home() {
               <StatCard number="5min+" text="Additional Time on Site" />
               <StatCard number="27%" text="Discount Code Usage" />
             </div>
-        </div>
+          </div>
         </section>
 
         {/* CTA Section */}
@@ -154,9 +153,6 @@ export default async function Home() {
             </Link>
           </div>
         </section>
-
-        {/* Popup Game Component */}
-        <PopupGame />
       </div>
     </main>
   );

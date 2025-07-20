@@ -1,3 +1,4 @@
+import { NextResponse } from "next/server";
 import connectMongo from "@/lib/mongoose";
 import Project from "@/models/Project";
 
@@ -11,14 +12,7 @@ export async function GET(request, { params }) {
     // Find project by embedToken
     const project = await Project.findOne({ embedToken: token });
     if (!project) {
-      return new Response("Project not found", { status: 404 });
-    }
-
-    // Get the first active coupon
-    const activeCoupons = project.getActiveCoupons();
-    const coupon = activeCoupons[0];
-    if (!coupon) {
-      return new Response("No active coupons found", { status: 404 });
+      return new NextResponse("Project not found", { status: 404 });
     }
 
     // Create the JavaScript code that will be embedded
@@ -27,15 +21,15 @@ export async function GET(request, { params }) {
         // First, verify the page load
         console.log('Escape Room script loaded...');
         
+        // Get server origin from script URL
+        const scriptElement = document.currentScript;
+        const scriptUrl = new URL(scriptElement.src);
+        const serverOrigin = scriptUrl.origin;
+
         ${
           !project.setupVerified
             ? `
         // Initial setup verification - only runs once
-        const scriptElement = document.currentScript;
-        const scriptUrl = new URL(scriptElement.src);
-        const serverOrigin = scriptUrl.origin;
-        
-        // Make verification request
         fetch(\`\${serverOrigin}/api/projects/activity/${token}\`, {
           method: 'POST',
           headers: {
@@ -92,76 +86,59 @@ export async function GET(request, { params }) {
             background: #1a1a1b;
             border-radius: 12px;
             padding: 20px;
-            width: 320px;
+            width: 600px;
+            height: 400px;
             color: white;
-            text-align: center;
             position: relative;
+            display: flex;
+            gap: 20px;
           }
 
-          .escalator {
-            width: 280px;
-            height: 200px;
-            margin: 20px auto;
-            background: #2a2a2b;
+          .game-area {
+            flex: 1;
+            border: 1px solid #333;
             border-radius: 8px;
             position: relative;
-            overflow: hidden;
-          }
-
-          .doors {
-            position: absolute;
-            top: 0;
-            width: 50%;
-            height: 100%;
-            background: #3a3a3b;
-            transition: transform 1s ease;
-          }
-
-          .door-left {
-            left: 0;
-            transform-origin: left;
-          }
-
-          .door-right {
-            right: 0;
-            transform-origin: right;
-          }
-
-          .doors.open .door-left {
-            transform: translateX(-100%);
-          }
-
-          .doors.open .door-right {
-            transform: translateX(100%);
-          }
-
-          .note {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: #f0f0f0;
-            padding: 15px;
-            border-radius: 5px;
-            color: #1a1a1b;
-            font-size: 14px;
-            display: none;
-          }
-
-          .game-button {
-            background: #4F46E5;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 5px;
             cursor: pointer;
-            margin: 5px;
-            font-size: 14px;
           }
 
-          .game-button:hover {
-            background: #4338CA;
+          .inventory {
+            width: 150px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
           }
+
+          .inventory-slot {
+            height: 50px;
+            border: 1px solid #333;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #2a2a2b;
+          }
+
+          .inventory-slot.filled {
+            background: #4F46E5;
+          }
+
+          .item {
+            width: 30px;
+            height: 30px;
+            border-radius: 4px;
+            position: absolute;
+            cursor: pointer;
+            transition: all 0.3s ease;
+          }
+
+          .item:hover {
+            transform: scale(1.1);
+          }
+
+          .item-1 { background: #EF4444; }
+          .item-2 { background: #10B981; }
+          .item-3 { background: #F59E0B; }
 
           .close-button {
             position: absolute;
@@ -171,6 +148,15 @@ export async function GET(request, { params }) {
             border: none;
             color: white;
             font-size: 20px;
+            cursor: pointer;
+          }
+
+          .special-spot {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border: 2px dashed #666;
+            border-radius: 50%;
             cursor: pointer;
           }
         \`;
@@ -184,58 +170,100 @@ export async function GET(request, { params }) {
         container.innerHTML = \`
           <div id="escape-game">
             <button class="close-button">&times;</button>
-            <h2>Escape Room Challenge</h2>
-            <p>Find the secret code hidden in the escalator!</p>
             
-            <div class="escalator">
-              <div class="doors">
-                <div class="door-left"></div>
-                <div class="door-right"></div>
-                <div class="note">
-                  Congratulations! 🎉<br>
-                  Your discount code is:<br>
-                  <strong>${coupon.code}</strong><br>
-                  <small>${coupon.discountPercentage}% off</small>
-                </div>
-              </div>
+            <div class="game-area" id="game-area">
+              <div class="item item-1" style="top: 20%; left: 20%;"></div>
+              <div class="item item-2" style="top: 50%; left: 60%;"></div>
+              <div class="item item-3" style="top: 70%; left: 30%;"></div>
+              <div class="special-spot" style="bottom: 20px; right: 20px;"></div>
             </div>
 
-            <div id="game-controls">
-              <button class="game-button" id="inspect-button">Inspect Escalator</button>
-              <button class="game-button" id="open-button" style="display: none;">Open Doors</button>
+            <div class="inventory">
+              <div class="inventory-slot" data-slot="1"></div>
+              <div class="inventory-slot" data-slot="2"></div>
+              <div class="inventory-slot" data-slot="3"></div>
             </div>
           </div>
         \`;
 
         // Game state
         let gameStarted = false;
-        let timeSpentInterval = null;
-        let timeSpent = 0;  // Add this line to declare timeSpent
+        let selectedItem = null;
+        let collectedItems = [];
 
         // Add event listeners
         function initializeGame() {
           const gameContainer = document.getElementById('escape-game-container');
           const closeButton = gameContainer.querySelector('.close-button');
-          const inspectButton = document.getElementById('inspect-button');
-          const openButton = document.getElementById('open-button');
-          const doors = document.querySelector('.doors');
-          const note = document.querySelector('.note');
+          const items = document.querySelectorAll('.item');
+          const slots = document.querySelectorAll('.inventory-slot');
+          const specialSpot = document.querySelector('.special-spot');
 
           closeButton.onclick = () => {
             gameContainer.style.display = 'none';
           };
 
-          inspectButton.onclick = () => {
-            inspectButton.style.display = 'none';
-            openButton.style.display = 'inline-block';
-          };
+          items.forEach(item => {
+            item.onclick = () => {
+              if (!collectedItems.includes(item.className)) {
+                // Find first empty slot
+                const emptySlot = Array.from(slots).find(slot => !slot.classList.contains('filled'));
+                if (emptySlot) {
+                  emptySlot.classList.add('filled');
+                  emptySlot.style.background = window.getComputedStyle(item).backgroundColor;
+                  collectedItems.push(item.className);
+                  item.style.display = 'none';
 
-          openButton.onclick = () => {
-            doors.classList.add('open');
-            setTimeout(() => {
-              note.style.display = 'block';
-              openButton.style.display = 'none';
-            }, 1000);
+                  // Check if all items are collected
+                  if (collectedItems.length === 3) {
+                    specialSpot.style.borderColor = '#4F46E5';
+                    specialSpot.style.animation = 'pulse 1s infinite';
+                  }
+                }
+              }
+            };
+          });
+
+          specialSpot.onclick = () => {
+            if (collectedItems.length === 3) {
+              // Call the completion endpoint to get a new coupon
+              fetch(\`\${serverOrigin}/api/projects/complete/${token}\`, {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json'
+                }
+              })
+              .then(response => response.json())
+              .then(data => {
+                if (data.success && data.coupon) {
+                  // Show success message and coupon
+                  const successMessage = document.createElement('div');
+                  successMessage.style.position = 'absolute';
+                  successMessage.style.top = '50%';
+                  successMessage.style.left = '50%';
+                  successMessage.style.transform = 'translate(-50%, -50%)';
+                  successMessage.style.background = '#1a1a1b';
+                  successMessage.style.padding = '20px';
+                  successMessage.style.borderRadius = '8px';
+                  successMessage.style.textAlign = 'center';
+                  successMessage.innerHTML = \`
+                    <h3>Congratulations! 🎉</h3>
+                    <p>Your discount code is:</p>
+                    <strong>\${data.coupon.code}</strong><br>
+                    <small>\${data.coupon.discountPercentage}% off</small>
+                  \`;
+                  document.getElementById('game-area').appendChild(successMessage);
+
+                  // Clear inventory
+                  slots.forEach(slot => {
+                    slot.classList.remove('filled');
+                    slot.style.background = '';
+                  });
+                  collectedItems = [];
+                }
+              })
+              .catch(error => console.error('Error completing game:', error));
+            }
           };
         }
 
@@ -245,12 +273,6 @@ export async function GET(request, { params }) {
             gameStarted = true;
             const container = document.getElementById('escape-game-container');
             container.style.display = 'flex';
-            
-            // Clear any existing intervals when game is shown
-            if (timeSpentInterval) {
-              clearInterval(timeSpentInterval);
-              timeSpentInterval = null;
-            }
           }
         }
 
@@ -260,7 +282,6 @@ export async function GET(request, { params }) {
 
         // Setup all trigger methods
         function setupTriggers() {
-          // Exit intent detection
           ${
             project.settings.exitIntentEnabled
               ? `
@@ -272,30 +293,22 @@ export async function GET(request, { params }) {
               : ""
           }
 
-          // Time spent tracking
           ${
             project.settings.timeSpentEnabled
               ? `
-          let timeSpent = 0;  // Initialize timeSpent
-          timeSpentInterval = setInterval(() => {
+          let timeSpent = 0;
+          const interval = setInterval(() => {
             if (!gameStarted) {
-              const timeSpentElement = document.getElementById('time-spent-debug');
-              if (timeSpentElement) {
-                timeSpentElement.textContent = timeSpent;
-              }
-              
               if (timeSpent >= ${project.settings.timeSpentSeconds}) {
                 showGame();
+                clearInterval(interval);
               }
               timeSpent++;
-            } else {
-              clearInterval(timeSpentInterval);
             }
           }, 1000);`
               : ""
           }
 
-          // Initial delay trigger
           ${
             !project.settings.timeSpentEnabled &&
             !project.settings.exitIntentEnabled

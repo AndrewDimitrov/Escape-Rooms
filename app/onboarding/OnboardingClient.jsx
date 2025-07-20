@@ -20,13 +20,20 @@ export default function OnboardingClient({ user }) {
   const [manualRefreshTriggered, setManualRefreshTriggered] = useState(false);
   const [lastVerifyClick, setLastVerifyClick] = useState(0);
 
-  // Initialize steps based on project data
+  const [teamMembers, setTeamMembers] = useState([]);
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteLink, setInviteLink] = useState("");
+  const [verifyingInvite, setVerifyingInvite] = useState(false);
+
+  // Initialize steps and form data based on project status
   useEffect(() => {
-    const initializeSteps = async () => {
+    const initializeData = async () => {
       try {
         const response = await fetch("/api/projects/status");
         if (response.ok) {
           const data = await response.json();
+
+          // Update steps status
           setSteps({
             preferences: {
               completed: data.setupVerified || false,
@@ -37,18 +44,59 @@ export default function OnboardingClient({ user }) {
               open: data.setupVerified && !data.teamMembersCompleted,
             },
           });
-          if (data.setupVerified) {
-            setIsVerified(true);
+
+          // If project exists, update form data with existing values
+          if (data.project) {
+            setFormData({
+              websiteUrl: data.project.websiteUrl || "",
+              exitIntentEnabled:
+                data.project.settings?.exitIntentEnabled ?? true,
+              timeSpentEnabled:
+                data.project.settings?.timeSpentEnabled ?? false,
+              timeSpentSeconds: data.project.settings?.timeSpentSeconds ?? 300,
+              discountPercentage:
+                data.project.settings?.discountPercentage ?? 15,
+              expiresInDays: data.project.settings?.couponExpiryDays ?? 7,
+            });
+
+            // If project is verified, set verification status
+            if (data.project.setupVerified) {
+              setIsVerified(true);
+
+              // If embed token exists, set it
+              if (data.project.embedToken) {
+                setEmbedToken(data.project.embedToken);
+                const baseUrl = window.location.origin;
+                setEmbedScript(
+                  `<script src="${baseUrl}/api/embed/${data.project.embedToken}" defer></script>`
+                );
+              }
+            }
+
+            // Initialize team members if project exists
+            if (data.project) {
+              setTeamMembers(data.project.members || []);
+
+              // If there's an active invite token, set the invite link
+              const activeToken = data.project.inviteTokens?.[0];
+              if (activeToken) {
+                const baseUrl = window.location.origin;
+                setInviteLink(
+                  `${baseUrl}/invite/${data.project._id}?token=${activeToken.token}`
+                );
+              }
+            }
           }
         }
       } catch (error) {
         console.error("Error fetching project status:", error);
+        toast.error("Failed to load project data");
       } finally {
         setIsLoading(false);
       }
     };
 
-    initializeSteps();
+    initializeData();
   }, []);
 
   const [steps, setSteps] = useState({
@@ -61,11 +109,8 @@ export default function OnboardingClient({ user }) {
     exitIntentEnabled: true,
     timeSpentEnabled: false,
     timeSpentSeconds: 300,
-    couponType: "random",
-    couponCode: "",
-    discountPercentage: 20,
+    discountPercentage: 15,
     expiresInDays: 7,
-    teamMembers: [],
   });
 
   // Function to check verification status
@@ -110,18 +155,12 @@ export default function OnboardingClient({ user }) {
 
         // Update project model with the correct project ID
         if (data.projectId) {
-          const verifyResponse = await fetch(
-            `/api/projects/${data.projectId}/verify`,
-            {
-              method: "POST",
-            }
-          );
-
-          if (verifyResponse.ok) {
-            toast.success("Website setup verified successfully!");
-          }
+          await fetch(`/api/projects/${data.projectId}/verify`, {
+            method: "POST",
+          });
         }
 
+        toast.success("Website setup verified successfully!");
         return true;
       }
       return false;
@@ -167,18 +206,25 @@ export default function OnboardingClient({ user }) {
       }
 
       let timeoutId;
+      let isActive = true; // Add flag to track if check should continue
 
       const check = async () => {
+        if (!isActive) return; // Stop if no longer active
+
         const verified = await checkVerificationStatus(token);
         if (verified) {
           setCheckingVerification(false);
+          isActive = false; // Stop further checks
           return;
         }
 
-        if (!isVerified) {
+        if (!isVerified && isActive) {
           setVerificationAttempts((prev) => prev + 1);
           const delay = getVerificationDelay();
-          if (delay === null) return; // Stop checking if we've exceeded the time limit
+          if (delay === null) {
+            isActive = false; // Stop if we've exceeded time limit
+            return;
+          }
           timeoutId = setTimeout(check, delay);
         }
       };
@@ -187,6 +233,7 @@ export default function OnboardingClient({ user }) {
 
       // Return cleanup function
       return () => {
+        isActive = false; // Prevent new checks from starting
         if (timeoutId) {
           clearTimeout(timeoutId);
         }
@@ -300,9 +347,8 @@ export default function OnboardingClient({ user }) {
           });
 
           if (response.ok) {
-            const data = await response.json();
             toast.success("Setup completed successfully!");
-            setTimeout(() => router.push("/dashboard"), 1000);
+            setTimeout(() => router.replace("/dashboard"), 0); // 800ms delay before redirect
           }
         } catch (error) {
           console.error("Error completing onboarding:", error);
@@ -367,18 +413,12 @@ export default function OnboardingClient({ user }) {
 
       const formattedData = {
         websiteUrl: formatUrl(formData.websiteUrl),
-        exitIntentEnabled: formData.exitIntentEnabled,
-        timeSpentEnabled: formData.timeSpentEnabled,
-        timeSpentSeconds: parseInt(formData.timeSpentSeconds),
-        coupon: {
-          code:
-            formData.couponType === "random"
-              ? generateRandomCode()
-              : formData.couponCode,
+        settings: {
+          exitIntentEnabled: formData.exitIntentEnabled,
+          timeSpentEnabled: formData.timeSpentEnabled,
+          timeSpentSeconds: parseInt(formData.timeSpentSeconds),
           discountPercentage: parseInt(formData.discountPercentage),
-          expiresAt: new Date(
-            Date.now() + parseInt(formData.expiresInDays) * 24 * 60 * 60 * 1000
-          ),
+          couponExpiryDays: parseInt(formData.expiresInDays),
         },
       };
 
@@ -487,29 +527,60 @@ export default function OnboardingClient({ user }) {
     });
   };
 
-  // Check for completion and redirect
-  useEffect(() => {
-    const allCompleted = Object.values(steps).every((step) => step.completed);
-    if (allCompleted) {
-      const completeOnboarding = async () => {
-        try {
-          const response = await fetch("/api/user/onboarding", {
-            method: "POST",
-          });
-          if (response.ok) {
-            const data = await response.json();
-            if (data.isFirstCompletion) {
-              toast.success("Setup completed successfully!");
-              setTimeout(() => router.push("/dashboard"), 1000);
-            }
-          }
-        } catch (error) {
-          console.error("Error completing onboarding:", error);
-        }
-      };
-      completeOnboarding();
+  const generateInviteLink = async () => {
+    try {
+      const response = await fetch("/api/projects/team/invite", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}), // Send empty object to maintain JSON content-type
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to generate invite link");
+      }
+
+      const data = await response.json();
+      const baseUrl = window.location.origin;
+      const newInviteLink = `${baseUrl}/invite/${data.projectId}?token=${data.token}`;
+      setInviteLink(newInviteLink);
+
+      // Copy to clipboard
+      await navigator.clipboard.writeText(newInviteLink);
+      toast.success("Invite link copied to clipboard!");
+    } catch (error) {
+      console.error("Error generating invite:", error);
+      toast.error(error.message || "Failed to generate invite link");
     }
-  }, [steps, router]);
+  };
+
+  const checkInviteStatus = async () => {
+    try {
+      setVerifyingInvite(true);
+      const response = await fetch("/api/projects/status");
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.project?.members) {
+          const newMembers = data.project.members;
+          setTeamMembers(newMembers);
+
+          // Check if we have more members than before
+          if (newMembers.length > teamMembers.length) {
+            toast.success("New team member has joined successfully!");
+            setInviteLink("");
+            return true;
+          }
+        }
+      }
+      toast.error("No new members have joined yet");
+      return false;
+    } catch (error) {
+      console.error("Error checking invite status:", error);
+      return false;
+    } finally {
+      setVerifyingInvite(false);
+    }
+  };
 
   // Show loading state
   if (isLoading) {
@@ -634,43 +705,6 @@ export default function OnboardingClient({ user }) {
                   <h3 className="text-lg font-medium">Coupon Settings</h3>
                   <div>
                     <label className="block text-sm font-medium text-gray-400 mb-2">
-                      Coupon Type
-                    </label>
-                    <select
-                      value={formData.couponType}
-                      onChange={(e) =>
-                        setFormData({ ...formData, couponType: e.target.value })
-                      }
-                      className="bg-[#2A2A2B] text-white px-4 py-2 rounded-md w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    >
-                      <option value="random">Random Code</option>
-                      <option value="custom">Custom Code</option>
-                    </select>
-                  </div>
-
-                  {formData.couponType === "custom" && (
-                    <div>
-                      <label className="block text-sm font-medium text-gray-400 mb-2">
-                        Custom Coupon Code
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        placeholder="ESCAPE2024"
-                        value={formData.couponCode}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            couponCode: e.target.value.toUpperCase(),
-                          })
-                        }
-                        className="bg-[#2A2A2B] text-white px-4 py-2 rounded-md w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      />
-                    </div>
-                  )}
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-400 mb-2">
                       Discount Percentage
                     </label>
                     <input
@@ -767,46 +801,115 @@ export default function OnboardingClient({ user }) {
               onToggle={() => toggleStep("team")}
               showPulse={false}
               disabled={!steps.preferences.completed}
-              className={
-                !steps.preferences.completed
-                  ? "opacity-50 cursor-not-allowed"
-                  : ""
-              }
             >
               <form onSubmit={handleTeamSubmit} className="space-y-6">
-                <div>
-                  <label className="block text-sm font-medium text-gray-400 mb-2">
-                    Team Member Email
-                  </label>
-                  <div className="flex space-x-2">
-                    <input
-                      type="email"
-                      placeholder="team@example.com"
-                      className="bg-[#2A2A2B] text-white px-4 py-2 rounded-md flex-1 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    />
-                    <button
-                      type="button"
-                      className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md"
-                    >
-                      Add
-                    </button>
+                {/* Current Team Members */}
+                {teamMembers.length > 0 && (
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-medium text-white">
+                      Current Team
+                    </h3>
+                    <div className="space-y-2">
+                      {teamMembers.map((member) => (
+                        <div
+                          key={member.id}
+                          className="flex items-center justify-between bg-[#2A2A2B] p-3 rounded-md"
+                        >
+                          <div className="flex items-center space-x-3">
+                            {member.user.image && (
+                              <img
+                                src={member.user.image}
+                                alt={member.user.name}
+                                className="w-8 h-8 rounded-full"
+                              />
+                            )}
+                            <div>
+                              <p className="text-white">{member.user.name}</p>
+                              <p className="text-sm text-gray-400">
+                                {member.user.email}
+                              </p>
+                            </div>
+                          </div>
+                          <span className="text-sm px-2 py-1 rounded-full bg-blue-500/10 text-blue-500">
+                            {member.role}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
+                )}
+
+                {/* Invite Section */}
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center">
+                    <h3 className="text-lg font-medium text-white">
+                      Invite New Member
+                    </h3>
+                    {!inviteLink && (
+                      <button
+                        type="button"
+                        onClick={generateInviteLink}
+                        className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md transition-colors"
+                      >
+                        Generate Invite Link
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Invite Link Display */}
+                  {inviteLink && (
+                    <div className="space-y-4">
+                      <div className="bg-[#2A2A2B] p-4 rounded-md">
+                        <div className="flex justify-between items-center mb-2">
+                          <label className="text-sm font-medium text-gray-400">
+                            Invite Link
+                          </label>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              await navigator.clipboard.writeText(inviteLink);
+                              toast.success("Invite link copied!");
+                            }}
+                            className="text-sm text-blue-500 hover:text-blue-400"
+                          >
+                            Copy
+                          </button>
+                        </div>
+                        <div className="text-sm text-gray-300 break-all">
+                          {inviteLink}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={checkInviteStatus}
+                        disabled={verifyingInvite}
+                        className="w-full bg-green-600 hover:bg-green-700 disabled:bg-green-600/50 text-white py-2 px-4 rounded-md transition-colors"
+                      >
+                        {verifyingInvite ? "Checking..." : "Verify Join Status"}
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 <div className="flex justify-end space-x-4">
-                  <button
-                    type="button"
-                    onClick={() => handleSkip("team")}
-                    className="text-gray-400 hover:text-white py-2 px-4 rounded-md transition duration-200"
-                  >
-                    Skip
-                  </button>
-                  <button
-                    type="submit"
-                    className="bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-md transition duration-200"
-                  >
-                    Continue
-                  </button>
+                  {steps.preferences.completed && (
+                    <button
+                      type="button"
+                      onClick={() => handleSkip("team")}
+                      className="text-gray-400 hover:text-white py-2 px-4 rounded-md transition-colors"
+                    >
+                      Skip
+                    </button>
+                  )}
+                  {teamMembers.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => completeStep("team")}
+                      className="bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-md transition-colors"
+                    >
+                      Complete Setup
+                    </button>
+                  )}
                 </div>
               </form>
             </Step>
