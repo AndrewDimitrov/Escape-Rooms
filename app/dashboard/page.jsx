@@ -62,6 +62,7 @@ export default async function DashboardPage({ searchParams }) {
       timeSpentSeconds: project.settings.timeSpentSeconds || 300,
       exitIntentEnabled: project.settings.exitIntentEnabled || true,
     },
+    embedToken: project.embedToken || null,
     setupVerified: project.setupVerified || false,
     teamMembersCompleted: project.teamMembersCompleted || false,
     members: project.members.map((member) => ({

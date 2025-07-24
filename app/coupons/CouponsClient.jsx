@@ -1,0 +1,1085 @@
+"use client";
+
+import { useState, useEffect, useCallback } from "react";
+import React from "react";
+import toast from "react-hot-toast";
+import Sidebar from "@/components/Sidebar";
+import Link from "next/link";
+
+export default function CouponsClient({ project }) {
+  const [isLoading, setIsLoading] = useState(false);
+  const [showVerifyModal, setShowVerifyModal] = useState(false);
+  const [verifyCode, setVerifyCode] = useState("");
+  const [verifyResult, setVerifyResult] = useState(null);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [coupons, setCoupons] = useState(project?.coupons || []);
+  const [selectedCoupons, setSelectedCoupons] = useState(new Set());
+  const [sortDirection, setSortDirection] = useState("desc");
+  const [pageInput, setPageInput] = useState("");
+  const [itemsPerPage, setItemsPerPage] = useState(() => {
+    if (typeof window !== "undefined") {
+      // First try to get the last used page size
+      const savedPageSize = sessionStorage.getItem("couponsPerPage");
+      if (savedPageSize) {
+        return parseInt(savedPageSize);
+      }
+      return 12; // default if not found
+    }
+    return 12;
+  });
+  const [openMenuId, setOpenMenuId] = useState(null);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null); // { ids: [], isBulk: boolean }
+  const [tempPageInput, setTempPageInput] = useState("");
+  const [tempSearchQuery, setTempSearchQuery] = useState("");
+
+  // Set initial total pages based on project coupons
+  useEffect(() => {
+    if (project?.coupons) {
+      setTotalPages(Math.ceil(project.coupons.length / itemsPerPage));
+    }
+  }, [project?.coupons, itemsPerPage]);
+
+  // Handle items per page change
+  const handleItemsPerPageChange = (newValue) => {
+    const oldValue = itemsPerPage;
+    const currentFirstItem = (currentPage - 1) * oldValue + 1;
+    const newPage = Math.ceil(currentFirstItem / newValue);
+
+    setItemsPerPage(newValue);
+    sessionStorage.setItem("couponsPerPage", newValue.toString());
+    setCurrentPage(newPage);
+  };
+
+  // Fetch coupons with search and pagination
+  const fetchCoupons = useCallback(
+    async (page = 1, search = "") => {
+      if (!project?._id) return;
+      try {
+        setIsLoading(true);
+        const response = await fetch(
+          `/api/coupons?page=${page}&search=${search}&projectId=${project._id}&itemsPerPage=${itemsPerPage}`
+        );
+        if (response.ok) {
+          const data = await response.json();
+          setCoupons(data.coupons);
+          setTotalPages(data.totalPages);
+
+          // If current page is beyond total pages, redirect to last page
+          if (page > data.totalPages && data.totalPages > 0) {
+            setCurrentPage(data.totalPages);
+          }
+        }
+      } catch (error) {
+        console.error("Error fetching coupons:", error);
+        toast.error("Failed to fetch coupons");
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [project?._id, itemsPerPage]
+  );
+
+  // Initial fetch and URL handling
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const page = parseInt(params.get("page")) || 1;
+    setCurrentPage(page);
+  }, []); // Only run once on mount
+
+  // Handle page changes and URL updates
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    params.set("page", currentPage.toString());
+    window.history.replaceState(
+      {},
+      "",
+      `${window.location.pathname}?${params.toString()}`
+    );
+
+    // Only fetch if we have a project ID
+    if (project?._id) {
+      fetchCoupons(currentPage, searchQuery);
+    }
+  }, [currentPage, searchQuery, project?._id]); // Remove fetchCoupons from dependencies
+
+  // Handle items per page changes
+  useEffect(() => {
+    if (project?.coupons) {
+      const totalItems = project.coupons.length;
+      const maxPages = Math.ceil(totalItems / itemsPerPage);
+
+      // If current page is beyond max pages, adjust it
+      if (currentPage > maxPages && maxPages > 0) {
+        setCurrentPage(maxPages);
+      } else {
+        // Force a refresh with new itemsPerPage
+        fetchCoupons(currentPage, searchQuery);
+      }
+    }
+  }, [itemsPerPage, project?.coupons]);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (!event.target.closest(".dropdown-menu")) {
+        setOpenMenuId(null);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  // Handle click outside for delete modal
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (showDeleteModal && !event.target.closest(".delete-modal-content")) {
+        setShowDeleteModal(false);
+        setDeleteTarget(null);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [showDeleteModal]);
+
+  // Handle click outside for verify modal
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (showVerifyModal && !event.target.closest(".verify-modal-content")) {
+        setShowVerifyModal(false);
+        setVerifyCode("");
+        setVerifyResult(null);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [showVerifyModal]);
+
+  // Toggle sort direction
+  const toggleSort = () => {
+    setSortDirection((prev) => (prev === "desc" ? "asc" : "desc"));
+  };
+
+  // Handle row selection
+  const toggleRowSelection = (couponId) => {
+    setSelectedCoupons((prev) => {
+      const newSelection = new Set(prev);
+      if (newSelection.has(couponId)) {
+        newSelection.delete(couponId);
+      } else {
+        newSelection.add(couponId);
+      }
+      return newSelection;
+    });
+  };
+
+  // Handle select all on current page
+  const toggleSelectAll = () => {
+    if (selectedCoupons.size === displayCoupons.length) {
+      setSelectedCoupons(new Set());
+    } else {
+      setSelectedCoupons(new Set(displayCoupons.map((coupon) => coupon.id)));
+    }
+  };
+
+  // Handle bulk actions
+  const handleBulkAction = async (action) => {
+    if (selectedCoupons.size === 0) return;
+
+    if (action === "delete") {
+      setDeleteTarget({ ids: Array.from(selectedCoupons), isBulk: true });
+      setShowDeleteModal(true);
+      return;
+    }
+
+    const actionMap = {
+      markUsed: { endpoint: "use", method: "POST", isUsed: true },
+      markUnused: { endpoint: "unused", method: "POST", isUsed: false },
+    };
+
+    if (!actionMap[action]) return;
+
+    const { endpoint, method, isUsed } = actionMap[action];
+    const selectedIds = Array.from(selectedCoupons);
+
+    // Filter coupons based on current state
+    const applicableCoupons = selectedIds.filter((id) => {
+      const coupon = coupons.find((c) => c.id === id);
+      return coupon && coupon.isUsed !== isUsed;
+    });
+
+    if (applicableCoupons.length === 0) {
+      toast.error(
+        `No coupons to ${
+          action === "markUsed" ? "mark as used" : "mark as unused"
+        }`
+      );
+      return;
+    }
+
+    try {
+      const promises = applicableCoupons.map(async (couponId) => {
+        const response = await fetch(`/api/coupons/${couponId}/${endpoint}`, {
+          method,
+        });
+        if (!response.ok) {
+          throw new Error(`Failed to ${action} coupon ${couponId}`);
+        }
+        return couponId;
+      });
+
+      await Promise.all(promises);
+
+      // Update local state based on action
+      setCoupons((prev) =>
+        prev.map((coupon) => {
+          if (applicableCoupons.includes(coupon.id)) {
+            return {
+              ...coupon,
+              isUsed,
+              usedAt: isUsed ? new Date().toISOString() : null,
+            };
+          }
+          return coupon;
+        })
+      );
+
+      setSelectedCoupons(new Set());
+      toast.success(
+        `Successfully ${
+          action === "markUsed" ? "marked as used" : "marked as unused"
+        } ${applicableCoupons.length} coupon${
+          applicableCoupons.length > 1 ? "s" : ""
+        }`
+      );
+    } catch (error) {
+      console.error(`Error performing bulk action ${action}:`, error);
+      toast.error("Failed to perform bulk action");
+    }
+  };
+
+  // Handle page change
+  const handlePageChange = (newPage) => {
+    if (newPage >= 1 && newPage <= totalPages && newPage !== currentPage) {
+      setCurrentPage(newPage);
+    }
+  };
+
+  // Handle search on Enter key
+  const handleSearch = (e) => {
+    if (e.key === "Enter") {
+      setCurrentPage(1); // Reset to first page when searching
+      fetchCoupons(1, searchQuery);
+    }
+  };
+
+  // Handle direct page input
+  const handlePageInputChange = (e) => {
+    const value = e.target.value;
+    setPageInput(value);
+
+    // Convert to number and validate
+    const pageNum = parseInt(value);
+    if (!isNaN(pageNum) && pageNum >= 1 && pageNum <= totalPages) {
+      handlePageChange(pageNum);
+    }
+  };
+
+  // Handle page input blur
+  const handlePageInputBlur = () => {
+    // Reset input to current page if invalid
+    setPageInput(currentPage.toString());
+  };
+
+  // Handle page input key press
+  const handlePageInputKeyPress = (e) => {
+    if (e.key === "Enter") {
+      const pageNum = parseInt(tempPageInput);
+      if (!isNaN(pageNum) && pageNum >= 1 && pageNum <= totalPages) {
+        setCurrentPage(pageNum);
+      }
+      e.target.blur();
+    }
+  };
+
+  // Handle search key press
+  const handleSearchKeyPress = (e) => {
+    if (e.key === "Enter") {
+      setSearchQuery(tempSearchQuery);
+      setCurrentPage(1);
+    }
+  };
+
+  // Handle delete confirmation
+  const handleDeleteConfirm = async () => {
+    if (!deleteTarget) return;
+
+    try {
+      const promises = deleteTarget.ids.map(async (couponId) => {
+        const response = await fetch(`/api/coupons/${couponId}`, {
+          method: "DELETE",
+        });
+        if (!response.ok)
+          throw new Error(`Failed to delete coupon ${couponId}`);
+        return couponId;
+      });
+
+      await Promise.all(promises);
+
+      // Update local state
+      setCoupons((prev) =>
+        prev.filter((coupon) => !deleteTarget.ids.includes(coupon.id))
+      );
+
+      toast.success(
+        `Successfully deleted ${
+          deleteTarget.isBulk ? deleteTarget.ids.length + " coupons" : "coupon"
+        }`
+      );
+      setSelectedCoupons(new Set());
+    } catch (error) {
+      console.error("Error deleting coupon(s):", error);
+      toast.error("Failed to delete coupon(s)");
+    } finally {
+      setShowDeleteModal(false);
+      setDeleteTarget(null);
+    }
+  };
+
+  // Modify handleDeleteCoupon to show modal
+  const handleDeleteCoupon = (couponId) => {
+    setDeleteTarget({ ids: [couponId], isBulk: false });
+    setShowDeleteModal(true);
+    setOpenMenuId(null);
+  };
+
+  // Get current page coupons with sorting
+  const getCurrentPageCoupons = useCallback(() => {
+    let sortedCoupons = coupons;
+
+    sortedCoupons.sort((a, b) => {
+      const dateA = new Date(a.createdAt || a.expiresAt);
+      const dateB = new Date(b.createdAt || b.expiresAt);
+      return sortDirection === "desc" ? dateB - dateA : dateA - dateB;
+    });
+
+    return sortedCoupons; // Don't slice again
+  }, [
+    coupons,
+    currentPage,
+    project?.coupons,
+    searchQuery,
+    sortDirection,
+    itemsPerPage,
+  ]);
+
+  const displayCoupons = getCurrentPageCoupons();
+
+  const handleVerifyCoupon = async () => {
+    try {
+      const coupon = coupons.find(
+        (c) => c.code.toUpperCase() === verifyCode.toUpperCase()
+      );
+
+      if (!coupon) {
+        setVerifyResult({ valid: false, message: "Invalid coupon code" });
+        return;
+      }
+
+      if (coupon.isUsed) {
+        setVerifyResult({
+          valid: false,
+          message: "This coupon has already been used",
+        });
+        return;
+      }
+
+      const now = new Date();
+      if (new Date(coupon.expiresAt) < now) {
+        setVerifyResult({ valid: false, message: "This coupon has expired" });
+        return;
+      }
+
+      setVerifyResult({
+        valid: true,
+        message: `Valid coupon for ${coupon.discountPercentage}% off!`,
+        coupon,
+      });
+
+      // Ask user if they want to mark the coupon as used
+      if (confirm("Would you like to mark this coupon as used?")) {
+        try {
+          const response = await fetch(`/api/coupons/${coupon.id}/use`, {
+            method: "POST",
+          });
+
+          if (!response.ok) {
+            throw new Error("Failed to mark coupon as used");
+          }
+
+          // Update the coupon in the list
+          setCoupons((prevCoupons) =>
+            prevCoupons.map((c) =>
+              c.id === coupon.id
+                ? { ...c, isUsed: true, usedAt: new Date().toISOString() }
+                : c
+            )
+          );
+          toast.success("Coupon marked as used");
+        } catch (error) {
+          console.error("Error marking coupon as used:", error);
+          toast.error("Failed to mark coupon as used");
+        }
+      }
+    } catch (error) {
+      console.error("Error verifying coupon:", error);
+      setVerifyResult({ valid: false, message: "Error verifying coupon" });
+    }
+  };
+
+  const handleGenerateCoupon = async () => {
+    if (!project?.embedToken) {
+      toast.error("Please complete the onboarding process first");
+      return;
+    }
+
+    if (!project?.setupVerified) {
+      toast.error("Please verify your project setup first");
+      return;
+    }
+
+    try {
+      setIsGenerating(true);
+      const response = await fetch(
+        "/api/projects/complete/" + project.embedToken,
+        {
+          method: "POST",
+        }
+      );
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || "Failed to generate coupon");
+      }
+
+      const data = await response.json();
+      if (data.success && data.coupon) {
+        // Add the new coupon to the list
+        setCoupons((prevCoupons) => [
+          {
+            id: Date.now().toString(), // Use id instead of _id
+            ...data.coupon,
+            isUsed: false,
+            usedAt: null,
+            createdAt: new Date(),
+          },
+          ...prevCoupons,
+        ]);
+        toast.success("New coupon generated successfully!");
+      }
+    } catch (error) {
+      console.error("Error generating coupon:", error);
+      toast.error(error.message || "Failed to generate coupon");
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const handleMarkAsUsed = async (couponId) => {
+    try {
+      const response = await fetch(`/api/coupons/${couponId}/use`, {
+        method: "POST",
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to mark coupon as used");
+      }
+
+      // Update the coupon in the list
+      setCoupons((prevCoupons) =>
+        prevCoupons.map((coupon) =>
+          coupon.id === couponId
+            ? { ...coupon, isUsed: true, usedAt: new Date() }
+            : coupon
+        )
+      );
+      toast.success("Coupon marked as used");
+    } catch (error) {
+      console.error("Error marking coupon as used:", error);
+      toast.error("Failed to mark coupon as used");
+    }
+  };
+
+  const handleMarkAsUnused = async (couponId) => {
+    try {
+      const response = await fetch(`/api/coupons/${couponId}/unused`, {
+        method: "POST",
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to mark coupon as unused");
+      }
+
+      // Update the coupon in the list
+      setCoupons((prevCoupons) =>
+        prevCoupons.map((coupon) =>
+          coupon.id === couponId
+            ? { ...coupon, isUsed: false, usedAt: null }
+            : coupon
+        )
+      );
+      toast.success("Coupon marked as unused");
+    } catch (error) {
+      console.error("Error marking coupon as unused:", error);
+      toast.error("Failed to mark coupon as unused");
+    }
+  };
+
+  return (
+    <div className="flex min-h-screen bg-[#0A0A0B]">
+      <Sidebar />
+      <div className="flex-1">
+        {/* Header */}
+        <header className="bg-[#1A1A1B] border-b border-white/10">
+          <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 className="text-2xl font-bold text-white">Coupons</h1>
+          </div>
+        </header>
+
+        {/* Onboarding Warning */}
+        {!project?.setupVerified && (
+          <div className="bg-red-500/10 border-b border-red-500/20">
+            <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+              <p className="text-red-500 text-sm">
+                Please complete the onboarding process to access all features
+              </p>
+              <Link
+                href="/onboarding"
+                className="text-sm px-3 py-1 rounded-md bg-red-500 hover:bg-red-600 text-white transition-colors"
+              >
+                Complete Onboarding
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {/* Content */}
+        <main className="max-w-7xl mx-auto px-4 py-8">
+          <div className="bg-[#1A1A1B] rounded-lg p-6">
+            {/* Search and Actions */}
+            <div className="flex justify-between items-center mb-6">
+              <div className="flex items-center space-x-4">
+                <h2 className="text-xl font-semibold text-white">Coupons</h2>
+                {/* Bulk action buttons */}
+                {selectedCoupons.size > 0 && (
+                  <div className="flex items-center space-x-2">
+                    <button
+                      onClick={() => handleBulkAction("markUnused")}
+                      className="px-3 py-1 text-sm bg-green-600 hover:bg-green-700 text-white rounded-md transition-colors"
+                    >
+                      Mark Unused
+                    </button>
+                    <button
+                      onClick={() => handleBulkAction("markUsed")}
+                      className="px-3 py-1 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors"
+                    >
+                      Mark Used
+                    </button>
+                    <button
+                      onClick={() => handleBulkAction("delete")}
+                      className="px-3 py-1 text-sm bg-red-600 hover:bg-red-700 text-white rounded-md transition-colors"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                )}
+              </div>
+              <div className="flex space-x-3">
+                <div className="relative">
+                  <input
+                    type="text"
+                    value={tempSearchQuery}
+                    onChange={(e) => setTempSearchQuery(e.target.value)}
+                    onKeyDown={handleSearchKeyPress}
+                    placeholder="Search coupons..."
+                    className="bg-[#2A2A2B] text-white pl-10 pr-4 py-2 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                  <svg
+                    className="absolute left-3 top-2.5 h-5 w-5 text-gray-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                    />
+                  </svg>
+                </div>
+                <button
+                  onClick={handleGenerateCoupon}
+                  disabled={isGenerating}
+                  className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-md transition-colors disabled:opacity-50"
+                >
+                  {isGenerating ? "Generating..." : "Generate Coupon"}
+                </button>
+                <button
+                  onClick={() => {
+                    setShowVerifyModal(true);
+                    setVerifyCode("");
+                    setVerifyResult(null);
+                  }}
+                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors"
+                >
+                  Verify Coupon
+                </button>
+              </div>
+            </div>
+
+            {/* Table and Pagination */}
+            <div className="overflow-x-auto">
+              {displayCoupons.length > 0 ? (
+                <>
+                  <table className="min-w-full">
+                    <thead>
+                      <tr className="text-left text-gray-400">
+                        <th className="py-3 px-4">
+                          <label className="inline-flex items-center cursor-pointer p-2 -m-2">
+                            {" "}
+                            {/* Added padding and negative margin */}
+                            <input
+                              type="checkbox"
+                              checked={
+                                selectedCoupons.size === displayCoupons.length
+                              }
+                              onChange={toggleSelectAll}
+                              className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                            />
+                          </label>
+                        </th>
+                        <th className="py-3 px-4">Code</th>
+                        <th className="py-3 px-4">Discount</th>
+                        <th className="py-3 px-4">Expires</th>
+                        <th className="py-3 px-4">Status</th>
+                        <th
+                          className="py-3 px-4 cursor-pointer hover:text-white"
+                          onClick={toggleSort}
+                        >
+                          Created At {sortDirection === "desc" ? "↓" : "↑"}
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {displayCoupons.map((coupon) => (
+                        <tr
+                          key={coupon.id}
+                          className={`border-t border-white/10 ${
+                            selectedCoupons.has(coupon.id)
+                              ? "bg-blue-900/20"
+                              : ""
+                          }`}
+                        >
+                          <td className="py-3 px-4">
+                            <label className="inline-flex items-center cursor-pointer p-2 -m-2">
+                              {" "}
+                              {/* Added padding and negative margin */}
+                              <input
+                                type="checkbox"
+                                checked={selectedCoupons.has(coupon.id)}
+                                onChange={() => toggleRowSelection(coupon.id)}
+                                className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                              />
+                            </label>
+                          </td>
+                          <td className="py-3 px-4 text-white">
+                            {coupon.code}
+                          </td>
+                          <td className="py-3 px-4 text-white">
+                            {coupon.discountPercentage}%
+                          </td>
+                          <td className="py-3 px-4 text-white">
+                            {new Date(coupon.expiresAt).toLocaleDateString()}
+                          </td>
+                          <td className="py-3 px-4">
+                            <span
+                              className={
+                                coupon.isUsed
+                                  ? "px-2 py-1 text-xs rounded-full bg-gray-500 text-white"
+                                  : new Date(coupon.expiresAt) < new Date()
+                                  ? "px-2 py-1 text-xs rounded-full bg-red-500/10 text-red-500"
+                                  : "px-2 py-1 text-xs rounded-full bg-green-500/10 text-green-500"
+                              }
+                            >
+                              {coupon.isUsed
+                                ? "Used"
+                                : new Date(coupon.expiresAt) < new Date()
+                                ? "Expired"
+                                : "Active"}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4 text-white">
+                            {new Date(coupon.createdAt).toLocaleString()}
+                          </td>
+                          <td className="py-3 px-4">
+                            <div className="relative">
+                              <button
+                                onClick={() =>
+                                  setOpenMenuId(
+                                    openMenuId === coupon.id ? null : coupon.id
+                                  )
+                                }
+                                className="text-gray-400 hover:text-white transition-colors"
+                              >
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  className="h-5 w-5"
+                                  viewBox="0 0 20 20"
+                                  fill="currentColor"
+                                >
+                                  <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
+                                </svg>
+                              </button>
+
+                              {openMenuId === coupon.id && (
+                                <div className="absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-[#2A2A2B] ring-1 ring-black ring-opacity-5 dropdown-menu z-10">
+                                  <div className="py-1">
+                                    {!coupon.isUsed ? (
+                                      <button
+                                        onClick={() => {
+                                          handleMarkAsUsed(coupon.id);
+                                          setOpenMenuId(null);
+                                        }}
+                                        className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-[#3A3A3B] hover:text-white"
+                                      >
+                                        Mark as Used
+                                      </button>
+                                    ) : (
+                                      <button
+                                        onClick={() => {
+                                          handleMarkAsUnused(coupon.id);
+                                          setOpenMenuId(null);
+                                        }}
+                                        className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-[#3A3A3B] hover:text-white"
+                                      >
+                                        Mark as Unused
+                                      </button>
+                                    )}
+                                    <button
+                                      onClick={() => {
+                                        handleDeleteCoupon(coupon.id);
+                                        setOpenMenuId(null);
+                                      }}
+                                      className="w-full text-left px-4 py-2 text-sm text-red-400 hover:bg-[#3A3A3B] hover:text-red-300"
+                                    >
+                                      Delete
+                                    </button>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+
+                  {/* Enhanced Pagination */}
+                  <div className="mt-6 flex justify-between items-center">
+                    <div className="flex items-center space-x-2 text-sm text-gray-400">
+                      <span>Rows per page:</span>
+                      <select
+                        value={itemsPerPage}
+                        onChange={(e) =>
+                          handleItemsPerPageChange(Number(e.target.value))
+                        }
+                        className="bg-[#2A2A2B] text-white px-2 py-1 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      >
+                        {[12, 24, 48].map((value) => (
+                          <option key={value} value={value}>
+                            {value}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="flex justify-center items-center space-x-4">
+                      <div className="flex items-center space-x-2">
+                        <button
+                          onClick={() => handlePageChange(1)}
+                          disabled={currentPage === 1 || isLoading}
+                          className={`px-2 py-1 rounded-md ${
+                            currentPage === 1 || isLoading
+                              ? "bg-gray-600 text-gray-400 cursor-not-allowed"
+                              : "bg-[#2A2A2B] text-gray-400 hover:text-white"
+                          }`}
+                        >
+                          {"<<"}
+                        </button>
+                        <button
+                          onClick={() =>
+                            handlePageChange(Math.max(1, currentPage - 1))
+                          }
+                          disabled={currentPage === 1 || isLoading}
+                          className={`px-2 py-1 rounded-md ${
+                            currentPage === 1 || isLoading
+                              ? "bg-gray-600 text-gray-400 cursor-not-allowed"
+                              : "bg-[#2A2A2B] text-gray-400 hover:text-white"
+                          }`}
+                        >
+                          {"<"}
+                        </button>
+
+                        <div className="flex items-center space-x-1">
+                          <input
+                            type="text"
+                            value={tempPageInput}
+                            onChange={(e) => setTempPageInput(e.target.value)}
+                            onKeyDown={handlePageInputKeyPress}
+                            onBlur={() =>
+                              setTempPageInput(currentPage.toString())
+                            }
+                            className="w-12 px-2 py-1 bg-[#2A2A2B] text-white rounded-md text-center focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            placeholder={currentPage.toString()}
+                          />
+                          <span className="text-gray-400">of {totalPages}</span>
+                        </div>
+
+                        <button
+                          onClick={() =>
+                            handlePageChange(
+                              Math.min(totalPages, currentPage + 1)
+                            )
+                          }
+                          disabled={currentPage === totalPages || isLoading}
+                          className={`px-2 py-1 rounded-md ${
+                            currentPage === totalPages || isLoading
+                              ? "bg-gray-600 text-gray-400 cursor-not-allowed"
+                              : "bg-[#2A2A2B] text-gray-400 hover:text-white"
+                          }`}
+                        >
+                          {">"}
+                        </button>
+                        <button
+                          onClick={() => handlePageChange(totalPages)}
+                          disabled={currentPage === totalPages || isLoading}
+                          className={`px-2 py-1 rounded-md ${
+                            currentPage === totalPages || isLoading
+                              ? "bg-gray-600 text-gray-400 cursor-not-allowed"
+                              : "bg-[#2A2A2B] text-gray-400 hover:text-white"
+                          }`}
+                        >
+                          {">>"}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="text-sm text-gray-400">
+                      {`${(currentPage - 1) * itemsPerPage + 1}-${Math.min(
+                        currentPage * itemsPerPage,
+                        (project?.coupons || []).length
+                      )} of ${(project?.coupons || []).length}`}
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <div className="text-center py-8">
+                  <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-gray-800 mb-4">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-6 w-6 text-gray-400"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+                      />
+                    </svg>
+                  </div>
+                  <h3 className="text-lg font-medium text-white mb-2">
+                    No Coupons Found
+                  </h3>
+                  <p className="text-gray-400 mb-4">
+                    {searchQuery
+                      ? "No coupons match your search criteria."
+                      : "Start by generating your first coupon."}
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* Verify Modal */}
+            {showVerifyModal && (
+              <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+                <div className="bg-[#1A1A1B] rounded-lg p-6 w-full max-w-md">
+                  <div className="flex justify-between items-start mb-4">
+                    <div className="flex items-center space-x-2">
+                      <h3 className="text-lg font-semibold text-white">
+                        Verify Coupon Code
+                      </h3>
+                      <div className="relative group">
+                        <div>
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="h-5 w-5 text-gray-400 hover:text-white transition-colors"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                            />
+                          </svg>
+                        </div>
+                        <div className="absolute left-0 top-6 scale-0 transition-all rounded bg-gray-800 p-2 text-xs text-white group-hover:scale-100 w-48">
+                          Valid coupons will be marked as used during
+                          verification
+                        </div>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => {
+                        setShowVerifyModal(false);
+                        setVerifyCode("");
+                        setVerifyResult(null);
+                      }}
+                      className="text-gray-400 hover:text-white"
+                    >
+                      <svg
+                        className="w-5 h-5"
+                        viewBox="0 0 20 20"
+                        fill="currentColor"
+                      >
+                        <path
+                          fillRule="evenodd"
+                          d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                          clipRule="evenodd"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-400 mb-2">
+                        Enter Coupon Code
+                      </label>
+                      <input
+                        type="text"
+                        value={verifyCode}
+                        onChange={(e) => setVerifyCode(e.target.value.trim())}
+                        placeholder="Enter code to verify"
+                        className="bg-[#2A2A2B] text-white px-4 py-2 rounded-md w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      />
+                    </div>
+
+                    {verifyResult && (
+                      <div
+                        className={`p-3 rounded-md ${
+                          verifyResult.valid
+                            ? "bg-green-500/10 text-green-500"
+                            : "bg-red-500/10 text-red-500"
+                        }`}
+                      >
+                        {verifyResult.message}
+                      </div>
+                    )}
+
+                    <div className="flex justify-end space-x-3">
+                      <button
+                        onClick={() => {
+                          setShowVerifyModal(false);
+                          setVerifyCode("");
+                          setVerifyResult(null);
+                        }}
+                        className="px-4 py-2 text-gray-400 hover:text-white transition-colors"
+                      >
+                        Close
+                      </button>
+                      <button
+                        onClick={handleVerifyCoupon}
+                        className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors"
+                      >
+                        Verify
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Delete Confirmation Modal */}
+            {showDeleteModal && (
+              <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+                <div className="bg-[#1A1A1B] rounded-lg p-6 w-full max-w-md delete-modal-content">
+                  <div className="flex justify-between items-start mb-4">
+                    <h3 className="text-lg font-semibold text-white">
+                      Delete {deleteTarget?.isBulk ? "Coupons" : "Coupon"}
+                    </h3>
+                    <button
+                      onClick={() => {
+                        setShowDeleteModal(false);
+                        setDeleteTarget(null);
+                      }}
+                      className="text-gray-400 hover:text-white"
+                    >
+                      <svg
+                        className="w-5 h-5"
+                        viewBox="0 0 20 20"
+                        fill="currentColor"
+                      >
+                        <path
+                          fillRule="evenodd"
+                          d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                          clipRule="evenodd"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <p className="text-gray-300 mb-6">
+                    {deleteTarget?.isBulk
+                      ? `Are you sure you want to delete ${deleteTarget.ids.length} coupons? This action cannot be undone.`
+                      : "Are you sure you want to delete this coupon? This action cannot be undone."}
+                  </p>
+
+                  <div className="flex justify-end space-x-3">
+                    <button
+                      onClick={() => {
+                        setShowDeleteModal(false);
+                        setDeleteTarget(null);
+                      }}
+                      className="px-4 py-2 text-gray-400 hover:text-white transition-colors"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      onClick={handleDeleteConfirm}
+                      className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-md transition-colors"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}

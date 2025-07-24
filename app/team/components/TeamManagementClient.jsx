@@ -244,71 +244,141 @@ export default function TeamManagementClient({ userId }) {
         </p>
       </div>
 
-      {/* Project Header */}
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold text-white">
-          Team Members - {new URL(project.websiteUrl).hostname}
-        </h2>
+      {/* Team Members Container */}
+      <div className="bg-[#1A1A1B] rounded-lg p-6">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h2 className="text-xl font-semibold text-white">Team Members</h2>
+            <p className="text-sm text-gray-400 mt-1">
+              {project?.members?.length || 0} members in total
+            </p>
+          </div>
 
-        <div className="flex items-center space-x-2">
-          {!isOwner && (
-            <button
-              onClick={handleLeaveProject}
-              className="rounded-lg bg-red-500 px-4 py-2 text-white hover:bg-red-600 transition-colors flex items-center space-x-2"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-5 w-5"
-                viewBox="0 0 20 20"
-                fill="currentColor"
+          <div className="flex items-center space-x-2">
+            {!isOwner && (
+              <button
+                onClick={handleLeaveProject}
+                className="rounded-lg bg-red-500 px-4 py-2 text-white hover:bg-red-600 transition-colors flex items-center space-x-2"
               >
-                <path
-                  fillRule="evenodd"
-                  d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z"
-                  clipRule="evenodd"
-                />
-              </svg>
-              <span>Leave Project</span>
-            </button>
-          )}
-          <Tooltip.Provider>
-            <Tooltip.Root>
-              <Tooltip.Trigger asChild>
-                <div>
-                  <button
-                    onClick={() => isOwner && setShowInviteForm(true)}
-                    className={`rounded-lg px-4 py-2 text-white transition-colors flex items-center space-x-2 ${
-                      isOwner
-                        ? "bg-emerald-500 hover:bg-emerald-600"
-                        : "bg-gray-700 cursor-not-allowed"
-                    }`}
-                    disabled={!isOwner}
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="h-5 w-5"
-                      viewBox="0 0 20 20"
-                      fill="currentColor"
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-5 w-5"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+                <span>Leave Project</span>
+              </button>
+            )}
+            <Tooltip.Provider>
+              <Tooltip.Root>
+                <Tooltip.Trigger asChild>
+                  <div>
+                    <button
+                      onClick={() => isOwner && setShowInviteForm(true)}
+                      className={`rounded-lg px-4 py-2 text-white transition-colors flex items-center space-x-2 ${
+                        isOwner
+                          ? "bg-emerald-500 hover:bg-emerald-600"
+                          : "bg-gray-700 cursor-not-allowed"
+                      }`}
+                      disabled={!isOwner}
                     >
-                      <path d="M8 9a3 3 0 100-6 3 3 0 000 6zM8 11a6 6 0 016 6H2a6 6 0 016-6zM16 7a1 1 0 10-2 0v1h-1a1 1 0 100 2h1v1a1 1 0 102 0v-1h1a1 1 0 100-2h-1V7z" />
-                    </svg>
-                    <span>Invite Team Member</span>
-                  </button>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="h-5 w-5"
+                        viewBox="0 0 20 20"
+                        fill="currentColor"
+                      >
+                        <path d="M8 9a3 3 0 100-6 3 3 0 000 6zM8 11a6 6 0 016 6H2a6 6 0 016-6zM16 7a1 1 0 10-2 0v1h-1a1 1 0 100 2h1v1a1 1 0 102 0v-1h1a1 1 0 100-2h-1V7z" />
+                      </svg>
+                      <span>Invite Team Member</span>
+                    </button>
+                  </div>
+                </Tooltip.Trigger>
+                {!isOwner && (
+                  <Tooltip.Portal>
+                    <Tooltip.Content
+                      className="rounded-lg bg-gray-900 px-3 py-2 text-sm text-white shadow-lg"
+                      sideOffset={5}
+                    >
+                      Only project owners can invite team members
+                      <Tooltip.Arrow className="fill-gray-900" />
+                    </Tooltip.Content>
+                  </Tooltip.Portal>
+                )}
+              </Tooltip.Root>
+            </Tooltip.Provider>
+          </div>
+        </div>
+
+        <div className="divide-y divide-gray-700">
+          {project?.members?.map((member) => (
+            <div
+              key={member._id}
+              className="flex items-center justify-between py-4"
+            >
+              <div className="flex items-center space-x-4">
+                {member.user.image ? (
+                  <Image
+                    src={member.user.image}
+                    alt={member.user.name}
+                    width={40}
+                    height={40}
+                    className="rounded-full"
+                  />
+                ) : (
+                  <div className="h-10 w-10 rounded-full bg-emerald-500 flex items-center justify-center">
+                    <span className="text-white text-lg font-medium">
+                      {member.user.name?.charAt(0).toUpperCase()}
+                    </span>
+                  </div>
+                )}
+                <div>
+                  <div className="flex items-center space-x-2">
+                    <span className="font-medium text-white">
+                      {member.user.name}
+                    </span>
+                    <span
+                      className={`text-xs px-2 py-1 rounded-full ${
+                        member.role === "owner"
+                          ? "bg-emerald-500/10 text-emerald-500"
+                          : "bg-blue-500/10 text-blue-500"
+                      }`}
+                    >
+                      {member.role}
+                    </span>
+                  </div>
+                  <div className="text-sm text-gray-400">
+                    {member.user.email}
+                  </div>
                 </div>
-              </Tooltip.Trigger>
-              {!isOwner && (
-                <Tooltip.Portal>
-                  <Tooltip.Content
-                    className="rounded-lg bg-gray-900 px-3 py-2 text-sm text-white shadow-lg"
-                    sideOffset={5}
+              </div>
+              {isOwner && member.role !== "owner" && (
+                <button
+                  onClick={() => handleRemoveMember(member.user._id)}
+                  className="text-red-400 hover:text-red-300 transition-colors"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="h-5 w-5"
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
                   >
-                    Only project owners can invite team members
-                    <Tooltip.Arrow className="fill-gray-900" />
-                  </Tooltip.Content>
-                </Tooltip.Portal>
+                    <path
+                      fillRule="evenodd"
+                      d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                </button>
               )}
-            </Tooltip.Root>
-          </Tooltip.Provider>
+            </div>
+          ))}
         </div>
       </div>
 
@@ -359,72 +429,6 @@ export default function TeamManagementClient({ userId }) {
           </form>
         </div>
       )}
-
-      {/* Team Members List */}
-      <div className="space-y-4">
-        {project.members.map((member) => (
-          <div
-            key={member._id}
-            className="flex items-center justify-between rounded-lg border border-gray-700 bg-gray-800 p-4"
-          >
-            <div className="flex items-center space-x-3">
-              {member.user.image ? (
-                <Image
-                  src={member.user.image}
-                  alt={member.user.name}
-                  width={40}
-                  height={40}
-                  className="rounded-full"
-                />
-              ) : (
-                <div className="h-10 w-10 rounded-full bg-emerald-500 flex items-center justify-center">
-                  <span className="text-white text-lg font-medium">
-                    {member.user.name?.charAt(0).toUpperCase()}
-                  </span>
-                </div>
-              )}
-              <div>
-                <div className="flex items-center space-x-2">
-                  <span className="font-medium text-white">
-                    {member.user.name}
-                  </span>
-                  <span
-                    className={`text-xs px-2 py-1 rounded-full ${
-                      member.role === "owner"
-                        ? "bg-emerald-500/10 text-emerald-500"
-                        : "bg-blue-500/10 text-blue-500"
-                    }`}
-                  >
-                    {member.role}
-                  </span>
-                </div>
-                <div className="text-sm text-gray-400">{member.user.email}</div>
-              </div>
-            </div>
-            {isOwner && member.role !== "owner" && (
-              <button
-                onClick={() =>
-                  handleRemoveMember(member.user.id || member.user._id)
-                }
-                className="text-red-400 hover:text-red-300 transition-colors"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-5 w-5"
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </button>
-            )}
-          </div>
-        ))}
-      </div>
     </div>
   );
 }

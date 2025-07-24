@@ -11,15 +11,8 @@ import Sidebar from "@/components/Sidebar";
 export default function DashboardClient({ user, initialData }) {
   const [activeTab, setActiveTab] = useState("Statistics");
   const [stats, setStats] = useState(initialData.stats);
+  const [project, setProject] = useState(initialData.project);
   const [isLoading, setIsLoading] = useState(false);
-  const [showVerifyModal, setShowVerifyModal] = useState(false);
-  const [verifyCode, setVerifyCode] = useState("");
-  const [verifyResult, setVerifyResult] = useState(null);
-
-  const project = initialData.project;
-
-  const isOnboardingComplete =
-    project?.setupVerified && project?.teamMembersCompleted;
 
   const fetchStats = async () => {
     if (isLoading || !project?._id) return;
@@ -42,42 +35,6 @@ export default function DashboardClient({ user, initialData }) {
   useEffect(() => {
     fetchStats();
   }, [project?._id]);
-
-  const handleVerifyCoupon = async () => {
-    try {
-      const coupon = project.coupons.find(
-        (c) => c.code.toUpperCase() === verifyCode.toUpperCase()
-      );
-
-      if (!coupon) {
-        setVerifyResult({ valid: false, message: "Invalid coupon code" });
-        return;
-      }
-
-      if (coupon.isUsed) {
-        setVerifyResult({
-          valid: false,
-          message: "This coupon has already been used",
-        });
-        return;
-      }
-
-      const now = new Date();
-      if (new Date(coupon.expiresAt) < now) {
-        setVerifyResult({ valid: false, message: "This coupon has expired" });
-        return;
-      }
-
-      setVerifyResult({
-        valid: true,
-        message: `Valid coupon for ${coupon.discountPercentage}% off!`,
-        coupon,
-      });
-    } catch (error) {
-      console.error("Error verifying coupon:", error);
-      setVerifyResult({ valid: false, message: "Error verifying coupon" });
-    }
-  };
 
   return (
     <div className="flex min-h-screen bg-[#0A0A0B]">
@@ -104,7 +61,7 @@ export default function DashboardClient({ user, initialData }) {
         <div className="border-b border-white/10">
           <div className="max-w-7xl mx-auto px-4">
             <nav className="flex space-x-8">
-              {["Statistics", "Settings", "Coupons"].map((tab) => (
+              {["Statistics", "Settings"].map((tab) => (
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
@@ -122,7 +79,7 @@ export default function DashboardClient({ user, initialData }) {
         </div>
 
         {/* Onboarding Warning */}
-        {!isOnboardingComplete && (
+        {!project?.setupVerified && (
           <div className="bg-red-500/10 border-b border-red-500/20">
             <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
               <p className="text-red-500 text-sm">
@@ -284,118 +241,6 @@ export default function DashboardClient({ user, initialData }) {
                   </div>
                 </div>
               </div>
-            </div>
-          )}
-
-          {activeTab === "Coupons" && (
-            <div className="bg-[#1A1A1B] rounded-lg p-6">
-              <div className="flex justify-between items-center mb-6">
-                <h2 className="text-xl font-semibold text-white">Coupons</h2>
-                <button
-                  onClick={() => {
-                    setShowVerifyModal(true);
-                    setVerifyCode("");
-                    setVerifyResult(null);
-                  }}
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors"
-                >
-                  Verify Coupon
-                </button>
-              </div>
-
-              <div className="overflow-x-auto">
-                <table className="min-w-full">
-                  <thead>
-                    <tr className="text-left text-gray-400">
-                      <th className="py-3 px-4">Code</th>
-                      <th className="py-3 px-4">Discount</th>
-                      <th className="py-3 px-4">Expires</th>
-                      <th className="py-3 px-4">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {project.coupons.map((coupon, index) => (
-                      <tr key={index} className="border-t border-white/10">
-                        <td className="py-3 px-4 text-white">{coupon.code}</td>
-                        <td className="py-3 px-4 text-white">
-                          {coupon.discountPercentage}%
-                        </td>
-                        <td className="py-3 px-4 text-white">
-                          {new Date(coupon.expiresAt).toLocaleDateString()}
-                        </td>
-                        <td className="py-3 px-4">
-                          <span
-                            className={
-                              coupon.isUsed
-                                ? "px-2 py-1 text-xs rounded-full bg-gray-500 text-white"
-                                : "px-2 py-1 text-xs rounded-full bg-green-500/10 text-green-500"
-                            }
-                          >
-                            {coupon.isUsed ? "Used" : "Active"}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              {/* Verify Modal */}
-              {showVerifyModal && (
-                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-                  <div className="bg-[#1A1A1B] rounded-lg p-6 w-full max-w-md">
-                    <h3 className="text-lg font-semibold text-white mb-4">
-                      Verify Coupon Code
-                    </h3>
-
-                    <div className="space-y-4">
-                      <div>
-                        <label className="block text-sm font-medium text-gray-400 mb-2">
-                          Enter Coupon Code
-                        </label>
-                        <input
-                          type="text"
-                          value={verifyCode}
-                          onChange={(e) => setVerifyCode(e.target.value.trim())}
-                          placeholder="Enter code to verify"
-                          className="bg-[#2A2A2B] text-white px-4 py-2 rounded-md w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        />
-                      </div>
-
-                      {verifyResult && (
-                        <div
-                          className={`p-3 rounded-md ${
-                            verifyResult.valid
-                              ? "bg-green-500/10 text-green-500"
-                              : "bg-red-500/10 text-red-500"
-                          }`}
-                        >
-                          {verifyResult.message}
-                        </div>
-                      )}
-
-                      <div className="flex justify-end space-x-3">
-                        <button
-                          onClick={() => {
-                            setShowVerifyModal(false);
-                            setVerifyCode("");
-                            setVerifyResult(null);
-                          }}
-                          className="px-4 py-2 text-gray-400 hover:text-white transition-colors"
-                        >
-                          Close
-                        </button>
-                        <button
-                          onClick={handleVerifyCoupon}
-                          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors"
-                        >
-                          Verify
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
             </div>
           )}
         </main>

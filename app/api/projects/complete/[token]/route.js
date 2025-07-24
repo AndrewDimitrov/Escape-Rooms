@@ -12,8 +12,8 @@ const getCorsHeaders = (origin) => ({
 
 export async function POST(request, { params }) {
   try {
-    const headersList = headers();
-    const origin = await headersList.get("origin");
+    const headersList = await headers();
+    const origin = headersList.get("origin");
     const corsHeaders = getCorsHeaders(origin);
 
     const { token } = await params;

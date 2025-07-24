@@ -12,6 +12,7 @@ const menuItems = [
   { name: "Onboarding", icon: "/rocket.svg", href: "/onboarding" },
   { type: "divider" },
   { name: "Home", icon: "/home.svg", href: "/dashboard" },
+  { name: "Coupons", icon: "/coupon.svg", href: "/coupons" },
   { name: "Team", icon: "/team.svg", href: "/team" },
 ];
 
@@ -159,7 +160,11 @@ export default function Sidebar() {
                           alt={item.name}
                           width={24}
                           height={24}
-                          className="object-contain filter brightness-0 invert"
+                          className={`object-contain filter brightness-0 invert ${
+                            item.name === "Home" || item.name === "Coupons"
+                              ? "drop-shadow-[0_0_0_white]"
+                              : ""
+                          }`}
                         />
                       </div>
                       {isExpanded && (
