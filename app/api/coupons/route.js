@@ -2,6 +2,7 @@ import { auth } from "@/lib/auth";
 import { NextResponse } from "next/server";
 import connectMongo from "@/lib/mongoose";
 import Project from "@/models/Project";
+import Statistics from "@/models/Statistics";
 
 export async function GET(request) {
   try {
@@ -19,7 +20,7 @@ export async function GET(request) {
     const search = url.searchParams.get("search") || "";
     const projectId = url.searchParams.get("projectId");
 
-    // Find the project
+    // Find project to check permissions
     const project = await Project.findById(projectId);
     if (!project) {
       return NextResponse.json({ error: "Project not found" }, { status: 404 });
@@ -33,8 +34,13 @@ export async function GET(request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
 
-    // Filter and paginate coupons
-    let filteredCoupons = project.coupons || [];
+    // Get coupons from statistics
+    const stats = await Statistics.findOne({ projectId })
+      .select("coupons")
+      .lean();
+    let filteredCoupons = stats?.coupons || [];
+
+    // Filter by search term
     if (search) {
       const searchRegex = new RegExp(search, "i");
       filteredCoupons = filteredCoupons.filter((coupon) =>

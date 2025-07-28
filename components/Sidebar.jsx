@@ -204,7 +204,7 @@ export default function Sidebar() {
 
               <button
                 onClick={() => setShowFeedbackModal(true)}
-                className={`w-full flex items-center p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 ${
+                className={`w-full flex items-center p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer ${
                   isExpanded ? "pl-4" : "justify-center"
                 }`}
               >

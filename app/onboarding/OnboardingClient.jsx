@@ -422,6 +422,7 @@ export default function OnboardingClient({ user }) {
         },
       };
 
+      // Create project
       const projectResponse = await fetch("/api/projects", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -434,6 +435,23 @@ export default function OnboardingClient({ user }) {
       }
 
       const project = await projectResponse.json();
+
+      // Create initial statistics with coupon settings
+      const statsResponse = await fetch(
+        `/api/projects/${project._id}/statistics`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            discountPercentage: formattedData.settings.discountPercentage,
+            couponExpiryDays: formattedData.settings.couponExpiryDays,
+          }),
+        }
+      );
+
+      if (!statsResponse.ok) {
+        throw new Error("Failed to initialize statistics");
+      }
 
       // Generate embed script
       const embedResponse = await fetch("/api/embed", {

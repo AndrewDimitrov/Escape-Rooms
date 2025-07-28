@@ -1,69 +1,70 @@
 import { NextResponse } from "next/server";
-import { headers } from "next/headers";
 import connectMongo from "@/lib/mongoose";
 import Project from "@/models/Project";
+import Statistics from "@/models/Statistics";
 
-// Helper function to get CORS headers
-const getCorsHeaders = (origin) => ({
-  "Access-Control-Allow-Origin": origin || "*",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization",
-});
+function getCorsHeaders(origin) {
+  return {
+    "Access-Control-Allow-Origin": origin || "*",
+    "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
+  };
+}
+
+export async function OPTIONS(request) {
+  return new Response(null, {
+    status: 204,
+    headers: getCorsHeaders(request.headers.get("origin")),
+  });
+}
 
 export async function POST(request, { params }) {
-  try {
-    const headersList = await headers();
-    const origin = headersList.get("origin");
-    const corsHeaders = getCorsHeaders(origin);
+  const origin = request.headers.get("origin");
 
+  try {
     const { token } = await params;
-    if (!token) {
-      return NextResponse.json(
-        { error: "Token is required" },
-        { status: 400, headers: corsHeaders }
-      );
-    }
 
     await connectMongo();
 
-    // Find project by embed token
+    // Find project by token
     const project = await Project.findOne({ embedToken: token });
     if (!project) {
       return NextResponse.json(
         { error: "Project not found" },
-        { status: 404, headers: corsHeaders }
+        { status: 404, headers: getCorsHeaders(origin) }
       );
     }
 
-    // Generate a new coupon
-    const newCoupon = await project.generateCoupon();
+    // Get or create statistics document
+    let stats = await Statistics.findOne({ projectId: project._id });
+    if (!stats) {
+      stats = new Statistics({
+        projectId: project._id,
+        totalPageViews: 0,
+        totalGameViews: 0,
+        totalGameCompletions: 0,
+        additionalTimeSpent: [],
+        noInteraction: 0,
+        coupons: [],
+        dailyStats: [],
+      });
+    }
+
+    // Generate new coupon using project settings
+    const newCoupon = await stats.generateCoupon(
+      project.settings.discountPercentage,
+      project.settings.couponExpiryDays
+    );
 
     return NextResponse.json(
-      {
-        success: true,
-        coupon: {
-          code: newCoupon.code,
-          discountPercentage: newCoupon.discountPercentage,
-          expiresAt: newCoupon.expiresAt,
-        },
-      },
-      { headers: corsHeaders }
+      { success: true, coupon: newCoupon.toJSON() },
+      { headers: getCorsHeaders(origin) }
     );
   } catch (error) {
-    console.error("Error generating coupon:", error);
+    console.error("Error completing game:", error);
     return NextResponse.json(
-      { error: error.message || "Internal server error" },
-      { status: 500, headers: getCorsHeaders(headers().get("origin")) }
+      { error: error.message || "Failed to complete game" },
+      { status: 500, headers: getCorsHeaders(origin) }
     );
   }
-}
-
-// Handle preflight requests
-export async function OPTIONS(request) {
-  const headersList = headers();
-  const origin = headersList.get("origin");
-
-  return new Response(null, {
-    headers: getCorsHeaders(origin),
-  });
 }

@@ -1,10 +1,33 @@
 import mongoose from "mongoose";
 
-const locationStatSchema = new mongoose.Schema(
-  {
+const couponSchema = new mongoose.Schema({
+  code: {
+    type: String,
+    required: true,
+    uppercase: true,
+  },
+  discountPercentage: {
+    type: Number,
+    required: [true, "Discount percentage is required"],
+    min: 1,
+    max: 100,
+  },
+  expiresAt: {
+    type: Date,
+    required: true,
+  },
+  isUsed: {
+    type: Boolean,
+    default: false,
+  },
+  usedAt: {
+    type: Date,
+    default: null,
+  },
+  locations: {
     country: {
       type: String,
-      required: true,
+      default: "Local",
     },
     region: {
       type: String,
@@ -12,20 +35,12 @@ const locationStatSchema = new mongoose.Schema(
     city: {
       type: String,
     },
-    timestamp: {
-      type: Date,
-      default: Date.now,
-    },
-    coupon: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Project.coupons",
-      required: true,
-    },
   },
-  {
-    _id: false,
-  }
-);
+  createdAt: {
+    type: Date,
+    default: Date.now,
+  },
+});
 
 const dailyStatSchema = new mongoose.Schema(
   {
@@ -46,23 +61,15 @@ const dailyStatSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
-    totalTimeSpent: {
-      type: Number, // in seconds
-      default: 0,
-    },
     dailyAdditionalTimeSpent: {
-      type: Number, // percentage (0–100)
-      default: 0,
+      type: [Number],
+      default: [],
     },
     noInteraction: {
       type: Number,
       default: 0,
     },
-    // Track daily location stats
-    locations: {
-      generated: [locationStatSchema],
-      used: [locationStatSchema],
-    },
+    coupons: [couponSchema],
   },
   { _id: false }
 );
@@ -88,18 +95,14 @@ const statisticsSchema = new mongoose.Schema(
       default: 0,
     },
     additionalTimeSpent: {
-      type: Number,
-      default: 0,
+      type: [Number],
+      default: [],
     },
     noInteraction: {
       type: Number,
       default: 0,
     },
-    // Track all-time locations
-    couponLocations: {
-      generated: [locationStatSchema],
-      used: [locationStatSchema],
-    },
+    coupons: [couponSchema],
     dailyStats: {
       type: [dailyStatSchema],
       default: [],
@@ -118,52 +121,39 @@ const statisticsSchema = new mongoose.Schema(
 statisticsSchema.index({ projectId: 1, "dailyStats.date": 1 });
 statisticsSchema.index({ lastDailyUpdate: 1 });
 
-// Helper method to add coupon location
-statisticsSchema.methods.addCouponLocation = async function (
-  type,
-  couponId,
-  location
+couponSchema.virtual("id").get(function () {
+  return this._id?.toString();
+});
+
+couponSchema.set("toJSON", { virtuals: true });
+couponSchema.set("toObject", { virtuals: true });
+
+// Instance method to generate and add a new coupon
+statisticsSchema.methods.generateCoupon = async function (
+  discountPercentage = 20,
+  expiryDays = 7,
+  location = { country: "default" }
 ) {
-  const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const { createCoupon } = await import("@/lib/couponGenerator");
 
-  // Add to all-time locations
-  if (!this.couponLocations[type]) {
-    this.couponLocations[type] = [];
-  }
-  this.couponLocations[type].push({
-    ...location,
-    coupon: couponId,
-    timestamp: now,
-  });
+  // Create and add the new coupon
+  const newCoupon = createCoupon(discountPercentage, expiryDays);
 
-  // Add to daily stats
-  let dailyStat = this.dailyStats.find(
-    (stat) => stat.date.getTime() === today.getTime()
-  );
+  newCoupon.locations = location || { country: "default" };
 
-  if (!dailyStat) {
-    dailyStat = {
-      date: today,
-      pageViews: 0,
-      gameViews: 0,
-      gameCompletions: 0,
-      totalTimeSpent: 0,
-      dailyAdditionalTimeSpent: 0,
-      noInteraction: 0,
-      locations: { generated: [], used: [] },
-    };
-    this.dailyStats.unshift(dailyStat);
-  }
-
-  // Update daily location stats
-  dailyStat.locations[type].push({
-    ...location,
-    coupon: couponId,
-    timestamp: now,
-  });
-
+  this.coupons.push(newCoupon);
   await this.save();
+
+  const savedCoupon = this.coupons[this.coupons.length - 1];
+  return savedCoupon;
+};
+
+// Instance method to get active coupons
+statisticsSchema.methods.getActiveCoupons = function () {
+  const now = new Date();
+  return this.coupons.filter(
+    (coupon) => !coupon.isUsed && coupon.expiresAt > now
+  );
 };
 
 // Automatically create/update daily stats
@@ -185,10 +175,8 @@ statisticsSchema.pre("save", async function (next) {
       pageViews: 0,
       gameViews: 0,
       gameCompletions: 0,
-      totalTimeSpent: 0,
-      dailyAdditionalTimeSpent: 0,
+      dailyAdditionalTimeSpent: [],
       noInteraction: 0,
-      locations: { generated: [], used: [] },
     };
 
     // Add to beginning of array to keep most recent first
@@ -204,65 +192,6 @@ statisticsSchema.pre("save", async function (next) {
 
   next();
 });
-
-// Helper methods for aggregating stats
-statisticsSchema.methods.getStatsForPeriod = function (startDate, endDate) {
-  const stats = this.dailyStats.filter(
-    (stat) => stat.date >= startDate && stat.date <= endDate
-  );
-
-  return {
-    pageViews: stats.reduce((sum, stat) => sum + stat.pageViews, 0),
-    gameViews: stats.reduce((sum, stat) => sum + stat.gameViews, 0),
-    gameCompletions: stats.reduce((sum, stat) => sum + stat.gameCompletions, 0),
-    totalTimeSpent: stats.reduce((sum, stat) => sum + stat.totalTimeSpent, 0),
-    averageAdditionalTimeSpent: stats.length
-      ? stats.reduce((sum, stat) => sum + stat.dailyAdditionalTimeSpent, 0) /
-        stats.length
-      : 0,
-    noInteraction: stats.reduce((sum, stat) => sum + stat.noInteraction, 0),
-    locations: {
-      generated: stats.flatMap((stat) => stat.locations.generated),
-      used: stats.flatMap((stat) => stat.locations.used),
-    },
-  };
-};
-
-// Static method to get location stats
-statisticsSchema.statics.getLocationStats = async function (
-  projectId,
-  type = "all",
-  timeframe = "all"
-) {
-  const stats = await this.findOne({ projectId }).populate({
-    path: "couponLocations.generated.coupon couponLocations.used.coupon",
-    model: "Project",
-    select: "coupons.$",
-  });
-
-  if (!stats) return null;
-
-  const now = new Date();
-  const timeframes = {
-    day: new Date(now - 24 * 60 * 60 * 1000),
-    week: new Date(now - 7 * 24 * 60 * 60 * 1000),
-    month: new Date(now - 30 * 24 * 60 * 60 * 1000),
-    year: new Date(now - 365 * 24 * 60 * 60 * 1000),
-    all: new Date(0),
-  };
-
-  const startDate = timeframes[timeframe] || timeframes.all;
-
-  if (timeframe === "all") {
-    if (type === "all") {
-      return stats.couponLocations;
-    }
-    return stats.couponLocations[type];
-  }
-
-  // Get aggregated stats for the period
-  return stats.getStatsForPeriod(startDate, now).locations[type];
-};
 
 export default mongoose.models.Statistics ||
   mongoose.model("Statistics", statisticsSchema);

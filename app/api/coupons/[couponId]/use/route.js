@@ -2,6 +2,7 @@ import { auth } from "@/lib/auth";
 import { NextResponse } from "next/server";
 import connectMongo from "@/lib/mongoose";
 import Project from "@/models/Project";
+import Statistics from "@/models/Statistics";
 
 export async function POST(request, { params }) {
   try {
@@ -14,10 +15,16 @@ export async function POST(request, { params }) {
 
     const { couponId } = await params;
 
-    // Find project containing the coupon
-    const project = await Project.findOne({ "coupons._id": couponId });
-    if (!project) {
+    // Find statistics containing the coupon
+    const stats = await Statistics.findOne({ "coupons._id": couponId });
+    if (!stats) {
       return NextResponse.json({ error: "Coupon not found" }, { status: 404 });
+    }
+
+    // Find project to check permissions
+    const project = await Project.findById(stats.projectId);
+    if (!project) {
+      return NextResponse.json({ error: "Project not found" }, { status: 404 });
     }
 
     // Check if user is a member of the project
@@ -28,26 +35,21 @@ export async function POST(request, { params }) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
 
-    // Find the coupon in the array
-    const couponIndex = project.coupons.findIndex(
-      (c) => c._id.toString() === couponId
-    );
-    if (couponIndex === -1) {
+    const coupon = stats.coupons.id(couponId);
+    if (!coupon)
       return NextResponse.json({ error: "Coupon not found" }, { status: 404 });
-    }
 
-    const coupon = project.coupons[couponIndex];
     if (coupon.isUsed) {
       return NextResponse.json(
-        { error: "Coupon has already been used" },
+        { error: "Coupon already used" },
         { status: 400 }
       );
     }
 
-    // Mark coupon as used
-    project.coupons[couponIndex].isUsed = true;
-    project.coupons[couponIndex].usedAt = new Date();
-    await project.save();
+    coupon.isUsed = true;
+    coupon.usedAt = new Date();
+
+    await stats.save();
 
     return NextResponse.json({ success: true });
   } catch (error) {

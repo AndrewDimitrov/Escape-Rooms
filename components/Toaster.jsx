@@ -12,18 +12,9 @@ export default function Toaster() {
           background: "#1f2937",
           color: "#fff",
           zIndex: 100001,
-        },
-        success: {
-          iconTheme: {
-            primary: "#10b981",
-            secondary: "#1f2937",
-          },
-        },
-        error: {
-          iconTheme: {
-            primary: "#ef4444",
-            secondary: "#1f2937",
-          },
+          borderRadius: 8,
+          padding: 0,
+          overflow: "hidden",
         },
       }}
     />

@@ -2,18 +2,23 @@
 
 import { useState, useEffect, useCallback } from "react";
 import React from "react";
-import toast from "react-hot-toast";
+import { toast } from "@/lib/toast";
 import Sidebar from "@/components/Sidebar";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 
 export default function CouponsClient({ project }) {
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [showVerifyModal, setShowVerifyModal] = useState(false);
   const [verifyCode, setVerifyCode] = useState("");
   const [verifyResult, setVerifyResult] = useState(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
+  const searchParams = useSearchParams();
+  const [currentPage, setCurrentPage] = useState(() => {
+    const pageFromURL = parseInt(searchParams.get("page"));
+    return !isNaN(pageFromURL) ? pageFromURL : 1;
+  });
   const [totalPages, setTotalPages] = useState(1);
   const [coupons, setCoupons] = useState(project?.coupons || []);
   const [selectedCoupons, setSelectedCoupons] = useState(new Set());
@@ -35,6 +40,13 @@ export default function CouponsClient({ project }) {
   const [deleteTarget, setDeleteTarget] = useState(null); // { ids: [], isBulk: boolean }
   const [tempPageInput, setTempPageInput] = useState("");
   const [tempSearchQuery, setTempSearchQuery] = useState("");
+  const [isPageReady, setIsPageReady] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setIsPageReady(true);
+    setMounted(true); // Mark as mounted after the initial render
+  }, []);
 
   // Set initial total pages based on project coupons
   useEffect(() => {
@@ -75,23 +87,18 @@ export default function CouponsClient({ project }) {
         }
       } catch (error) {
         console.error("Error fetching coupons:", error);
-        toast.error("Failed to fetch coupons");
+        toast("error", "Failed to fetch coupons");
       } finally {
         setIsLoading(false);
       }
     },
-    [project?._id, itemsPerPage]
+    [itemsPerPage]
   );
-
-  // Initial fetch and URL handling
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const page = parseInt(params.get("page")) || 1;
-    setCurrentPage(page);
-  }, []); // Only run once on mount
 
   // Handle page changes and URL updates
   useEffect(() => {
+    if (!isPageReady || !mounted) return;
+
     const params = new URLSearchParams(window.location.search);
     params.set("page", currentPage.toString());
     window.history.replaceState(
@@ -101,10 +108,10 @@ export default function CouponsClient({ project }) {
     );
 
     // Only fetch if we have a project ID
-    if (project?._id) {
+    if (currentPage !== 1 || project?._id) {
       fetchCoupons(currentPage, searchQuery);
     }
-  }, [currentPage, searchQuery, project?._id]); // Remove fetchCoupons from dependencies
+  }, [currentPage, searchQuery]); // Remove fetchCoupons from dependencies
 
   // Handle items per page changes
   useEffect(() => {
@@ -251,6 +258,7 @@ export default function CouponsClient({ project }) {
       );
 
       setSelectedCoupons(new Set());
+
       toast.success(
         `Successfully ${
           action === "markUsed" ? "marked as used" : "marked as unused"
@@ -336,6 +344,8 @@ export default function CouponsClient({ project }) {
       setCoupons((prev) =>
         prev.filter((coupon) => !deleteTarget.ids.includes(coupon.id))
       );
+
+      setSelectedCoupons(new Set());
 
       toast.success(
         `Successfully deleted ${
@@ -470,10 +480,11 @@ export default function CouponsClient({ project }) {
 
       const data = await response.json();
       if (data.success && data.coupon) {
+        console.log("Generated Coupon:", data.coupon); // <-- Add this line to log the coupon
+
         // Add the new coupon to the list
         setCoupons((prevCoupons) => [
           {
-            id: Date.now().toString(), // Use id instead of _id
             ...data.coupon,
             isUsed: false,
             usedAt: null,
@@ -481,7 +492,7 @@ export default function CouponsClient({ project }) {
           },
           ...prevCoupons,
         ]);
-        toast.success("New coupon generated successfully!");
+        toast("success", "New coupon generated successfully!");
       }
     } catch (error) {
       console.error("Error generating coupon:", error);
@@ -648,246 +659,265 @@ export default function CouponsClient({ project }) {
             <div className="overflow-x-auto">
               {displayCoupons.length > 0 ? (
                 <>
-                  <table className="min-w-full">
-                    <thead>
-                      <tr className="text-left text-gray-400">
-                        <th className="py-3 px-4">
-                          <label className="inline-flex items-center cursor-pointer p-2 -m-2">
-                            {" "}
-                            {/* Added padding and negative margin */}
-                            <input
-                              type="checkbox"
-                              checked={
-                                selectedCoupons.size === displayCoupons.length
-                              }
-                              onChange={toggleSelectAll}
-                              className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                            />
-                          </label>
-                        </th>
-                        <th className="py-3 px-4">Code</th>
-                        <th className="py-3 px-4">Discount</th>
-                        <th className="py-3 px-4">Expires</th>
-                        <th className="py-3 px-4">Status</th>
-                        <th
-                          className="py-3 px-4 cursor-pointer hover:text-white"
-                          onClick={toggleSort}
-                        >
-                          Created At {sortDirection === "desc" ? "↓" : "↑"}
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {displayCoupons.map((coupon) => (
-                        <tr
-                          key={coupon.id}
-                          className={`border-t border-white/10 ${
-                            selectedCoupons.has(coupon.id)
-                              ? "bg-blue-900/20"
-                              : ""
-                          }`}
-                        >
-                          <td className="py-3 px-4">
-                            <label className="inline-flex items-center cursor-pointer p-2 -m-2">
-                              {" "}
-                              {/* Added padding and negative margin */}
-                              <input
-                                type="checkbox"
-                                checked={selectedCoupons.has(coupon.id)}
-                                onChange={() => toggleRowSelection(coupon.id)}
-                                className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                              />
-                            </label>
-                          </td>
-                          <td className="py-3 px-4 text-white">
-                            {coupon.code}
-                          </td>
-                          <td className="py-3 px-4 text-white">
-                            {coupon.discountPercentage}%
-                          </td>
-                          <td className="py-3 px-4 text-white">
-                            {new Date(coupon.expiresAt).toLocaleDateString()}
-                          </td>
-                          <td className="py-3 px-4">
-                            <span
-                              className={
-                                coupon.isUsed
-                                  ? "px-2 py-1 text-xs rounded-full bg-gray-500 text-white"
-                                  : new Date(coupon.expiresAt) < new Date()
-                                  ? "px-2 py-1 text-xs rounded-full bg-red-500/10 text-red-500"
-                                  : "px-2 py-1 text-xs rounded-full bg-green-500/10 text-green-500"
-                              }
-                            >
-                              {coupon.isUsed
-                                ? "Used"
-                                : new Date(coupon.expiresAt) < new Date()
-                                ? "Expired"
-                                : "Active"}
-                            </span>
-                          </td>
-                          <td className="py-3 px-4 text-white">
-                            {new Date(coupon.createdAt).toLocaleString()}
-                          </td>
-                          <td className="py-3 px-4">
-                            <div className="relative">
-                              <button
-                                onClick={() =>
-                                  setOpenMenuId(
-                                    openMenuId === coupon.id ? null : coupon.id
-                                  )
-                                }
-                                className="text-gray-400 hover:text-white transition-colors"
-                              >
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  className="h-5 w-5"
-                                  viewBox="0 0 20 20"
-                                  fill="currentColor"
-                                >
-                                  <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
-                                </svg>
-                              </button>
-
-                              {openMenuId === coupon.id && (
-                                <div className="absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-[#2A2A2B] ring-1 ring-black ring-opacity-5 dropdown-menu z-10">
-                                  <div className="py-1">
-                                    {!coupon.isUsed ? (
-                                      <button
-                                        onClick={() => {
-                                          handleMarkAsUsed(coupon.id);
-                                          setOpenMenuId(null);
-                                        }}
-                                        className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-[#3A3A3B] hover:text-white"
-                                      >
-                                        Mark as Used
-                                      </button>
-                                    ) : (
-                                      <button
-                                        onClick={() => {
-                                          handleMarkAsUnused(coupon.id);
-                                          setOpenMenuId(null);
-                                        }}
-                                        className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-[#3A3A3B] hover:text-white"
-                                      >
-                                        Mark as Unused
-                                      </button>
-                                    )}
-                                    <button
-                                      onClick={() => {
-                                        handleDeleteCoupon(coupon.id);
-                                        setOpenMenuId(null);
-                                      }}
-                                      className="w-full text-left px-4 py-2 text-sm text-red-400 hover:bg-[#3A3A3B] hover:text-red-300"
-                                    >
-                                      Delete
-                                    </button>
-                                  </div>
-                                </div>
-                              )}
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-
-                  {/* Enhanced Pagination */}
-                  <div className="mt-6 flex justify-between items-center">
-                    <div className="flex items-center space-x-2 text-sm text-gray-400">
-                      <span>Rows per page:</span>
-                      <select
-                        value={itemsPerPage}
-                        onChange={(e) =>
-                          handleItemsPerPageChange(Number(e.target.value))
-                        }
-                        className="bg-[#2A2A2B] text-white px-2 py-1 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      >
-                        {[12, 24, 48].map((value) => (
-                          <option key={value} value={value}>
-                            {value}
-                          </option>
-                        ))}
-                      </select>
+                  {isLoading ? (
+                    <div className="text-2xl">
+                      <p>Loading coupons...</p>
                     </div>
+                  ) : (
+                    <>
+                      <table className="min-w-full">
+                        <thead>
+                          <tr className="text-left text-gray-400">
+                            <th className="py-3 px-4">
+                              <label className="inline-flex items-center cursor-pointer p-2 -m-2">
+                                {" "}
+                                {/* Added padding and negative margin */}
+                                <input
+                                  type="checkbox"
+                                  checked={
+                                    selectedCoupons.size ===
+                                    displayCoupons.length
+                                  }
+                                  onChange={toggleSelectAll}
+                                  className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                />
+                              </label>
+                            </th>
+                            <th className="py-3 px-4">Code</th>
+                            <th className="py-3 px-4">Discount</th>
+                            <th className="py-3 px-4">Expires</th>
+                            <th className="py-3 px-4">Status</th>
+                            <th
+                              className="py-3 px-4 cursor-pointer hover:text-white"
+                              onClick={toggleSort}
+                            >
+                              Created At {sortDirection === "desc" ? "↓" : "↑"}
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {displayCoupons.map((coupon) => (
+                            <tr
+                              key={coupon.id}
+                              className={`border-t border-white/10 ${
+                                selectedCoupons.has(coupon.id)
+                                  ? "bg-blue-900/20"
+                                  : ""
+                              }`}
+                            >
+                              <td className="py-3 px-4">
+                                <label className="inline-flex items-center cursor-pointer p-2 -m-2">
+                                  {" "}
+                                  {/* Added padding and negative margin */}
+                                  <input
+                                    type="checkbox"
+                                    checked={selectedCoupons.has(coupon.id)}
+                                    onChange={() =>
+                                      toggleRowSelection(coupon.id)
+                                    }
+                                    className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                  />
+                                </label>
+                              </td>
+                              <td className="py-3 px-4 text-white">
+                                {coupon.code}
+                              </td>
+                              <td className="py-3 px-4 text-white">
+                                {coupon.discountPercentage}%
+                              </td>
+                              <td className="py-3 px-4 text-white">
+                                {new Date(
+                                  coupon.expiresAt
+                                ).toLocaleDateString()}
+                              </td>
+                              <td className="py-3 px-4">
+                                <span
+                                  className={
+                                    coupon.isUsed
+                                      ? "px-2 py-1 text-xs rounded-full bg-gray-500 text-white"
+                                      : new Date(coupon.expiresAt) < new Date()
+                                      ? "px-2 py-1 text-xs rounded-full bg-red-500/10 text-red-500"
+                                      : "px-2 py-1 text-xs rounded-full bg-green-500/10 text-green-500"
+                                  }
+                                >
+                                  {coupon.isUsed
+                                    ? "Used"
+                                    : new Date(coupon.expiresAt) < new Date()
+                                    ? "Expired"
+                                    : "Active"}
+                                </span>
+                              </td>
+                              <td className="py-3 px-4 text-white">
+                                {new Date(coupon.createdAt).toLocaleString()}
+                              </td>
+                              <td className="py-3 px-4">
+                                <div className="relative">
+                                  <button
+                                    onClick={() =>
+                                      setOpenMenuId(
+                                        openMenuId === coupon.id
+                                          ? null
+                                          : coupon.id
+                                      )
+                                    }
+                                    className="text-gray-400 hover:text-white transition-colors"
+                                  >
+                                    <svg
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      className="h-5 w-5"
+                                      viewBox="0 0 20 20"
+                                      fill="currentColor"
+                                    >
+                                      <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
+                                    </svg>
+                                  </button>
 
-                    <div className="flex justify-center items-center space-x-4">
-                      <div className="flex items-center space-x-2">
-                        <button
-                          onClick={() => handlePageChange(1)}
-                          disabled={currentPage === 1 || isLoading}
-                          className={`px-2 py-1 rounded-md ${
-                            currentPage === 1 || isLoading
-                              ? "bg-gray-600 text-gray-400 cursor-not-allowed"
-                              : "bg-[#2A2A2B] text-gray-400 hover:text-white"
-                          }`}
-                        >
-                          {"<<"}
-                        </button>
-                        <button
-                          onClick={() =>
-                            handlePageChange(Math.max(1, currentPage - 1))
-                          }
-                          disabled={currentPage === 1 || isLoading}
-                          className={`px-2 py-1 rounded-md ${
-                            currentPage === 1 || isLoading
-                              ? "bg-gray-600 text-gray-400 cursor-not-allowed"
-                              : "bg-[#2A2A2B] text-gray-400 hover:text-white"
-                          }`}
-                        >
-                          {"<"}
-                        </button>
-
-                        <div className="flex items-center space-x-1">
-                          <input
-                            type="text"
-                            value={tempPageInput}
-                            onChange={(e) => setTempPageInput(e.target.value)}
-                            onKeyDown={handlePageInputKeyPress}
-                            onBlur={() =>
-                              setTempPageInput(currentPage.toString())
+                                  {openMenuId === coupon.id && (
+                                    <div className="absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-[#2A2A2B] ring-1 ring-black ring-opacity-5 dropdown-menu z-10">
+                                      <div className="py-1">
+                                        {!coupon.isUsed ? (
+                                          <button
+                                            onClick={() => {
+                                              handleMarkAsUsed(coupon.id);
+                                              setOpenMenuId(null);
+                                            }}
+                                            className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-[#3A3A3B] hover:text-white"
+                                          >
+                                            Mark as Used
+                                          </button>
+                                        ) : (
+                                          <button
+                                            onClick={() => {
+                                              handleMarkAsUnused(coupon.id);
+                                              setOpenMenuId(null);
+                                            }}
+                                            className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-[#3A3A3B] hover:text-white"
+                                          >
+                                            Mark as Unused
+                                          </button>
+                                        )}
+                                        <button
+                                          onClick={() => {
+                                            handleDeleteCoupon(coupon.id);
+                                            setOpenMenuId(null);
+                                          }}
+                                          className="w-full text-left px-4 py-2 text-sm text-red-400 hover:bg-[#3A3A3B] hover:text-red-300"
+                                        >
+                                          Delete
+                                        </button>
+                                      </div>
+                                    </div>
+                                  )}
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                      {/* Enhanced Pagination */}
+                      <div className="mt-6 flex justify-between items-center">
+                        <div className="flex items-center space-x-2 text-sm text-gray-400">
+                          <span>Rows per page:</span>
+                          <select
+                            value={itemsPerPage}
+                            onChange={(e) =>
+                              handleItemsPerPageChange(Number(e.target.value))
                             }
-                            className="w-12 px-2 py-1 bg-[#2A2A2B] text-white rounded-md text-center focus:outline-none focus:ring-2 focus:ring-blue-500"
-                            placeholder={currentPage.toString()}
-                          />
-                          <span className="text-gray-400">of {totalPages}</span>
+                            className="bg-[#2A2A2B] text-white px-2 py-1 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          >
+                            {[12, 24, 48].map((value) => (
+                              <option key={value} value={value}>
+                                {value}
+                              </option>
+                            ))}
+                          </select>
                         </div>
 
-                        <button
-                          onClick={() =>
-                            handlePageChange(
-                              Math.min(totalPages, currentPage + 1)
-                            )
-                          }
-                          disabled={currentPage === totalPages || isLoading}
-                          className={`px-2 py-1 rounded-md ${
-                            currentPage === totalPages || isLoading
-                              ? "bg-gray-600 text-gray-400 cursor-not-allowed"
-                              : "bg-[#2A2A2B] text-gray-400 hover:text-white"
-                          }`}
-                        >
-                          {">"}
-                        </button>
-                        <button
-                          onClick={() => handlePageChange(totalPages)}
-                          disabled={currentPage === totalPages || isLoading}
-                          className={`px-2 py-1 rounded-md ${
-                            currentPage === totalPages || isLoading
-                              ? "bg-gray-600 text-gray-400 cursor-not-allowed"
-                              : "bg-[#2A2A2B] text-gray-400 hover:text-white"
-                          }`}
-                        >
-                          {">>"}
-                        </button>
-                      </div>
-                    </div>
+                        <div className="flex justify-center items-center space-x-4">
+                          <div className="flex items-center space-x-2">
+                            <button
+                              onClick={() => handlePageChange(1)}
+                              disabled={currentPage === 1 || isLoading}
+                              className={`px-2 py-1 rounded-md ${
+                                currentPage === 1 || isLoading
+                                  ? "bg-gray-600 text-gray-400 cursor-not-allowed"
+                                  : "bg-[#2A2A2B] text-gray-400 hover:text-white"
+                              }`}
+                            >
+                              {"<<"}
+                            </button>
+                            <button
+                              onClick={() =>
+                                handlePageChange(Math.max(1, currentPage - 1))
+                              }
+                              disabled={currentPage === 1 || isLoading}
+                              className={`px-2 py-1 rounded-md ${
+                                currentPage === 1 || isLoading
+                                  ? "bg-gray-600 text-gray-400 cursor-not-allowed"
+                                  : "bg-[#2A2A2B] text-gray-400 hover:text-white"
+                              }`}
+                            >
+                              {"<"}
+                            </button>
 
-                    <div className="text-sm text-gray-400">
-                      {`${(currentPage - 1) * itemsPerPage + 1}-${Math.min(
-                        currentPage * itemsPerPage,
-                        (project?.coupons || []).length
-                      )} of ${(project?.coupons || []).length}`}
-                    </div>
-                  </div>
+                            <div className="flex items-center space-x-1">
+                              <input
+                                type="text"
+                                value={tempPageInput}
+                                onChange={(e) =>
+                                  setTempPageInput(e.target.value)
+                                }
+                                onKeyDown={handlePageInputKeyPress}
+                                onBlur={() =>
+                                  setTempPageInput(currentPage.toString())
+                                }
+                                className="w-12 px-2 py-1 bg-[#2A2A2B] text-white rounded-md text-center focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                placeholder={currentPage.toString()}
+                              />
+                              <span className="text-gray-400">
+                                of {totalPages}
+                              </span>
+                            </div>
+
+                            <button
+                              onClick={() =>
+                                handlePageChange(
+                                  Math.min(totalPages, currentPage + 1)
+                                )
+                              }
+                              disabled={currentPage === totalPages || isLoading}
+                              className={`px-2 py-1 rounded-md ${
+                                currentPage === totalPages || isLoading
+                                  ? "bg-gray-600 text-gray-400 cursor-not-allowed"
+                                  : "bg-[#2A2A2B] text-gray-400 hover:text-white"
+                              }`}
+                            >
+                              {">"}
+                            </button>
+                            <button
+                              onClick={() => handlePageChange(totalPages)}
+                              disabled={currentPage === totalPages || isLoading}
+                              className={`px-2 py-1 rounded-md ${
+                                currentPage === totalPages || isLoading
+                                  ? "bg-gray-600 text-gray-400 cursor-not-allowed"
+                                  : "bg-[#2A2A2B] text-gray-400 hover:text-white"
+                              }`}
+                            >
+                              {">>"}
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="text-sm text-gray-400">
+                          {`${(currentPage - 1) * itemsPerPage + 1}-${Math.min(
+                            currentPage * itemsPerPage,
+                            project?.coupons?.length
+                          )} of ${project?.coupons?.length || 0}`}
+                        </div>
+                      </div>
+                    </>
+                  )}
+                  );
                 </>
               ) : (
                 <div className="text-center py-8">

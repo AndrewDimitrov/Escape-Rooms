@@ -26,44 +26,43 @@ export async function GET(request, { params }) {
         const scriptUrl = new URL(scriptElement.src);
         const serverOrigin = scriptUrl.origin;
 
-        ${
-          !project.setupVerified
-            ? `
-        // Initial setup verification - only runs once
-        fetch(\`\${serverOrigin}/api/projects/activity/${token}\`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          }
-        })
-        .then(response => response.json())
-        .then(data => {
-          // If verification was successful or already verified
-          if (data.verified || data.success) {
-            // Create and dispatch verification event to both contexts
-            const verificationEvent = new CustomEvent('escapeRoomVerified', {
-              detail: {
-                token: '${token}',
-                serverOrigin
-              }
+        // Game state
+        const projectId = "${project._id.toString()}";
+        let gameStarted = false;
+        let selectedItem = null;
+        let collectedItems = [];
+        let hasInteracted = false;
+        let gameStartTime = null;
+        let totalTimeSpent = 0;
+        let gameCompleted = false;
+
+        // Track statistics function
+        async function trackEvent(eventType, data = {}) {
+          try {
+            const response = await fetch(\`\${serverOrigin}/api/projects/\${projectId}/statistics/track\`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({
+                eventType,
+                ...data
+              }),
+              keepalive: true
             });
-            // Dispatch in client's website
-            document.dispatchEvent(verificationEvent);
-            
-            // Try to dispatch to parent if in iframe
-            try {
-              if (window.parent && window.parent !== window) {
-                window.parent.document.dispatchEvent(verificationEvent);
-              }
-            } catch (e) {
-              // Ignore cross-origin errors
-              console.log('Could not dispatch to parent - cross-origin restriction');
+
+            if (!response.ok) {
+              throw new Error(\`HTTP error! status: \${response.status}\`);
             }
+
+            return response.json();
+          } catch (error) {
+            console.error('Error tracking event:', error);
           }
-        })
-        .catch(error => console.error('Verification error:', error));`
-            : ""
         }
+
+        // Track page view
+        trackEvent('pageView');
 
         // Create and inject CSS
         const style = document.createElement('style');
@@ -186,10 +185,47 @@ export async function GET(request, { params }) {
           </div>
         \`;
 
-        // Game state
-        let gameStarted = false;
-        let selectedItem = null;
-        let collectedItems = [];
+        // Track user interaction
+        function trackInteraction() {
+          if (!hasInteracted) {
+            hasInteracted = true;
+            document.removeEventListener('click', trackInteraction);
+            document.removeEventListener('scroll', trackInteraction);
+            document.removeEventListener('keydown', trackInteraction);
+          }
+        }
+
+        // Track time spent when user leaves page
+        window.addEventListener('beforeunload', () => {
+          if (gameStartTime && !gameCompleted) {
+            const finalTime = Math.floor((Date.now() - gameStartTime) / 1000);
+            if (finalTime > 0) {
+              trackEvent('timeSpent', { seconds: finalTime });
+            }
+          }
+        });
+
+        // Show game after delay or on exit intent
+        function showGame() {
+          if (!gameStarted) {
+            gameStarted = true;
+            gameStartTime = Date.now(); // Start timing when game shows
+            const container = document.getElementById('escape-game-container');
+            container.style.display = 'flex';
+            
+            // Track game view
+            trackEvent('gameView');
+
+            // Add interaction listeners after game is shown
+            document.addEventListener('click', trackInteraction);
+            document.addEventListener('scroll', trackInteraction);
+            document.addEventListener('keydown', trackInteraction);
+          }
+        }
+
+        // Initialize game
+        document.body.appendChild(container);
+        initializeGame();
 
         // Add event listeners
         function initializeGame() {
@@ -205,6 +241,7 @@ export async function GET(request, { params }) {
 
           items.forEach(item => {
             item.onclick = () => {
+              hasInteracted = true;
               if (!collectedItems.includes(item.className)) {
                 // Find first empty slot
                 const emptySlot = Array.from(slots).find(slot => !slot.classList.contains('filled'));
@@ -224,19 +261,41 @@ export async function GET(request, { params }) {
             };
           });
 
-          specialSpot.onclick = () => {
-            if (collectedItems.length === 3) {
-              // Call the completion endpoint to get a new coupon
-              fetch(\`\${serverOrigin}/api/projects/complete/${token}\`, {
-                method: 'POST',
-                headers: {
-                  'Content-Type': 'application/json'
+          // Game completion handler
+          specialSpot.onclick = async () => {
+            if (!gameCompleted) {
+              gameCompleted = true;
+
+              try {
+                // Track final time spent
+                if (gameStartTime) {
+                  const finalTime = Math.floor((Date.now() - gameStartTime) / 1000);
+                  if (finalTime > 0) {
+                    await trackEvent('timeSpent', { seconds: finalTime });
+                  }
                 }
-              })
-              .then(response => response.json())
-              .then(data => {
-                if (data.success && data.coupon) {
-                  // Show success message and coupon
+
+                // Generate coupon
+                const response = await fetch(\`\${serverOrigin}/api/projects/\${projectId}/statistics/coupons\`, {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json'
+                  }
+                });
+
+                if (!response.ok) {
+                  throw new Error(\`HTTP error! status: \${response.status}\`);
+                }
+
+                const data = await response.json();
+                
+                if (data.coupon) {
+                  // Track game completion with coupon
+                  await trackEvent('gameCompletion', { 
+                    couponId: data.coupon._id.toString()
+                  });
+
+                  // Show success message
                   const successMessage = document.createElement('div');
                   successMessage.style.position = 'absolute';
                   successMessage.style.top = '50%';
@@ -253,32 +312,15 @@ export async function GET(request, { params }) {
                     <small>\${data.coupon.discountPercentage}% off</small>
                   \`;
                   document.getElementById('game-area').appendChild(successMessage);
-
-                  // Clear inventory
-                  slots.forEach(slot => {
-                    slot.classList.remove('filled');
-                    slot.style.background = '';
-                  });
-                  collectedItems = [];
                 }
-              })
-              .catch(error => console.error('Error completing game:', error));
+              } catch (error) {
+                console.error('Error completing game:', error);
+                gameCompleted = false;
+                gameStartTime = Date.now(); // Resume timing if game completion fails
+              }
             }
           };
         }
-
-        // Show game after delay or on exit intent
-        function showGame() {
-          if (!gameStarted) {
-            gameStarted = true;
-            const container = document.getElementById('escape-game-container');
-            container.style.display = 'flex';
-          }
-        }
-
-        // Initialize game
-        document.body.appendChild(container);
-        initializeGame();
 
         // Setup all trigger methods
         function setupTriggers() {

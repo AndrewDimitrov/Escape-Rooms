@@ -1,7 +1,67 @@
 import { auth } from "@/lib/auth";
 import { NextResponse } from "next/server";
 import connectMongo from "@/lib/mongoose";
+import Project from "@/models/Project";
 import Statistics from "@/models/Statistics";
+
+export async function POST(request, { params }) {
+  try {
+    const session = await auth();
+    if (!session?.user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { projectId } = await params;
+    const body = await request.json();
+    const { discountPercentage, couponExpiryDays } = body;
+
+    await connectMongo();
+
+    // Find project to check permissions
+    const project = await Project.findById(projectId);
+    if (!project) {
+      return NextResponse.json({ error: "Project not found" }, { status: 404 });
+    }
+
+    // Check if user is a member of the project
+    const isMember = project.members.some(
+      (member) => member.user.toString() === session.user.id
+    );
+    if (!isMember) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
+    }
+
+    // Create or update statistics document
+    let stats = await Statistics.findOne({ projectId });
+    if (!stats) {
+      stats = new Statistics({
+        projectId,
+        totalPageViews: 0,
+        totalGameViews: 0,
+        totalGameCompletions: 0,
+        additionalTimeSpent: [],
+        noInteraction: 0,
+        coupons: [],
+        couponLocations: {
+          generated: [],
+          used: [],
+        },
+        dailyStats: [],
+      });
+    }
+
+    // Save the statistics
+    await stats.save();
+
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error("Error initializing statistics:", error);
+    return NextResponse.json(
+      { error: error.message || "Failed to initialize statistics" },
+      { status: 500 }
+    );
+  }
+}
 
 export async function GET(request, { params }) {
   try {

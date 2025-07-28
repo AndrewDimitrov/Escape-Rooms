@@ -9,12 +9,16 @@ import User from "@/models/User";
 async function getProjectStats(projectId) {
   const stats = (await Statistics.findOne({ projectId }).lean()) || {
     projectId,
-    totalViews: 0,
-    totalCompletions: 0,
-    totalCouponsIssued: 0,
-    totalCouponsUsed: 0,
-    averageTimeSpent: 0,
-    conversionRate: 0,
+    totalPageViews: 0,
+    totalGameViews: 0,
+    totalGameCompletions: 0,
+    additionalTimeSpent: [],
+    noInteraction: 0,
+    coupons: [],
+    couponLocations: {
+      generated: [],
+      used: [],
+    },
     dailyStats: [],
   };
 
@@ -22,11 +26,48 @@ async function getProjectStats(projectId) {
     ...stats,
     _id: stats._id?.toString(),
     projectId: stats.projectId?.toString(),
+    coupons:
+      stats.coupons?.map((coupon) => ({
+        id: coupon._id.toString(),
+        code: coupon.code,
+        discountPercentage: coupon.discountPercentage,
+        expiresAt: coupon.expiresAt.toISOString(),
+        isUsed: coupon.isUsed || false,
+        usedAt: coupon.usedAt ? coupon.usedAt.toISOString() : null,
+        createdAt: coupon.createdAt ? coupon.createdAt.toISOString() : null,
+      })) || [],
+    couponLocations: {
+      generated:
+        stats.couponLocations?.generated?.map((loc) => ({
+          ...loc,
+          coupon: loc.coupon.toString(),
+          timestamp: loc.timestamp.toISOString(),
+        })) || [],
+      used:
+        stats.couponLocations?.used?.map((loc) => ({
+          ...loc,
+          coupon: loc.coupon.toString(),
+          timestamp: loc.timestamp.toISOString(),
+        })) || [],
+    },
     dailyStats:
       stats.dailyStats?.map((stat) => ({
         ...stat,
-        _id: stat._id?.toString(),
         date: stat.date?.toISOString(),
+        locations: {
+          generated:
+            stat.locations?.generated?.map((loc) => ({
+              ...loc,
+              coupon: loc.coupon.toString(),
+              timestamp: loc.timestamp.toISOString(),
+            })) || [],
+          used:
+            stat.locations?.used?.map((loc) => ({
+              ...loc,
+              coupon: loc.coupon.toString(),
+              timestamp: loc.timestamp.toISOString(),
+            })) || [],
+        },
       })) || [],
   };
 }
@@ -61,6 +102,8 @@ export default async function DashboardPage({ searchParams }) {
       timeSpentEnabled: project.settings.timeSpentEnabled || false,
       timeSpentSeconds: project.settings.timeSpentSeconds || 300,
       exitIntentEnabled: project.settings.exitIntentEnabled || true,
+      discountPercentage: project.settings.discountPercentage || 15,
+      couponExpiryDays: project.settings.couponExpiryDays || 7,
     },
     embedToken: project.embedToken || null,
     setupVerified: project.setupVerified || false,
@@ -75,14 +118,6 @@ export default async function DashboardPage({ searchParams }) {
         email: member.user.email,
         image: member.user.image,
       },
-    })),
-    coupons: project.coupons.map((coupon) => ({
-      id: coupon._id.toString(),
-      code: coupon.code,
-      discountPercentage: coupon.discountPercentage,
-      expiresAt: coupon.expiresAt.toISOString(),
-      isUsed: coupon.isUsed || false,
-      usedAt: coupon.usedAt ? coupon.usedAt.toISOString() : null,
     })),
     inviteTokens: project.inviteTokens.map((token) => ({
       id: token._id.toString(),
@@ -116,7 +151,7 @@ export default async function DashboardPage({ searchParams }) {
 
   // Get stats for the selected project
   const stats = selectedProject
-    ? await getProjectStats(selectedProject._id)
+    ? await getProjectStats(selectedProject.id)
     : null;
 
   // Check for callback URL and handle invite acceptance if present
@@ -144,18 +179,23 @@ export default async function DashboardPage({ searchParams }) {
             timeSpentEnabled: false,
             timeSpentSeconds: 300,
             exitIntentEnabled: true,
+            discountPercentage: 15,
+            couponExpiryDays: 7,
           },
-          coupons: [],
           members: [],
           inviteTokens: [],
         },
         stats: {
-          totalViews: 0,
-          totalCompletions: 0,
-          totalCouponsIssued: 0,
-          totalCouponsUsed: 0,
-          averageTimeSpent: 0,
-          conversionRate: 0,
+          totalPageViews: 0,
+          totalGameViews: 0,
+          totalGameCompletions: 0,
+          additionalTimeSpent: [],
+          noInteraction: 0,
+          coupons: [],
+          couponLocations: {
+            generated: [],
+            used: [],
+          },
           dailyStats: [],
         },
       };

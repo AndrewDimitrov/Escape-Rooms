@@ -1,35 +1,5 @@
 import mongoose from "mongoose";
 
-const couponSchema = new mongoose.Schema({
-  code: {
-    type: String,
-    required: true,
-    uppercase: true,
-  },
-  discountPercentage: {
-    type: Number,
-    required: [true, "Discount percentage is required"],
-    min: 1,
-    max: 100,
-  },
-  expiresAt: {
-    type: Date,
-    required: true,
-  },
-  isUsed: {
-    type: Boolean,
-    default: false,
-  },
-  usedAt: {
-    type: Date,
-    default: null,
-  },
-  createdAt: {
-    type: Date,
-    default: Date.now,
-  },
-});
-
 const inviteTokenSchema = new mongoose.Schema({
   token: {
     type: String,
@@ -110,7 +80,6 @@ const projectSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
-    coupons: [couponSchema],
     inviteTokens: [inviteTokenSchema],
     members: [
       {
@@ -169,32 +138,6 @@ projectSchema.methods.isMember = function (userId) {
   return this.members.some(
     (member) => member.user.toString() === userId.toString()
   );
-};
-
-// Instance method to get active coupons
-projectSchema.methods.getActiveCoupons = function () {
-  const now = new Date();
-  return this.coupons.filter(
-    (coupon) => !coupon.isUsed && coupon.expiresAt > now
-  );
-};
-
-// Instance method to generate and add a new coupon
-projectSchema.methods.generateCoupon = async function () {
-  const { createCoupon } = await import("@/lib/couponGenerator");
-
-  // Get project settings for coupon generation
-  const discountPercentage = this.settings.discountPercentage || 20;
-  const expiresInDays = this.settings.couponExpiryDays || 7;
-
-  // Create and add the new coupon
-  const newCoupon = createCoupon(discountPercentage, expiresInDays);
-  this.coupons.push(newCoupon);
-
-  // Save the project
-  await this.save();
-
-  return newCoupon;
 };
 
 // Instance method to get active invite tokens

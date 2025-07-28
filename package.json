@@ -18,6 +18,8 @@
     "bcryptjs": "^3.0.2",
     "crypto": "^1.0.1",
     "daisyui": "^5.0.43",
+    "fast-geoip": "^1.1.88",
+    "maxmind": "^4.3.28",
     "mongodb": "^6.17.0",
     "mongoose": "^8.16.1",
     "nanoid": "^5.1.5",
