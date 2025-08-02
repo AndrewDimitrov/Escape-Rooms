@@ -19,6 +19,7 @@
     "crypto": "^1.0.1",
     "daisyui": "^5.0.43",
     "fast-geoip": "^1.1.88",
+    "lucide-react": "^0.534.0",
     "maxmind": "^4.3.28",
     "mongodb": "^6.17.0",
     "mongoose": "^8.16.1",

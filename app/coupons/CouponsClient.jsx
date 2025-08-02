@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import React from "react";
 import { toast } from "@/lib/toast";
 import Sidebar from "@/components/Sidebar";
@@ -42,6 +42,7 @@ export default function CouponsClient({ project }) {
   const [tempSearchQuery, setTempSearchQuery] = useState("");
   const [isPageReady, setIsPageReady] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const modalRef = useRef(null);
 
   useEffect(() => {
     setIsPageReady(true);
@@ -132,14 +133,20 @@ export default function CouponsClient({ project }) {
   // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (!event.target.closest(".dropdown-menu")) {
-        setOpenMenuId(null);
+      if (
+        showVerifyModal &&
+        modalRef.current &&
+        !modalRef.current.contains(event.target)
+      ) {
+        setShowVerifyModal(false);
+        setVerifyCode("");
+        setVerifyResult(null);
       }
     };
 
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  }, [showVerifyModal]);
 
   // Handle click outside for delete modal
   useEffect(() => {
@@ -553,11 +560,11 @@ export default function CouponsClient({ project }) {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#0A0A0B]">
+    <div className="flex min-h-screen bg-[#0c1017]">
       <Sidebar />
-      <div className="flex-1">
+      <div className="flex-1 bg-[#040404]">
         {/* Header */}
-        <header className="bg-[#1A1A1B] border-b border-white/10">
+        <header className="bg-black border-b border-[#6A7282]">
           <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
             <h1 className="text-2xl font-bold text-white">Coupons</h1>
           </div>
@@ -581,8 +588,8 @@ export default function CouponsClient({ project }) {
         )}
 
         {/* Content */}
-        <main className="max-w-7xl mx-auto px-4 py-8">
-          <div className="bg-[#1A1A1B] rounded-lg p-6">
+        <main className="bg-[#080808] max-w-7xl mx-auto px-4 py-8">
+          <div className="bg-gray-800/15 border-[1px] border-solid border-gray-500 rounded-lg p-6">
             {/* Search and Actions */}
             <div className="flex justify-between items-center mb-6">
               <div className="flex items-center space-x-4">
@@ -668,8 +675,8 @@ export default function CouponsClient({ project }) {
                       <table className="min-w-full">
                         <thead>
                           <tr className="text-left text-gray-400">
-                            <th className="py-3 px-4">
-                              <label className="inline-flex items-center cursor-pointer p-2 -m-2">
+                            <th className="p-3">
+                              <label className="inline-flex items-center cursor-pointer p-[6px] -m-2">
                                 {" "}
                                 {/* Added padding and negative margin */}
                                 <input
@@ -679,7 +686,7 @@ export default function CouponsClient({ project }) {
                                     displayCoupons.length
                                   }
                                   onChange={toggleSelectAll}
-                                  className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                  className="appearance-none w-4.5 h-4.5 border-2 border-gray-400 dark:border-gray-600 rounded-sm cursor-pointer checked:bg-white"
                                 />
                               </label>
                             </th>
@@ -701,12 +708,12 @@ export default function CouponsClient({ project }) {
                               key={coupon.id}
                               className={`border-t border-white/10 ${
                                 selectedCoupons.has(coupon.id)
-                                  ? "bg-blue-900/20"
+                                  ? "bg-blue-900/22"
                                   : ""
                               }`}
                             >
-                              <td className="py-3 px-4">
-                                <label className="inline-flex items-center cursor-pointer p-2 -m-2">
+                              <td className="p-3">
+                                <label className="inline-flex items-cente cursor-pointer p-[6px] -m-2">
                                   {" "}
                                   {/* Added padding and negative margin */}
                                   <input
@@ -715,7 +722,7 @@ export default function CouponsClient({ project }) {
                                     onChange={() =>
                                       toggleRowSelection(coupon.id)
                                     }
-                                    className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                    className="appearance-none w-4.5 h-4.5 border-2 border-gray-400 dark:border-gray-600 rounded-sm cursor-pointer checked:bg-white"
                                   />
                                 </label>
                               </td>
@@ -917,7 +924,6 @@ export default function CouponsClient({ project }) {
                       </div>
                     </>
                   )}
-                  );
                 </>
               ) : (
                 <div className="text-center py-8">
@@ -952,7 +958,10 @@ export default function CouponsClient({ project }) {
             {/* Verify Modal */}
             {showVerifyModal && (
               <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-                <div className="bg-[#1A1A1B] rounded-lg p-6 w-full max-w-md">
+                <div
+                  ref={modalRef}
+                  className="bg-[#1A1A1B] rounded-lg p-6 w-full max-w-md"
+                >
                   <div className="flex justify-between items-start mb-4">
                     <div className="flex items-center space-x-2">
                       <h3 className="text-lg font-semibold text-white">
@@ -976,7 +985,7 @@ export default function CouponsClient({ project }) {
                           </svg>
                         </div>
                         <div className="absolute left-0 top-6 scale-0 transition-all rounded bg-gray-800 p-2 text-xs text-white group-hover:scale-100 w-48">
-                          Valid coupons will be marked as used during
+                          Valid coupons will be marked as used after
                           verification
                         </div>
                       </div>
@@ -1036,13 +1045,13 @@ export default function CouponsClient({ project }) {
                           setVerifyCode("");
                           setVerifyResult(null);
                         }}
-                        className="px-4 py-2 text-gray-400 hover:text-white transition-colors"
+                        className="px-4 py-2 cursor-pointer text-gray-400 hover:text-white transition-colors"
                       >
                         Close
                       </button>
                       <button
                         onClick={handleVerifyCoupon}
-                        className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors"
+                        className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors cursor-pointer"
                       >
                         Verify
                       </button>

@@ -1,5 +1,6 @@
 import { auth } from "@/lib/auth";
 import { NextResponse } from "next/server";
+import Feedback from "@/models/Feedback";
 
 export async function POST(req) {
   try {
@@ -11,9 +12,9 @@ export async function POST(req) {
       );
     }
 
-    const { feedback, type } = await req.json();
+    const { message, type } = await req.json();
 
-    if (!feedback?.trim()) {
+    if (!message?.trim()) {
       return NextResponse.json(
         { error: "Feedback is required" },
         { status: 400 }
@@ -27,15 +28,15 @@ export async function POST(req) {
       );
     }
 
-    // Here you would typically save the feedback to your database
-    // For now, we'll just log it
-    console.log({
-      userId: session.user.id,
+    const newFeedback = new Feedback({
+      userName: session.user.name,
       userEmail: session.user.email,
-      feedback,
-      type,
-      timestamp: new Date().toISOString(),
+      feedbackType: type,
+      message,
     });
+
+    console.log(newFeedback);
+    await newFeedback.save();
 
     return NextResponse.json({ success: true });
   } catch (error) {

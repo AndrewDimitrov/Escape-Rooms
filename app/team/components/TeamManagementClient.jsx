@@ -67,6 +67,8 @@ export default function TeamManagementClient({ userId }) {
       const baseUrl = window.location.origin;
       const fullUrl = `${baseUrl}/invite/${data.projectId}?token=${data.token}`;
 
+      console.log(fullUrl);
+
       await navigator.clipboard.writeText(fullUrl);
       toast.success("Invite link copied to clipboard!");
       setShowInviteForm(false);

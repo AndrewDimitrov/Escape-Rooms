@@ -4,8 +4,9 @@ import Sidebar from "@/components/Sidebar";
 
 export default async function UsersLayout({ children }) {
   const session = await auth();
+
   if (!session?.user) {
-    redirect("/api/auth/signin");
+    redirect("/signup");
   }
 
   return (

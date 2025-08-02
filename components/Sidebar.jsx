@@ -7,6 +7,8 @@ import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import toast from "react-hot-toast";
 import SidebarSkeleton from "@/app/components/skeletons/SidebarSkeleton";
+import CustomSelect from "./CustomSelect";
+import { initializeTheme } from "@/utils/themeManager";
 
 const menuItems = [
   { name: "Onboarding", icon: "/rocket.svg", href: "/onboarding" },
@@ -21,10 +23,16 @@ export default function Sidebar() {
   const [isExpanded, setIsExpanded] = useState(true);
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
   const [feedbackText, setFeedbackText] = useState("");
-  const [feedbackType, setFeedbackType] = useState("other");
   const [isSending, setIsSending] = useState(false);
+  const [feedbackType, setFeedbackType] = useState("bug");
   const pathname = usePathname();
   const { data: session, status } = useSession();
+
+  const options = [
+    { value: "bug", label: "Bug Report" },
+    { value: "feature", label: "Feature Request" },
+    { value: "other", label: "Other" },
+  ];
 
   useEffect(() => {
     // Check local storage on initial load
@@ -35,6 +43,7 @@ export default function Sidebar() {
       }
       // Remove the delay since we're using visibility to handle the transition
       setIsLoading(false);
+      initializeTheme();
     }
   }, []);
 
@@ -65,16 +74,20 @@ export default function Sidebar() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          feedback: feedbackText,
+          message: feedbackText,
           type: feedbackType,
         }),
       });
 
       if (response.ok) {
         toast.success("Thank you for your feedback!");
+        // Reset state in the correct order
         setFeedbackText("");
-        setFeedbackType("other");
-        setShowFeedbackModal(false);
+        setFeedbackType("bug");
+        // Small delay to ensure state updates before closing
+        setTimeout(() => {
+          setShowFeedbackModal(false);
+        }, 0);
       } else {
         throw new Error("Failed to send feedback");
       }
@@ -95,10 +108,10 @@ export default function Sidebar() {
   return (
     <>
       <aside
-        className={`h-screen bg-[#1A1B1B] transition-all duration-300 ${sidebarWidth} fixed left-0 top-0 z-40 border-r border-white/10`}
+        className={`h-screen bg-[rgb(var(--sidebar-bg))] transition-all duration-300 ${sidebarWidth} fixed left-0 top-0 z-40 border-r border-[rgb(var(--border-color))]`}
       >
         <div className="flex flex-col h-full">
-          <div className="flex items-center justify-between p-3 border-b border-gray-200 dark:border-gray-700">
+          <div className="flex items-center justify-between p-3 border-b border-[#6A7282] dark:border-[#6A7282]">
             {isExpanded && (
               <Image
                 src="/logo.svg"
@@ -110,7 +123,7 @@ export default function Sidebar() {
             )}
             <button
               onClick={() => setIsExpanded(!isExpanded)}
-              className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
+              className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 cursor-pointer"
             >
               <svg
                 className="w-6 h-6"
@@ -142,15 +155,15 @@ export default function Sidebar() {
               {menuItems.map((item, index) =>
                 item.type === "divider" ? (
                   <li key={`divider-${index}`} className="my-4">
-                    <hr className="border-gray-200 dark:border-gray-700" />
+                    <hr className="border-gray-200 dark:border-gray-500" />
                   </li>
                 ) : (
                   <li key={item.name}>
                     <Link
                       href={item.href}
-                      className={`flex items-center p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 ${
+                      className={`flex items-center p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 ${
                         pathname === item.href
-                          ? "bg-gray-100 dark:bg-gray-700"
+                          ? "bg-gray-100 dark:bg-gray-600"
                           : ""
                       } ${isExpanded ? "pl-4" : "justify-center"}`}
                     >
@@ -180,12 +193,12 @@ export default function Sidebar() {
           </nav>
 
           {/* Bottom Actions */}
-          <div className="mt-auto p-4 border-t border-gray-200 dark:border-gray-700">
+          <div className="mt-auto p-4 border-t border-gray-200 dark:border-gray-500">
             <div className="space-y-2">
               <Link
                 href="/settings"
-                className={`flex items-center p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 ${
-                  pathname === "/settings" ? "bg-gray-100 dark:bg-gray-700" : ""
+                className={`flex items-center p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 ${
+                  pathname === "/settings" ? "bg-gray-100 dark:bg-gray-600" : ""
                 } ${isExpanded ? "pl-4" : "justify-center"}`}
               >
                 <div className="w-6 h-6 relative flex-shrink-0">
@@ -204,7 +217,7 @@ export default function Sidebar() {
 
               <button
                 onClick={() => setShowFeedbackModal(true)}
-                className={`w-full flex items-center p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer ${
+                className={`w-full flex items-center p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 cursor-pointer ${
                   isExpanded ? "pl-4" : "justify-center"
                 }`}
               >
@@ -225,9 +238,9 @@ export default function Sidebar() {
           </div>
 
           {/* User Profile Section */}
-          <div className="p-4 border-t border-gray-200 dark:border-gray-700">
+          <div className="p-4 border-t border-gray-200 dark:border-gray-500">
             {session?.user && (
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 min-h-[36px]">
                 {session.user.image && (
                   <div className="w-8 h-8 relative rounded-full overflow-hidden flex-shrink-0">
                     <Image
@@ -273,15 +286,13 @@ export default function Sidebar() {
                 <label className="block text-sm font-medium text-gray-400 mb-2">
                   Feedback Type
                 </label>
-                <select
-                  value={feedbackType}
-                  onChange={(e) => setFeedbackType(e.target.value)}
-                  className="w-full bg-[#2A2A2B] text-white px-4 py-2 rounded-lg border border-white/10 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="bug">Bug Report</option>
-                  <option value="feature">Feature Request</option>
-                  <option value="other">Other</option>
-                </select>
+                <div>
+                  <CustomSelect
+                    value={feedbackType}
+                    onChange={setFeedbackType}
+                    options={options}
+                  />
+                </div>
               </div>
               <textarea
                 value={feedbackText}
@@ -294,14 +305,14 @@ export default function Sidebar() {
                 <button
                   type="button"
                   onClick={() => setShowFeedbackModal(false)}
-                  className="px-4 py-2 text-gray-400 hover:text-white hover:bg-[#2A2A2B] rounded-lg transition-colors"
+                  className="px-4 py-2 text-gray-400 hover:text-white hover:bg-[#2A2A2B] rounded-lg transition-colors cursor-pointer"
                   disabled={isSending}
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors"
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors cursor-pointer"
                   disabled={isSending}
                 >
                   {isSending ? "Sending..." : "Send Feedback"}

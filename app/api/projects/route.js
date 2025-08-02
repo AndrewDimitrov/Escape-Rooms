@@ -2,6 +2,7 @@ import { auth } from "@/lib/auth";
 import { NextResponse } from "next/server";
 import connectMongo from "@/lib/mongoose";
 import Project from "@/models/Project";
+import Statistics from "@/models/Statistics";
 import User from "@/models/User";
 import crypto from "crypto";
 
@@ -45,42 +46,72 @@ export async function GET() {
       })
       .lean();
 
-    // Transform MongoDB objects to plain objects
-    const serializedProjects = projects.map((project) => ({
-      id: project._id.toString(),
-      websiteUrl: project.websiteUrl,
-      settings: project.settings,
-      embedToken: project.embedToken,
-      members: project.members.map((member) => ({
-        ...member,
-        user: {
-          ...member.user,
-          _id: member.user._id.toString(),
-        },
-      })),
-      coupons: project.coupons.map((coupon) => ({
-        id: coupon._id.toString(),
-        code: coupon.code,
-        discountPercentage: coupon.discountPercentage,
-        expiresAt: coupon.expiresAt,
-        isUsed: coupon.isUsed,
-        usedAt: coupon.usedAt,
-      })),
-      inviteTokens: project.inviteTokens
-        ? project.inviteTokens.map((token) => ({
-            ...token,
-            _id: token._id.toString(),
-            inviterId: token.inviterId.toString(),
-            usedBy: token.usedBy ? token.usedBy.toString() : null,
-            expiresAt: token.expiresAt.toISOString(),
-            usedAt: token.usedAt ? token.usedAt.toISOString() : null,
-          }))
-        : [],
-      createdAt: project.createdAt.toISOString(),
-      updatedAt: project.updatedAt.toISOString(),
-    }));
+    // Fetch statistics for each project
+    const projectsWithStats = await Promise.all(
+      projects.map(async (project) => {
+        const stats = await Statistics.findOne({
+          projectId: project._id,
+        }).lean();
 
-    return NextResponse.json({ projects: serializedProjects });
+        return {
+          id: project._id.toString(),
+          websiteUrl: project.websiteUrl,
+          settings: project.settings,
+          embedToken: project.embedToken,
+          setupVerified: project.setupVerified,
+          teamMembersCompleted: project.teamMembersCompleted,
+          members: project.members.map((member) => ({
+            _id: member._id.toString(),
+            user: {
+              _id: member.user._id.toString(),
+              name: member.user.name,
+              email: member.user.email,
+              image: member.user.image,
+            },
+            role: member.role,
+            addedAt: member.addedAt.toISOString(),
+          })),
+          inviteTokens: (project.inviteTokens || []).map((token) => ({
+            token: token.token,
+            inviterId: token.inviterId.toString(),
+            expiresAt: token.expiresAt.toISOString(),
+            isUsed: token.isUsed,
+            usedAt: token.usedAt ? token.usedAt.toISOString() : null,
+            usedBy: token.usedBy ? token.usedBy.toString() : null,
+          })),
+          statistics: stats
+            ? {
+                totalPageViews: stats.totalPageViews,
+                totalGameViews: stats.totalGameViews,
+                totalGameCompletions: stats.totalGameCompletions,
+                noInteraction: stats.noInteraction,
+                additionalTimeSpent: stats.additionalTimeSpent,
+                coupons:
+                  stats.coupons?.map((coupon) => ({
+                    code: coupon.code,
+                    discountPercentage: coupon.discountPercentage,
+                    expiresAt: coupon.expiresAt.toISOString(),
+                    isUsed: coupon.isUsed,
+                    usedAt: coupon.usedAt ? coupon.usedAt.toISOString() : null,
+                    locations: coupon.locations,
+                  })) || [],
+                dailyStats:
+                  stats.dailyStats?.map((stat) => ({
+                    date: stat.date.toISOString(),
+                    pageViews: stat.pageViews,
+                    gameViews: stat.gameViews,
+                    gameCompletions: stat.gameCompletions,
+                    dailyAdditionalTimeSpent: stat.dailyAdditionalTimeSpent,
+                    noInteraction: stat.noInteraction,
+                  })) || [],
+              }
+            : null,
+          updatedAt: project.updatedAt.toISOString(),
+        };
+      })
+    );
+
+    return NextResponse.json({ projects: projectsWithStats });
   } catch (error) {
     console.error("Error fetching projects:", error);
     return NextResponse.json(
