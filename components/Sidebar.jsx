@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
-import toast from "react-hot-toast";
+import { toast } from "@/lib/toast";
 import SidebarSkeleton from "@/app/components/skeletons/SidebarSkeleton";
 import CustomSelect from "./CustomSelect";
 import { initializeTheme } from "@/utils/themeManager";
@@ -64,7 +64,10 @@ export default function Sidebar() {
   const handleFeedbackSubmit = async (e) => {
     e.preventDefault();
     if (!feedbackText.trim()) {
-      toast.error("Please enter your feedback");
+      toast("error", "Please enter your feedback.", {
+        title: "Feedback Required",
+        duration: 7000,
+      });
       return;
     }
 
@@ -80,8 +83,11 @@ export default function Sidebar() {
       });
 
       if (response.ok) {
-        toast.success("Thank you for your feedback!");
-        // Reset state in the correct order
+        toast("success", "Thank you for your feedback!", {
+          title: "Feedback Submitted",
+          duration: 5000,
+        });
+
         setFeedbackText("");
         setFeedbackType("bug");
         // Small delay to ensure state updates before closing
@@ -92,7 +98,10 @@ export default function Sidebar() {
         throw new Error("Failed to send feedback");
       }
     } catch (error) {
-      toast.error("Failed to send feedback. Please try again.");
+      toast("error", "Failed to send feedback. Please try again.", {
+        title: "Submission Failed",
+        duration: 7000,
+      });
     } finally {
       setIsSending(false);
     }
@@ -108,10 +117,10 @@ export default function Sidebar() {
   return (
     <>
       <aside
-        className={`h-screen bg-[rgb(var(--sidebar-bg))] transition-all duration-300 ${sidebarWidth} fixed left-0 top-0 z-40 border-r border-[rgb(var(--border-color))]`}
+        className={`h-screen bg-[var(--primary-bg)] transition-all duration-300 ${sidebarWidth} fixed left-0 top-0 z-40 border-r border-[var(--primary-border-color)]`}
       >
         <div className="flex flex-col h-full">
-          <div className="flex items-center justify-between p-3 border-b border-[#6A7282] dark:border-[#6A7282]">
+          <div className="flex items-center justify-between p-3 border-b border-[var(--primary-border-color)]">
             {isExpanded && (
               <Image
                 src="/logo.svg"

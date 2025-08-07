@@ -42,7 +42,7 @@ export async function POST(request, { params }) {
     const headersList = await headers();
     const origin = headersList.get("origin");
     const body = await request.json();
-    const { eventType, couponId, seconds } = body;
+    const { eventType, couponId, seconds, batchData } = body;
 
     await connectMongo();
 
@@ -83,6 +83,37 @@ export async function POST(request, { params }) {
 
     // Handle different event types
     switch (eventType) {
+      case "batch":
+        // Handle batched events
+        if (batchData) {
+          if (batchData.pageView) {
+            stats.totalPageViews++;
+            dailyStat.pageViews++;
+          }
+
+          if (batchData.gameView) {
+            stats.totalGameViews++;
+            dailyStat.gameViews++;
+          }
+
+          if (
+            batchData.timeSpent &&
+            typeof batchData.timeSpent === "number" &&
+            batchData.timeSpent > 0
+          ) {
+            stats.additionalTimeSpent.push(batchData.timeSpent);
+            dailyStat.dailyAdditionalTimeSpent.push(batchData.timeSpent);
+            stats.markModified("additionalTimeSpent");
+            stats.markModified("dailyStats");
+          }
+
+          if (!batchData.noInteraction) {
+            stats.noInteraction++;
+            dailyStat.noInteraction++;
+          }
+        }
+        break;
+
       case "pageView":
         stats.totalPageViews++;
         dailyStat.pageViews++;

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import toast from "react-hot-toast";
+import { toast } from "@/lib/toast";
 import Step from "./components/Step";
 import Sidebar from "@/components/Sidebar";
 import OnboardingSkeleton from "@/app/components/skeletons/OnboardingSkeleton";
@@ -90,7 +90,10 @@ export default function OnboardingClient({ user }) {
         }
       } catch (error) {
         console.error("Error fetching project status:", error);
-        toast.error("Failed to load project data");
+        toast("error", "Failed to load project data.", {
+          title: "Error",
+          duration: 7000,
+        });
       } finally {
         setIsLoading(false);
       }
@@ -160,7 +163,10 @@ export default function OnboardingClient({ user }) {
           });
         }
 
-        toast.success("Website setup verified successfully!");
+        toast("success", "Website setup verified successfully.", {
+          title: "Success",
+          duration: 5000,
+        });
         return true;
       }
       return false;
@@ -183,9 +189,10 @@ export default function OnboardingClient({ user }) {
       return 30000; // Next 12 minutes: every 30 seconds
     } else {
       setCheckingVerification(false);
-      toast.error(
-        "Verification timed out. Please try manually verifying again."
-      );
+      toast("warning", "Verification timed out. Please try verifying manually.", {
+        title: "Verification Timeout",
+        duration: 7000,
+      });
       return null;
     }
   };
@@ -250,10 +257,15 @@ export default function OnboardingClient({ user }) {
 
     if (timeSinceLastClick < 5000) {
       // 5 seconds cooldown
-      toast.error(
+      toast(
+        "warning",
         `Please wait ${Math.ceil(
           (5000 - timeSinceLastClick) / 1000
-        )} seconds before verifying again`
+        )} more seconds before trying again.`,
+        {
+          title: "Too Soon",
+          duration: 5000,
+        }
       );
       return;
     }
@@ -302,7 +314,10 @@ export default function OnboardingClient({ user }) {
           },
           team: { ...prev.team, open: true },
         }));
-        toast.success("Website setup verified successfully!");
+        toast("success", "Website setup verified successfully.", {
+          title: "Verification Successful",
+          duration: 5000,
+        });
       }
     };
 
@@ -347,17 +362,26 @@ export default function OnboardingClient({ user }) {
           });
 
           if (response.ok) {
-            toast.success("Setup completed successfully!");
+            toast("success", "Setup completed successfully.", {
+              title: "Setup Complete",
+              duration: 5000,
+            });
             setTimeout(() => router.replace("/dashboard"), 0); // 800ms delay before redirect
           }
         } catch (error) {
           console.error("Error completing onboarding:", error);
-          toast.error("Failed to complete setup. Please try again.");
+          toast("error", "Failed to complete setup. Please try again.", {
+            title: "Setup Failed",
+            duration: 7000,
+          });
         }
       }
     } catch (error) {
       console.error("Error completing step:", error);
-      toast.error("Failed to complete step. Please try again.");
+      toast("error", "Failed to complete step. Please try again.", {
+        title: "Step Failed",
+        duration: 7000,
+      });
     }
   };
 
@@ -471,12 +495,16 @@ export default function OnboardingClient({ user }) {
       setEmbedToken(embedData.token);
       setShowPulse(true);
 
-      toast.success(
-        "Preferences saved! Add the script to your website to continue."
-      );
+      toast("success", "Add the script to your website to continue.", {
+        title: "Preferences Saved",
+        duration: 5000,
+      });
     } catch (error) {
       console.error("Error saving preferences:", error);
-      toast.error(error.message || "Something went wrong. Please try again.");
+      toast("error", "Something went wrong. Please try again.", {
+        title: "Error",
+        duration: 7000,
+      });
     } finally {
       setIsLoading(false);
     }
@@ -508,7 +536,10 @@ export default function OnboardingClient({ user }) {
       }
     } catch (error) {
       console.error("Error completing team step:", error);
-      toast.error("Failed to complete step. Please try again.");
+      toast("error", "Failed to complete step. Please try again.", {
+        title: "Step Failed",
+        duration: 7000,
+      });
     }
   };
 
@@ -519,7 +550,10 @@ export default function OnboardingClient({ user }) {
   const toggleStep = (stepName) => {
     // Prevent opening team step if preferences not completed
     if (stepName === "team" && !steps.preferences.completed) {
-      toast.error("Please complete the preferences step first");
+      toast("info", "Please complete the preferences step first.", {
+        title: "Incomplete Step",
+        duration: 5000,
+      });
       return;
     }
 
@@ -564,10 +598,16 @@ export default function OnboardingClient({ user }) {
 
       // Copy to clipboard
       await navigator.clipboard.writeText(newInviteLink);
-      toast.success("Invite link copied to clipboard!");
+      toast("success", "Invite link copied to clipboard!", {
+        title: "Copied",
+        duration: 5000,
+      });
     } catch (error) {
       console.error("Error generating invite:", error);
-      toast.error(error.message || "Failed to generate invite link");
+      toast("error", "Failed to generate invite link.", {
+        title: "Generation Failed",
+        duration: 7000,
+      });
     }
   };
 
@@ -584,13 +624,19 @@ export default function OnboardingClient({ user }) {
 
           // Check if we have more members than before
           if (newMembers.length > teamMembers.length) {
-            toast.success("New team member has joined successfully!");
+            toast("success", "New team member has joined successfully.", {
+              title: "Team Updated",
+              duration: 5000,
+            });
             setInviteLink("");
             return true;
           }
         }
       }
-      toast.error("No new members have joined yet");
+      toast("info", "No new members have joined yet.", {
+        title: "No New Members",
+        duration: 7000,
+      });
       return false;
     } catch (error) {
       console.error("Error checking invite status:", error);
@@ -800,7 +846,14 @@ export default function OnboardingClient({ user }) {
                         type="button"
                         onClick={async () => {
                           await navigator.clipboard.writeText(embedScript);
-                          toast.success("Embed script copied to clipboard!");
+                          toast(
+                            "success",
+                            "Embed script copied to clipboard!",
+                            {
+                              title: "Copied",
+                              duration: 5000,
+                            }
+                          );
                         }}
                         className="absolute top-2 right-2 bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded-md text-sm"
                       >
@@ -886,7 +939,10 @@ export default function OnboardingClient({ user }) {
                             type="button"
                             onClick={async () => {
                               await navigator.clipboard.writeText(inviteLink);
-                              toast.success("Invite link copied!");
+                              toast("success", "Invite link copied!", {
+                                title: "Copied",
+                                duration: 5000,
+                              });
                             }}
                             className="text-sm text-blue-500 hover:text-blue-400"
                           >

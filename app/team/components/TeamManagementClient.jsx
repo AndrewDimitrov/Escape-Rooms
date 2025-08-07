@@ -1,11 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import UsersSkeleton from "@/app/components/skeletons/UsersSkeleton";
-import toast from "react-hot-toast";
+import { toast } from "@/lib/toast";
 import * as Tooltip from "@radix-ui/react-tooltip";
-import Link from "next/link";
 
 export default function TeamManagementClient({ userId }) {
   const [project, setProject] = useState(null);
@@ -13,10 +12,25 @@ export default function TeamManagementClient({ userId }) {
   const [error, setError] = useState(null);
   const [showInviteForm, setShowInviteForm] = useState(false);
   const [isGeneratingLink, setIsGeneratingLink] = useState(false);
+  const hasShownToast = useRef(false);
 
   useEffect(() => {
     fetchProject();
   }, []);
+
+  useEffect(() => {
+    if (project && !project.setupVerified && !hasShownToast.current) {
+      toast(
+        "warning",
+        "Please complete the onboarding process to access all features.",
+        {
+          title: "Onboarding Required",
+          duration: 7000,
+        }
+      );
+      hasShownToast.current = true;
+    }
+  }, [project]);
 
   const fetchProject = async () => {
     try {
@@ -37,7 +51,10 @@ export default function TeamManagementClient({ userId }) {
       setProject(data.projects[0]); // Only use the first project
     } catch (err) {
       setError(err.message);
-      toast.error(err.message || "Failed to fetch project");
+      toast("error", "Failed to fetch project.", {
+        title: "Fetch Error",
+        duration: 7000,
+      });
     } finally {
       setLoading(false);
     }
@@ -67,14 +84,18 @@ export default function TeamManagementClient({ userId }) {
       const baseUrl = window.location.origin;
       const fullUrl = `${baseUrl}/invite/${data.projectId}?token=${data.token}`;
 
-      console.log(fullUrl);
-
       await navigator.clipboard.writeText(fullUrl);
-      toast.success("Invite link copied to clipboard!");
+      toast("success", "Invite link copied to clipboard!", {
+        title: "Copied",
+        duration: 5000,
+      });
       setShowInviteForm(false);
     } catch (err) {
       console.error("Invite error:", err);
-      toast.error(err.message || "Failed to generate invite link");
+      toast("error", "Failed to generate invite link.", {
+        title: "Generation Failed",
+        duration: 7000,
+      });
     } finally {
       setIsGeneratingLink(false);
     }
@@ -101,11 +122,17 @@ export default function TeamManagementClient({ userId }) {
         );
       }
 
-      toast.success("Successfully left the project");
+      toast("success", "Successfully left the project.", {
+        title: "Success",
+        duration: 5000,
+      });
       window.location.href = "/dashboard"; // Redirect to dashboard
     } catch (err) {
       console.error("Leave error:", err);
-      toast.error(err.message || "Failed to leave project");
+      toast("error", "Failed to leave the project.", {
+        title: "Leave Failed",
+        duration: 7000,
+      });
     }
   };
 
@@ -131,11 +158,17 @@ export default function TeamManagementClient({ userId }) {
         );
       }
 
-      toast.success("Team member removed successfully");
+      toast("success", "Team member removed successfully.", {
+        title: "Member Removed",
+        duration: 5000,
+      });
       fetchProject(); // Refresh the data
     } catch (err) {
       console.error("Remove error:", err);
-      toast.error(err.message || "Failed to remove team member");
+      toast("error", "Failed to remove team member.", {
+        title: "Removal Failed",
+        duration: 7000,
+      });
     }
   };
 
@@ -179,54 +212,6 @@ export default function TeamManagementClient({ userId }) {
           </svg>
           <span>Try Again</span>
         </button>
-      </div>
-    );
-  }
-
-  if (!project) {
-    return (
-      <div className="flex flex-col items-center justify-center py-12">
-        <div className="rounded-full bg-yellow-500/10 p-3 mb-4">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className="h-6 w-6 text-yellow-500"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-            />
-          </svg>
-        </div>
-        <h3 className="text-lg font-medium text-white mb-2">
-          No Project Found
-        </h3>
-        <p className="text-gray-400 text-center mb-6 max-w-md">
-          You need to create a project first before you can manage team members.
-          Head over to the onboarding page to get started.
-        </p>
-        <Link
-          href="/onboarding"
-          className="inline-flex items-center justify-center rounded-lg bg-emerald-500 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-600 transition-colors"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className="h-5 w-5 mr-2"
-            viewBox="0 0 20 20"
-            fill="currentColor"
-          >
-            <path
-              fillRule="evenodd"
-              d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z"
-              clipRule="evenodd"
-            />
-          </svg>
-          Create Your First Project
-        </Link>
       </div>
     );
   }

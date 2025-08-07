@@ -35,9 +35,18 @@ export async function GET(request, { params }) {
         let gameStartTime = null;
         let totalTimeSpent = 0;
         let gameCompleted = false;
+        let dataSent = false;
 
-        // Track statistics function
-        async function trackEvent(eventType, data = {}) {
+        // Batch tracking data
+        const trackingData = {
+          pageView: false,
+          gameView: false,
+          timeSpent: 0,
+          noInteraction: false
+        };
+
+        // Track statistics function for immediate events (like coupon generation)
+        async function trackEventImmediate(eventType, data = {}) {
           try {
             const response = await fetch(\`\${serverOrigin}/api/projects/\${projectId}/statistics/track\`, {
               method: 'POST',
@@ -61,8 +70,36 @@ export async function GET(request, { params }) {
           }
         }
 
-        // Track page view
-        trackEvent('pageView');
+        // Batch track statistics function
+        async function sendBatchedData() {
+          if (dataSent) return;
+          dataSent = true;
+
+          try {
+            const response = await fetch(\`\${serverOrigin}/api/projects/\${projectId}/statistics/track\`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({
+                eventType: 'batch',
+                batchData: trackingData
+              }),
+              keepalive: true
+            });
+
+            if (!response.ok) {
+              throw new Error(\`HTTP error! status: \${response.status}\`);
+            }
+
+            return response.json();
+          } catch (error) {
+            console.error('Error sending batched data:', error);
+          }
+        }
+
+        // Track page view (batched)
+        trackingData.pageView = true;
 
         // Create and inject CSS
         const style = document.createElement('style');
@@ -187,11 +224,10 @@ export async function GET(request, { params }) {
 
         // Track user interaction
         function trackInteraction() {
+          console.log("gsr");
           if (!hasInteracted) {
             hasInteracted = true;
             document.removeEventListener('click', trackInteraction);
-            document.removeEventListener('scroll', trackInteraction);
-            document.removeEventListener('keydown', trackInteraction);
           }
         }
 
@@ -200,27 +236,26 @@ export async function GET(request, { params }) {
           if (gameStartTime && !gameCompleted) {
             const finalTime = Math.floor((Date.now() - gameStartTime) / 1000);
             if (finalTime > 0) {
-              trackEvent('timeSpent', { seconds: finalTime });
+              trackingData.timeSpent = finalTime;
             }
+            sendBatchedData();
           }
         });
 
-        // Show game after delay or on exit intent
+        // Show game function
         function showGame() {
-          if (!gameStarted) {
-            gameStarted = true;
-            gameStartTime = Date.now(); // Start timing when game shows
-            const container = document.getElementById('escape-game-container');
-            container.style.display = 'flex';
-            
-            // Track game view
-            trackEvent('gameView');
-
-            // Add interaction listeners after game is shown
-            document.addEventListener('click', trackInteraction);
-            document.addEventListener('scroll', trackInteraction);
-            document.addEventListener('keydown', trackInteraction);
-          }
+          if (gameStarted) return;
+          
+          gameStarted = true;
+          gameStartTime = Date.now();
+          
+          // Track game view (batched)
+          trackingData.gameView = true;
+          
+          container.style.display = 'flex';
+          
+          // Add interaction listeners after game is shown
+          document.addEventListener('click', trackInteraction);
         }
 
         // Initialize game
@@ -237,10 +272,50 @@ export async function GET(request, { params }) {
 
           closeButton.onclick = () => {
             gameContainer.style.display = 'none';
+            
+            // Track final time if game was started but not completed
+            if (gameStartTime && !gameCompleted) {
+              const finalTime = Math.floor((Date.now() - gameStartTime) / 1000);
+              if (finalTime > 0) {
+                trackingData.timeSpent = finalTime;
+              }
+              
+              // Track no interaction if user didn't interact with game
+              if (!hasInteracted) {
+                trackingData.noInteraction = true;
+              }
+            }
+            
+            // Send batched data when closing
+            sendBatchedData();
+          };
+          
+          // Handle clicks outside the game to close it
+          gameContainer.onclick = (e) => {
+            if (e.target === gameContainer) {
+              gameContainer.style.display = 'none';
+              
+              // Track final time if game was started but not completed
+              if (gameStartTime && !gameCompleted) {
+                const finalTime = Math.floor((Date.now() - gameStartTime) / 1000);
+                if (finalTime > 0) {
+                  trackingData.timeSpent = finalTime;
+                }
+                
+                // Track no interaction if user didn't interact with game
+                if (!hasInteracted) {
+                  trackingData.noInteraction = true;
+                }
+              }
+              
+              // Send batched data when closing
+              sendBatchedData();
+            }
           };
 
           items.forEach(item => {
             item.onclick = () => {
+              console.log("hjjjjjjj")
               hasInteracted = true;
               if (!collectedItems.includes(item.className)) {
                 // Find first empty slot
@@ -267,11 +342,11 @@ export async function GET(request, { params }) {
               gameCompleted = true;
 
               try {
-                // Track final time spent
+                // Track final time spent (batched)
                 if (gameStartTime) {
                   const finalTime = Math.floor((Date.now() - gameStartTime) / 1000);
                   if (finalTime > 0) {
-                    await trackEvent('timeSpent', { seconds: finalTime });
+                    trackingData.timeSpent = finalTime;
                   }
                 }
 
@@ -290,10 +365,13 @@ export async function GET(request, { params }) {
                 const data = await response.json();
                 
                 if (data.coupon) {
-                  // Track game completion with coupon
-                  await trackEvent('gameCompletion', { 
+                  // Track game completion with coupon (immediate)
+                  await trackEventImmediate('gameCompletion', { 
                     couponId: data.coupon._id.toString()
                   });
+                  
+                  // Send batched data after successful completion
+                  sendBatchedData();
 
                   // Show success message
                   const successMessage = document.createElement('div');

@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Sidebar from "@/components/Sidebar";
 import { Sun, Moon, Monitor } from "lucide-react";
 import { getInitialTheme, setTheme } from "@/utils/themeManager";
+import { signOut } from "next-auth/react";
 
 const ThemeToggle = ({ currentTheme, onThemeChange }) => {
   const themes = [
@@ -78,27 +79,12 @@ export default function SettingsClient({ session }) {
               </div>
             </div>
 
-            {/* Theme Info Debug Card */}
-            <div className="mt-8 p-4 bg-[rgb(var(--component-bg))] border border-[rgb(var(--border-color))] rounded-lg">
-              <h4 className="text-sm font-medium text-[rgb(var(--text-primary))] mb-2">
-                Theme Information
-              </h4>
-              <div className="text-sm text-[rgb(var(--text-secondary))]">
-                <p>Active theme: {currentTheme}</p>
-                <p>
-                  System preference:{" "}
-                  {window.matchMedia("(prefers-color-scheme: dark)").matches
-                    ? "dark"
-                    : "light"}
-                </p>
-                <p>
-                  First visit status:{" "}
-                  {localStorage.getItem("firstVisit") === null
-                    ? "First time visitor"
-                    : "Returning visitor"}
-                </p>
-              </div>
-            </div>
+            <button
+              onClick={() => signOut()}
+              className="px-3 py-1 text-sm font-medium text-white bg-red-500/10 hover:bg-red-500/20 rounded-md transition-colors"
+            >
+              Sign Out
+            </button>
           </div>
         </main>
       </div>

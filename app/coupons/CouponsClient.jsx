@@ -23,7 +23,6 @@ export default function CouponsClient({ project }) {
   const [coupons, setCoupons] = useState(project?.coupons || []);
   const [selectedCoupons, setSelectedCoupons] = useState(new Set());
   const [sortDirection, setSortDirection] = useState("desc");
-  const [pageInput, setPageInput] = useState("");
   const [itemsPerPage, setItemsPerPage] = useState(() => {
     if (typeof window !== "undefined") {
       // First try to get the last used page size
@@ -42,12 +41,27 @@ export default function CouponsClient({ project }) {
   const [tempSearchQuery, setTempSearchQuery] = useState("");
   const [isPageReady, setIsPageReady] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const hasShownToast = useRef(false);
   const modalRef = useRef(null);
 
   useEffect(() => {
     setIsPageReady(true);
     setMounted(true); // Mark as mounted after the initial render
   }, []);
+
+  useEffect(() => {
+    if (!project?.setupVerified && !hasShownToast.current) {
+      toast(
+        "warning",
+        "Please complete the onboarding process to access all features.",
+        {
+          title: "Onboarding Required",
+          duration: 7000,
+        }
+      );
+      hasShownToast.current = true;
+    }
+  }, [project?.setupVerified]);
 
   // Set initial total pages based on project coupons
   useEffect(() => {
@@ -88,7 +102,10 @@ export default function CouponsClient({ project }) {
         }
       } catch (error) {
         console.error("Error fetching coupons:", error);
-        toast("error", "Failed to fetch coupons");
+        toast("error", "Something went wrong. Please try again later.", {
+          title: "Failed to fetch coupons!",
+          duration: 7000,
+        });
       } finally {
         setIsLoading(false);
       }
@@ -161,20 +178,6 @@ export default function CouponsClient({ project }) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [showDeleteModal]);
 
-  // Handle click outside for verify modal
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (showVerifyModal && !event.target.closest(".verify-modal-content")) {
-        setShowVerifyModal(false);
-        setVerifyCode("");
-        setVerifyResult(null);
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [showVerifyModal]);
-
   // Toggle sort direction
   const toggleSort = () => {
     setSortDirection((prev) => (prev === "desc" ? "asc" : "desc"));
@@ -229,10 +232,15 @@ export default function CouponsClient({ project }) {
     });
 
     if (applicableCoupons.length === 0) {
-      toast.error(
+      toast(
+        "error",
         `No coupons to ${
           action === "markUsed" ? "mark as used" : "mark as unused"
-        }`
+        }`,
+        {
+          title: "No coupons available",
+          duration: 5000,
+        }
       );
       return;
     }
@@ -266,16 +274,29 @@ export default function CouponsClient({ project }) {
 
       setSelectedCoupons(new Set());
 
-      toast.success(
+      toast(
+        "success",
         `Successfully ${
           action === "markUsed" ? "marked as used" : "marked as unused"
         } ${applicableCoupons.length} coupon${
           applicableCoupons.length > 1 ? "s" : ""
-        }`
+        }`,
+        {
+          title: "Coupons updated",
+          duration: 5000,
+        }
       );
     } catch (error) {
       console.error(`Error performing bulk action ${action}:`, error);
-      toast.error("Failed to perform bulk action");
+
+      toast(
+        "error",
+        "We couldn’t complete the bulk action. Please try again.",
+        {
+          title: "Failed to perform bulk action!",
+          duration: 7000,
+        }
+      );
     }
   };
 
@@ -292,24 +313,6 @@ export default function CouponsClient({ project }) {
       setCurrentPage(1); // Reset to first page when searching
       fetchCoupons(1, searchQuery);
     }
-  };
-
-  // Handle direct page input
-  const handlePageInputChange = (e) => {
-    const value = e.target.value;
-    setPageInput(value);
-
-    // Convert to number and validate
-    const pageNum = parseInt(value);
-    if (!isNaN(pageNum) && pageNum >= 1 && pageNum <= totalPages) {
-      handlePageChange(pageNum);
-    }
-  };
-
-  // Handle page input blur
-  const handlePageInputBlur = () => {
-    // Reset input to current page if invalid
-    setPageInput(currentPage.toString());
   };
 
   // Handle page input key press
@@ -354,15 +357,30 @@ export default function CouponsClient({ project }) {
 
       setSelectedCoupons(new Set());
 
-      toast.success(
+      toast(
+        "success",
         `Successfully deleted ${
           deleteTarget.isBulk ? deleteTarget.ids.length + " coupons" : "coupon"
-        }`
+        }`,
+        {
+          title: deleteTarget.isBulk
+            ? "Coupons deleted successfully!"
+            : "Coupon deleted successfully",
+          duration: 5000,
+        }
       );
+
       setSelectedCoupons(new Set());
     } catch (error) {
       console.error("Error deleting coupon(s):", error);
-      toast.error("Failed to delete coupon(s)");
+      toast(
+        "error",
+        "Something went wrong while trying to delete. Please try again.",
+        {
+          title: "Deletion failed",
+          duration: 7000,
+        }
+      );
     } finally {
       setShowDeleteModal(false);
       setDeleteTarget(null);
@@ -448,10 +466,20 @@ export default function CouponsClient({ project }) {
                 : c
             )
           );
-          toast.success("Coupon marked as used");
+          toast("success", "Coupon has been marked as used.", {
+            title: "Success",
+            duration: 5000,
+          });
         } catch (error) {
           console.error("Error marking coupon as used:", error);
-          toast.error("Failed to mark coupon as used");
+          toast(
+            "error",
+            "Could not mark the coupon as used. Please try again.",
+            {
+              title: "Action failed",
+              duration: 7000,
+            }
+          );
         }
       }
     } catch (error) {
@@ -462,12 +490,18 @@ export default function CouponsClient({ project }) {
 
   const handleGenerateCoupon = async () => {
     if (!project?.embedToken) {
-      toast.error("Please complete the onboarding process first");
+      toast("warning", "Please finish the onboarding process to continue.", {
+        title: "Onboarding required",
+        duration: 7000,
+      });
       return;
     }
 
     if (!project?.setupVerified) {
-      toast.error("Please verify your project setup first");
+      toast("warning", "Please finish the onboarding process to continue.", {
+        title: "Onboarding required",
+        duration: 7000,
+      });
       return;
     }
 
@@ -499,11 +533,17 @@ export default function CouponsClient({ project }) {
           },
           ...prevCoupons,
         ]);
-        toast("success", "New coupon generated successfully!");
+        toast("success", "New coupon generated successfully!", {
+          title: "Generated coupon!",
+          duration: 5000,
+        });
       }
     } catch (error) {
       console.error("Error generating coupon:", error);
-      toast.error(error.message || "Failed to generate coupon");
+      toast("error", "Failed to generate coupon", {
+        title: "Generation failed",
+        duration: 7000,
+      });
     } finally {
       setIsGenerating(false);
     }
@@ -527,10 +567,16 @@ export default function CouponsClient({ project }) {
             : coupon
         )
       );
-      toast.success("Coupon marked as used");
+      toast("success", "Coupon marked as used", {
+        title: "Success!",
+        duration: 5000,
+      });
     } catch (error) {
       console.error("Error marking coupon as used:", error);
-      toast.error("Failed to mark coupon as used");
+      toast("error", "Failed to mark coupon as used", {
+        title: "Update failed",
+        duration: 7000,
+      });
     }
   };
 
@@ -552,17 +598,23 @@ export default function CouponsClient({ project }) {
             : coupon
         )
       );
-      toast.success("Coupon marked as unused");
+      toast("success", "Coupon marked as unused", {
+        title: "Success!",
+        duration: 5000,
+      });
     } catch (error) {
       console.error("Error marking coupon as unused:", error);
-      toast.error("Failed to mark coupon as unused");
+      toast("error", "Failed to mark coupon as unused", {
+        title: "Update failed",
+        duration: 7000,
+      });
     }
   };
 
   return (
-    <div className="flex min-h-screen bg-[#0c1017]">
+    <div className="flex min-h-screen bg-[#080808]">
       <Sidebar />
-      <div className="flex-1 bg-[#040404]">
+      <div className="flex-1">
         {/* Header */}
         <header className="bg-black border-b border-[#6A7282]">
           <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
@@ -570,30 +622,12 @@ export default function CouponsClient({ project }) {
           </div>
         </header>
 
-        {/* Onboarding Warning */}
-        {!project?.setupVerified && (
-          <div className="bg-red-500/10 border-b border-red-500/20">
-            <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
-              <p className="text-red-500 text-sm">
-                Please complete the onboarding process to access all features
-              </p>
-              <Link
-                href="/onboarding"
-                className="text-sm px-3 py-1 rounded-md bg-red-500 hover:bg-red-600 text-white transition-colors"
-              >
-                Complete Onboarding
-              </Link>
-            </div>
-          </div>
-        )}
-
         {/* Content */}
-        <main className="bg-[#080808] max-w-7xl mx-auto px-4 py-8">
+        <main className="max-w-7xl mx-auto px-4 py-8">
           <div className="bg-gray-800/15 border-[1px] border-solid border-gray-500 rounded-lg p-6">
             {/* Search and Actions */}
             <div className="flex justify-between items-center mb-6">
               <div className="flex items-center space-x-4">
-                <h2 className="text-xl font-semibold text-white">Coupons</h2>
                 {/* Bulk action buttons */}
                 {selectedCoupons.size > 0 && (
                   <div className="flex items-center space-x-2">
@@ -960,6 +994,7 @@ export default function CouponsClient({ project }) {
               <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
                 <div
                   ref={modalRef}
+                  onClick={(e) => e.stopPropagation()}
                   className="bg-[#1A1A1B] rounded-lg p-6 w-full max-w-md"
                 >
                   <div className="flex justify-between items-start mb-4">

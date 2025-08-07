@@ -1,20 +1,20 @@
 @import "tailwindcss";
 @plugin "daisyui";
 
+/* Light theme variables */
 :root {
-  /* Light theme variables (extracted from your Sidebar) */
-  --sidebar-bg: 255 255 255; /* white */
-  --border-color: 229 231 235; /* gray-200 */
+  --primary-bg: #ffffff; /* white */
+  --primary-border-color: #6a7282; /* gray-200 */
   --text-primary: 17 24 39; /* gray-900 */
   --text-secondary: 107 114 128; /* gray-500 */
   --hover-bg: 243 244 246; /* gray-100 */
   --active-bg: 229 231 235; /* gray-200 */
 }
 
+/* Dark theme variables */
 [data-theme="dark"] {
-  /* Dark theme variables (extracted from your Sidebar) */
-  --sidebar-bg: 0 0 0; /* black */
-  --border-color: 106 114 130; /* #6A7282 */
+  --primary-bg: #000000; /* black */
+  --primary-border-color: #6a7282; /* #6A7282 */
   --text-primary: 255 255 255; /* white */
   --text-secondary: 156 163 175; /* gray-400 */
   --hover-bg: 55 65 81; /* gray-700 */
