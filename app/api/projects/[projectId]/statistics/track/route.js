@@ -1,6 +1,5 @@
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
-import mongoose from "mongoose";
 import connectMongo from "@/lib/mongoose";
 import Statistics from "@/models/Statistics";
 import Project from "@/models/Project";
@@ -46,6 +45,14 @@ export async function POST(request, { params }) {
 
     await connectMongo();
 
+    const project = await Project.findById(projectId);
+    if (!project) {
+      return NextResponse.json(
+        { error: "Project not found" },
+        { status: 404, headers: getCorsHeaders(origin) }
+      );
+    }
+
     // Get or create statistics document
     let stats = await Statistics.findOne({ projectId });
     if (!stats) {
@@ -60,13 +67,12 @@ export async function POST(request, { params }) {
         dailyStats: [],
       });
     }
-
-    // Get or create daily stat
     const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    today.setUTCHours(0, 0, 0, 0);
 
+    // Find or create daily stat using UTC
     let dailyStat = stats.dailyStats.find(
-      (stat) => new Date(stat.date).getTime() === today.getTime()
+      (stat) => stat.date.getTime() === today.getTime()
     );
 
     if (!dailyStat) {
@@ -77,6 +83,7 @@ export async function POST(request, { params }) {
         gameCompletions: 0,
         dailyAdditionalTimeSpent: [],
         noInteraction: 0,
+        coupons: [],
       };
       stats.dailyStats.push(dailyStat);
     }
@@ -107,7 +114,8 @@ export async function POST(request, { params }) {
             stats.markModified("dailyStats");
           }
 
-          if (!batchData.noInteraction) {
+          // Only increment noInteraction if explicitly set to true
+          if (batchData.noInteraction === true) {
             stats.noInteraction++;
             dailyStat.noInteraction++;
           }

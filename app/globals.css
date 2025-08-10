@@ -20,3 +20,16 @@
   --hover-bg: 55 65 81; /* gray-700 */
   --active-bg: 75 85 99; /* gray-600 */
 }
+
+.recharts-surface {
+  outline: none !important;
+  transition: none;
+}
+
+.recharts-tooltip-wrapper {
+  transition: 150ms !important;
+}
+
+html.loading * {
+  transition: none !important;
+}

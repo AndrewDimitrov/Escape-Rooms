@@ -66,6 +66,11 @@ const projectSchema = new mongoose.Schema(
         default: 7,
         min: 1,
       },
+      timezone: {
+        type: String,
+        required: true,
+        default: "UTC",
+      },
     },
     embedToken: {
       type: String,

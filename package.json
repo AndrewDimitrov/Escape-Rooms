@@ -18,6 +18,8 @@
     "bcryptjs": "^3.0.2",
     "crypto": "^1.0.1",
     "daisyui": "^5.0.43",
+    "date-fns": "^4.1.0",
+    "date-fns-tz": "^3.2.0",
     "fast-geoip": "^1.1.88",
     "lucide-react": "^0.534.0",
     "maxmind": "^4.3.28",

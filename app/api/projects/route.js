@@ -175,6 +175,8 @@ export async function POST(request) {
       );
     }
 
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+
     // Create new project
     const project = await Project.create({
       user: session.user.id,
@@ -185,6 +187,7 @@ export async function POST(request) {
         exitIntentEnabled: settings?.exitIntentEnabled ?? true,
         discountPercentage: settings?.discountPercentage ?? 15,
         couponExpiryDays: settings?.couponExpiryDays ?? 7,
+        timezone,
       },
       embedToken: crypto.randomUUID(),
       members: [
@@ -205,7 +208,7 @@ export async function POST(request) {
 
     // Transform response
     const serializedProject = {
-      id: project._id.toString(),
+      _id: project._id.toString(),
       websiteUrl: project.websiteUrl,
       settings: project.settings,
       embedToken: project.embedToken,

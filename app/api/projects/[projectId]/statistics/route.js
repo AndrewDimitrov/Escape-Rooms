@@ -17,16 +17,24 @@ export async function POST(request, { params }) {
 
     await connectMongo();
 
-    // Find project to check permissions
+    console.log("Project ID:", projectId);
+
+    // Find project to check permissions - ADD AWAIT HERE
     const project = await Project.findById(projectId);
     if (!project) {
       return NextResponse.json({ error: "Project not found" }, { status: 404 });
     }
 
+    console.log("Project found:", project._id);
+    console.log("Project members:", project.members);
+
     // Check if user is a member of the project
     const isMember = project.members.some(
       (member) => member.user.toString() === session.user.id
     );
+
+    console.log("Is member?", isMember, "User ID:", session.user.id);
+
     if (!isMember) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
@@ -34,6 +42,7 @@ export async function POST(request, { params }) {
     // Create or update statistics document
     let stats = await Statistics.findOne({ projectId });
     if (!stats) {
+      console.log("Creating new statistics document");
       stats = new Statistics({
         projectId,
         totalPageViews: 0,
@@ -48,10 +57,13 @@ export async function POST(request, { params }) {
         },
         dailyStats: [],
       });
+    } else {
+      console.log("Statistics document already exists");
     }
 
     // Save the statistics
     await stats.save();
+    console.log("Statistics saved successfully");
 
     return NextResponse.json({ success: true });
   } catch (error) {

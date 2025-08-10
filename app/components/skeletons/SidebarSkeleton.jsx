@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { initializeTheme } from "@/utils/themeManager";
 
 export default function SidebarSkeleton() {
   const [isExpanded, setIsExpanded] = useState(true);
@@ -13,6 +14,8 @@ export default function SidebarSkeleton() {
         setIsExpanded(stored === "true");
       }
     }
+
+    initializeTheme();
   }, []);
 
   const sidebarWidth = isExpanded ? "w-64" : "w-17";
@@ -20,7 +23,7 @@ export default function SidebarSkeleton() {
   return (
     <>
       <aside
-        className={`h-screen bg-[#1A1B1B] transition-all duration-300 ${sidebarWidth} fixed left-0 top-0 z-40 border-r border-white/10`}
+        className={`h-screen bg-[var(--primary-bg)] transition-all duration-300 ${sidebarWidth} fixed left-0 top-0 z-40 border-r border-white/10`}
       >
         <div className="flex flex-col h-full">
           {/* Header */}

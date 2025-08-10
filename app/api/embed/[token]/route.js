@@ -15,6 +15,32 @@ export async function GET(request, { params }) {
       return new NextResponse("Project not found", { status: 404 });
     }
 
+    if (!project.setupVerified) {
+      try {
+        const response = await fetch(
+          `http://localhost:3000/api/projects/activity/${token}`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+          }
+        );
+
+        if (response.ok) {
+          console.log("Project setup verified successfully");
+          // Optionally update the local project object
+          project.setupVerified = true;
+        } else {
+          console.error("Failed to verify project setup:", response.statusText);
+        }
+      } catch (verifyError) {
+        console.error("Error during verification:", verifyError);
+      }
+    } else {
+      console.log("Project already verified, skipping verification call");
+    }
+
     // Create the JavaScript code that will be embedded
     const script = `
       (function() {
@@ -224,7 +250,6 @@ export async function GET(request, { params }) {
 
         // Track user interaction
         function trackInteraction() {
-          console.log("gsr");
           if (!hasInteracted) {
             hasInteracted = true;
             document.removeEventListener('click', trackInteraction);
@@ -315,7 +340,6 @@ export async function GET(request, { params }) {
 
           items.forEach(item => {
             item.onclick = () => {
-              console.log("hjjjjjjj")
               hasInteracted = true;
               if (!collectedItems.includes(item.className)) {
                 // Find first empty slot
@@ -411,7 +435,7 @@ export async function GET(request, { params }) {
             }
           });`
               : ""
-          }
+          } 
 
           ${
             project.settings.timeSpentEnabled

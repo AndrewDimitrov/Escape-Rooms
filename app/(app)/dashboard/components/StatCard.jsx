@@ -1,14 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import {
-  LineChart,
-  Line,
-  Tooltip,
-  ResponsiveContainer,
-  Area,
-  AreaChart,
-} from "recharts";
+import { useState, useMemo } from "react";
+import { Tooltip, ResponsiveContainer, Area, AreaChart } from "recharts";
 
 export default function StatCard({
   title,
@@ -17,6 +10,8 @@ export default function StatCard({
   trend,
   period,
   isLoading,
+  type, // New prop to determine if it's a coupon type
+  stats, // Raw stats data for coupon processing
 }) {
   const [isHovering, setIsHovering] = useState(false);
 
@@ -35,7 +30,7 @@ export default function StatCard({
   const formatChange = (changeValue) => {
     if (changeValue === undefined || changeValue === null) return null;
     const prefix = changeValue > 0 ? "+" : "";
-    return `${prefix}${changeValue}%`;
+    return `${prefix}${Math.round(changeValue)}%`;
   };
 
   const formatValue = (val) => {
@@ -51,7 +46,77 @@ export default function StatCard({
     });
   };
 
-  // Fill in missing days with zero values and sort chronologically
+  // Determine period days for coupon processing
+  const periodDays =
+    period === "7 days"
+      ? 7
+      : period === "30 days"
+      ? 30
+      : period === "365 days"
+      ? 365
+      : 7;
+
+  // Process coupon data if it's a coupon type
+  const couponTrendData = useMemo(() => {
+    if (!type?.startsWith("coupon") || !stats?.coupons?.length) return null;
+
+    const today = new Date();
+    const filled = [];
+
+    // Fill data for each day in the period
+    for (let i = periodDays - 1; i >= 0; i--) {
+      const date = new Date(today);
+      date.setDate(date.getDate() - i);
+      const dateStr = date.toISOString().split("T")[0];
+
+      let dailyValue = 0;
+
+      // Process all coupons to find matches for this day
+      stats.coupons.forEach((coupon) => {
+        switch (type) {
+          case "couponGenerated":
+            // Count generated coupons for this day
+            const createdAt = new Date(coupon.createdAt);
+            if (createdAt.toISOString().split("T")[0] === dateStr) {
+              dailyValue++;
+            }
+            break;
+
+          case "couponUsed":
+            // Count used coupons for this day
+            if (coupon.usedAt) {
+              const usedAt = new Date(coupon.usedAt);
+              if (usedAt.toISOString().split("T")[0] === dateStr) {
+                dailyValue++;
+              }
+            }
+            break;
+
+          case "couponExpired":
+            // Count expired coupons for this day (expired and not used)
+            if (coupon.expiresAt && !coupon.isUsed) {
+              const expireDate = new Date(coupon.expiresAt);
+              if (
+                expireDate.toISOString().split("T")[0] === dateStr &&
+                expireDate <= today
+              ) {
+                dailyValue++;
+              }
+            }
+            break;
+        }
+      });
+
+      filled.push({
+        date: date.toISOString(),
+        value: dailyValue,
+      });
+    }
+
+    return filled;
+  }, [type, stats?.coupons, periodDays]);
+
+  // Fill in missing days with zero values and sort chronologically (for regular trend data)
   const fillMissingDays = (data, periodDays = 7) => {
     if (!data || data.length === 0) return [];
 
@@ -79,15 +144,10 @@ export default function StatCard({
     return filledData;
   };
 
-  const periodDays =
-    period === "7 days"
-      ? 7
-      : period === "30 days"
-      ? 30
-      : period === "365 days"
-      ? 365
-      : 7;
-  const sortedTrend = fillMissingDays(trend, periodDays);
+  // Use coupon trend data if it's a coupon type, otherwise use regular trend
+  const sortedTrend = type?.startsWith("coupon")
+    ? couponTrendData
+    : fillMissingDays(trend, periodDays);
 
   if (isLoading) {
     return (
@@ -178,19 +238,22 @@ export default function StatCard({
                 content={({ payload, label }) => {
                   if (!payload?.[0]) return null;
                   return (
-                    <div className="bg-gray-800/95 backdrop-blur-sm border border-gray-600 px-4 py-3 rounded-lg shadow-xl min-w-[120px]">
-                      <div className="flex items-center gap-3">
+                    <div className="bg-[#05070A] backdrop-blur-sm border border-gray-600 rounded-lg shadow-xl min-w-[140px]">
+                      <div className="bg-[#0B0E14] w-full px-4 pt-2 pb-1 border-b-[1px] border-gray-600 rounded-tl-[10px] rounded-tr-[10px] rounded-br-0 rounded-bl-0">
+                        <p className="text-sm text-gray-300 font-medium">
+                          {formatDate(payload[0].payload.date)}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-3 px-4">
                         <div
-                          className="w-2 h-2 rounded-full flex-shrink-0"
+                          className="w-2 h-2 rounded-full flex-shrink-0 px-4"
                           style={{ backgroundColor: getLineColor(change) }}
                         />
-                        <span className="text-white font-semibold text-base">
+                        <span className="text-white font-bold text-sm mt-2 mb-2">
                           {payload[0].value}
                         </span>
                       </div>
-                      <p className="text-sm text-gray-300 mt-2 font-medium">
-                        {formatDate(payload[0].payload.date)}
-                      </p>
                     </div>
                   );
                 }}

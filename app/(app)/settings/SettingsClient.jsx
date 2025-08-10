@@ -3,7 +3,10 @@
 import { useState, useEffect } from "react";
 import Sidebar from "@/components/Sidebar";
 import { Sun, Moon, Monitor } from "lucide-react";
-import { getInitialTheme, setTheme } from "@/utils/themeManager";
+import {
+  getInitialTheme,
+  setTheme,
+} from "@/utils/themeManager";
 import { signOut } from "next-auth/react";
 
 const ThemeToggle = ({ currentTheme, onThemeChange }) => {
@@ -46,7 +49,7 @@ export default function SettingsClient({ session }) {
   };
 
   return (
-    <div className="min-h-screen bg-[rgb(var(--background))]">
+    <div className="min-h-screen bg-[var(--primary-bg)]">
       <Sidebar session={session} />
 
       <div className="ml-16 lg:ml-64">
