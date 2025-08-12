@@ -171,7 +171,7 @@ export default function StatCard({
         <h3 className="text-gray-300 text-sm font-medium">{title}</h3>
         {change !== undefined && change !== null && (
           <span
-            className={`text-xs font-medium px-2 py-1 rounded-md ${getChangeColor(
+            className={`text-xs font-medium px-2 py-1 pb-0.5 rounded-md ${getChangeColor(
               change
             )}`}
           >

@@ -599,7 +599,7 @@ export default function OnboardingClient({ user }) {
   return (
     <>
       {/* Header */}
-      <header className="bg-[#1A1A1B] border-b border-white/10">
+      <header className="bg-[var(--primary-bg)] border-b border-[var(--primary-border-color)]">
         <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
           <h1 className="text-2xl font-bold text-white">Onboarding</h1>
         </div>

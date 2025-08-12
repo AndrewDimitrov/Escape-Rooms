@@ -1,14 +1,34 @@
 @import "tailwindcss";
 @plugin "daisyui";
 
-/* Light theme variables */
+/* Theme variables */
 :root {
-  --primary-bg: #ffffff; /* white */
-  --primary-border-color: #6a7282; /* gray-200 */
-  --text-primary: 17 24 39; /* gray-900 */
-  --text-secondary: 107 114 128; /* gray-500 */
-  --hover-bg: 243 244 246; /* gray-100 */
-  --active-bg: 229 231 235; /* gray-200 */
+  --primary-bg: #ffffff;
+  --primary-border-color: #6a7282;
+  --text-primary: 17 24 39;
+  --text-secondary: 107 114 128;
+  --hover-bg: 243 244 246;
+  --active-bg: 229 231 235;
+  --component-bg: #2a2a2b;
+  --dropdown-bg: #1a1a1b;
+  --success-bg: rgba(22, 163, 74, 0.1);
+  --success-text: #0db94c;
+  --danger-bg: rgba(239, 68, 68, 0.1);
+  --danger-text: rgb(239, 68, 68);
+  --warning-bg: rgba(234, 179, 8, 0.1);
+  --warning-text: rgb(234, 179, 8);
+}
+
+/* Dark theme variables */
+[data-theme="dark"] {
+  --primary-bg: #000000;
+  --primary-border-color: #6a7282;
+  --text-primary: 255 255 255;
+  --text-secondary: 156 163 175;
+  --hover-bg: 55 65 81;
+  --active-bg: 75 85 99;
+  --component-bg: #2a2a2b;
+  --dropdown-bg: #1a1a1b;
 }
 
 /* Dark theme variables */

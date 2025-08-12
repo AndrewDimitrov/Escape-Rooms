@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
 import {
   AreaChart,
   Area,
@@ -9,7 +9,6 @@ import {
   XAxis,
   YAxis,
   CartesianGrid,
-  Legend,
 } from "recharts";
 
 export default function AnalyticsCard({
@@ -23,57 +22,15 @@ export default function AnalyticsCard({
   const timezone = project.settings.timezone;
 
   // Helper function to get current date in project's timezone
-  const getCurrentDateInTimezone = (timezone) => {
+  const getTodaysDateStringInTimezone = (timezone) => {
     const now = new Date();
-
-    // Get the current time in the target timezone
-    const timeInTimezone = new Date(
-      now.toLocaleString("en-US", { timeZone: timezone })
-    );
-
-    // Fix: The above method has issues, let's use a more reliable approach
-    const utcTime = now.getTime() + now.getTimezoneOffset() * 60000;
-    const targetTime = new Date(utcTime + getTimezoneOffset(timezone) * 60000);
-
-    // Let's use an even simpler approach - use Intl API
     const formatter = new Intl.DateTimeFormat("en-CA", {
       timeZone: timezone,
       year: "numeric",
       month: "2-digit",
       day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
     });
-
-    const parts = formatter.formatToParts(now);
-    const dateStr = `${parts.find((p) => p.type === "year").value}-${
-      parts.find((p) => p.type === "month").value
-    }-${parts.find((p) => p.type === "day").value}T${
-      parts.find((p) => p.type === "hour").value
-    }:${parts.find((p) => p.type === "minute").value}:${
-      parts.find((p) => p.type === "second").value
-    }`;
-    const correctTime = new Date(dateStr);
-
-    return correctTime;
-  };
-
-  // Helper function to get timezone offset (fallback, but we'll use Intl API instead)
-  const getTimezoneOffset = (timezone) => {
-    const now = new Date();
-    const utcDate = new Date(now.toLocaleString("en-US", { timeZone: "UTC" }));
-    const targetDate = new Date(
-      now.toLocaleString("en-US", { timeZone: timezone })
-    );
-    return (targetDate.getTime() - utcDate.getTime()) / (1000 * 60);
-  };
-
-  // Helper function to create a date in the project's timezone
-  const createDateInTimezone = (dateStr, timezone) => {
-    // Parse the date string and create a date object
-    const date = new Date(dateStr + "T00:00:00");
-    return date;
+    return formatter.format(now); // Returns YYYY-MM-DD
   };
 
   // --- Data Preparation ---
@@ -91,8 +48,8 @@ export default function AnalyticsCard({
     if (!stats?.dailyStats?.length)
       return { chartData: [], previousPeriodTotals: null };
 
-    // Use current date in project's timezone
-    const now = getCurrentDateInTimezone(timezone);
+    // Get today's date in the project timezone as a string
+    const todayInTimezone = getTodaysDateStringInTimezone(timezone);
 
     const filled = [];
 
@@ -104,12 +61,20 @@ export default function AnalyticsCard({
       ])
     );
 
-    // Fill data for current period (including today even if no data)
+    // Fill data for current period (including today)
     for (let i = periodDays - 1; i >= 0; i--) {
-      // Create date in project's timezone
-      const date = new Date(now);
-      date.setDate(date.getDate() - i);
-      const dateStr = date.toISOString().split("T")[0];
+      let dateStr;
+
+      if (i === 0) {
+        // For today (i = 0), use the timezone-aware date
+        dateStr = todayInTimezone;
+      } else {
+        // For other days, calculate backwards from today
+        const date = new Date(todayInTimezone);
+        date.setDate(date.getDate() - i);
+        dateStr = date.toISOString().split("T")[0];
+      }
+
       const stat = statsMap.get(dateStr);
 
       const dailyData = {
@@ -126,15 +91,16 @@ export default function AnalyticsCard({
       filled.push(dailyData);
     }
 
-    // Calculate previous period totals for comparison
+    // Calculate previous period totals using the same logic
     const previousTotals = {
       pageViews: 0,
       gameViews: 0,
       gameCompletions: 0,
       total: 0,
     };
+
     for (let i = periodDays * 2 - 1; i >= periodDays; i--) {
-      const date = new Date(now);
+      const date = new Date(todayInTimezone);
       date.setDate(date.getDate() - i);
       const dateStr = date.toISOString().split("T")[0];
       const stat = statsMap.get(dateStr);
@@ -264,24 +230,27 @@ export default function AnalyticsCard({
   };
 
   const formatDate = (dateStr) => {
-    // Create date and display it in project's timezone
     const date = new Date(dateStr);
+
     if (periodDays === 7) {
+      // 7 days: "Aug 12"
       return date.toLocaleDateString("en-US", {
         month: "short",
         day: "numeric",
         timeZone: timezone,
       });
     } else if (periodDays === 30) {
+      // 30 days: "Aug 12" - show more dates than before
       return date.toLocaleDateString("en-US", {
         month: "short",
         day: "numeric",
         timeZone: timezone,
       });
     } else {
+      // Change from "Jul 20, '25" to "20 Jul"
       return date.toLocaleDateString("en-US", {
+        day: "numeric",
         month: "short",
-        year: "2-digit",
         timeZone: timezone,
       });
     }
@@ -312,13 +281,13 @@ export default function AnalyticsCard({
   }
 
   return (
-    <div className="bg-[#101113] rounded-xl p-6 border border-[#23272F] hover:border-[#2A2D34] transition-all select-none">
+    <div className="bg-gray-900/50 rounded-xl p-6 border border-gray-800 hover:border-gray-700 transition-all select-none">
       {/* Header with title and change badge */}
       <div className="flex justify-between items-center mb-6">
         <h3 className="text-gray-200 text-sm font-medium">{title}</h3>
         {formatChange(totalGrowthPercentage) && (
           <span
-            className={`text-xs font-medium px-2 py-1 rounded-md ${getChangeColor(
+            className={`text-xs font-medium px-2 py-1 pb-0.5 rounded-md ${getChangeColor(
               totalGrowthPercentage
             )}`}
           >
@@ -351,7 +320,7 @@ export default function AnalyticsCard({
                 </span>
                 {formatChange(pageViewsGrowthPercentage) && (
                   <span
-                    className={`text-xs font-medium px-1.5 py-0.5 rounded ${getChangeColor(
+                    className={`text-xs font-medium px-1.5 py-1 pb-0.5 rounded ${getChangeColor(
                       pageViewsGrowthPercentage
                     )}`}
                   >
@@ -371,7 +340,7 @@ export default function AnalyticsCard({
                 </span>
                 {formatChange(gameViewsGrowthPercentage) && (
                   <span
-                    className={`text-xs font-medium px-1.5 py-0.5 rounded ${getChangeColor(
+                    className={`text-xs font-medium px-1.5 py-1 pb-0.5 rounded ${getChangeColor(
                       gameViewsGrowthPercentage
                     )}`}
                   >
@@ -391,7 +360,7 @@ export default function AnalyticsCard({
                 </span>
                 {formatChange(gameCompletionsGrowthPercentage) && (
                   <span
-                    className={`text-xs font-medium px-1.5 py-0.5 rounded ${getChangeColor(
+                    className={`text-xs font-medium px-1.5 py-1 pb-0.5 rounded ${getChangeColor(
                       gameCompletionsGrowthPercentage
                     )}`}
                   >
@@ -456,8 +425,8 @@ export default function AnalyticsCard({
                   periodDays === 7
                     ? 0
                     : periodDays === 30
-                    ? 4
-                    : "preserveStartEnd"
+                    ? 3 // Shows ~8 dates
+                    : 29 // Shows ~13 dates
                 }
               />
 
@@ -512,10 +481,22 @@ export default function AnalyticsCard({
                 content={({ active, payload, label }) => {
                   if (!active || !payload?.length) return null;
                   const data = payload[0].payload;
+
+                  // Format the label date properly - just show the actual date
+                  const displayDate = new Date(label).toLocaleDateString(
+                    "en-US",
+                    {
+                      month: "short",
+                      day: "numeric",
+                      year: periodDays === 365 ? "numeric" : undefined,
+                      timeZone: timezone,
+                    }
+                  );
+
                   return (
                     <div className="bg-[#101113] border border-[#374151] rounded-lg p-4 shadow-xl min-w-[140px]">
                       <p className="text-sm text-gray-200 font-medium mb-3">
-                        {formatDate(label)}
+                        {displayDate}
                       </p>
                       <div className="space-y-2">
                         <div className="flex items-center justify-between gap-8">

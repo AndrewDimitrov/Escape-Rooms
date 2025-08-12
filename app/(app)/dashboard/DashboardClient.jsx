@@ -375,7 +375,7 @@ export default function DashboardClient({ user, initialData }) {
       <main className="max-w-7xl mx-auto px-4 py-8">
         <div className="space-y-8">
           <div className="flex justify-between items-center">
-            <h2 className="text-xl font-semibold text-white">
+            <h2 className="text-2xl font-semibold text-white">
               Statistics Overview
             </h2>
             <TimeRangeSelector

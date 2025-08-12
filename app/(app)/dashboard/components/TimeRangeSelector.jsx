@@ -8,7 +8,7 @@ export default function TimeRangeSelector({ activeRange, onChange }) {
   ];
 
   return (
-    <div className="inline-flex bg-gray-800/55 rounded-lg p-[6px] border-[1px] border-gray-500">
+    <div className="inline-flex bg-gray-900/50 rounded-lg p-[6px] border-[1px] border-gray-500">
       {ranges.map((range) => (
         <button
           key={range.id}
