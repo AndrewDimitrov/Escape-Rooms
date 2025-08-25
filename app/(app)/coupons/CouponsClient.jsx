@@ -615,7 +615,7 @@ export default function CouponsClient({ project }) {
       {/* Header */}
       <header className="bg-[var(--header-bg)] border-b border-[var(--primary-border-color)]">
         <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-          <h1 className="text-2xl font-bold text-[rgb(var(--text-primary))]">
+          <h1 className="text-2xl font-bold text-[rgb(var(--primary-text-color))]">
             Coupons
           </h1>
         </div>
@@ -623,14 +623,42 @@ export default function CouponsClient({ project }) {
 
       {/* Content */}
       <main className="max-w-7xl mx-auto px-4 py-8">
-        <div className="bg-gray-800/15 border border-[var(--primary-border-color)] rounded-lg p-6 transition-all">
+        <div className="bg-[var(--secondary-bg)] border border-[var(--primary-border-color)] rounded-lg p-6 transition-all">
           {/* Search and Actions */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
-            <div className="flex flex-wrap gap-2 items-center">
-              <p className="text-[rgb(var(--text-primary))] text-xl font-bold mr-2">
+          <div className="mb-6 space-y-4">
+            {/* First row: Coupon count and search */}
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <p className="text-[rgb(var(--primary-text-color))] text-xl font-bold">
                 {selectedCoupons.size}{" "}
                 {selectedCoupons.size !== 1 ? "Coupons" : "Coupon"}
               </p>
+              <div className="relative flex-1 sm:flex-none sm:min-w-[240px] sm:max-w-[300px]">
+                <input
+                  type="text"
+                  value={tempSearchQuery}
+                  onChange={(e) => setTempSearchQuery(e.target.value)}
+                  onKeyDown={handleSearchKeyPress}
+                  placeholder="Search coupons..."
+                  className="w-full bg-[var(--component-bg)] text-[rgb(var(--primary-text-color))] pl-10 pr-4 py-2 rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--primary-accent)] border border-[var(--primary-border-color)]"
+                />
+                <svg
+                  className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-[rgb(var(--text-secondary))]"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            {/* Second row: Action buttons */}
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div className="flex flex-wrap gap-2">
                 <button
                   onClick={() => handleBulkAction("markUnused")}
@@ -647,7 +675,7 @@ export default function CouponsClient({ project }) {
                 </button>
                 <button
                   onClick={() => handleBulkAction("markUsed")}
-                  className="px-3 py-1.5 text-sm bg-[var(--component-bg)] text-[rgb(var(--text-primary))] rounded-md hover:opacity-80 transition-opacity flex items-center"
+                  className="px-3 py-1.5 text-sm bg-[var(--component-bg)] text-[rgb(var(--primary-text-color))] rounded-md hover:opacity-80 transition-opacity flex items-center"
                 >
                   <Image
                     src="/used.svg"
@@ -676,79 +704,56 @@ export default function CouponsClient({ project }) {
                   Delete
                 </button>
               </div>
-            </div>
-            <div className="flex flex-wrap gap-3 justify-end">
-              <div className="relative flex-grow lg:flex-grow-0 lg:min-w-[240px]">
-                <input
-                  type="text"
-                  value={tempSearchQuery}
-                  onChange={(e) => setTempSearchQuery(e.target.value)}
-                  onKeyDown={handleSearchKeyPress}
-                  placeholder="Search coupons..."
-                  className="w-full bg-[var(--component-bg)] text-[rgb(var(--text-primary))] pl-10 pr-4 py-2 rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--primary-accent)] border border-[var(--primary-border-color)]"
-                />
-                <svg
-                  className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-[rgb(var(--text-secondary))]"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
+              <div className="flex flex-wrap gap-3 justify-end">
+                <button
+                  onClick={handleGenerateCoupon}
+                  disabled={isGenerating}
+                  className="px-4 py-2 bg-[var(--success-bg)] text-[var(--success-text)] rounded-md hover:opacity-80 transition-opacity disabled:opacity-50 whitespace-nowrap flex items-center"
                 >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                  />
-                </svg>
+                  <svg
+                    className="w-5 h-5 mr-1.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+                    />
+                  </svg>
+                  {isGenerating ? "Generating..." : "Generate Coupon"}
+                </button>
+                <button
+                  onClick={() => {
+                    setShowVerifyModal(true);
+                    setVerifyCode("");
+                    setVerifyResult(null);
+                  }}
+                  className="px-4 py-2 bg-[var(--component-bg)] text-[rgb(var(--primary-text-color))] rounded-md hover:opacity-80 transition-opacity whitespace-nowrap flex items-center"
+                >
+                  <svg
+                    className="w-5 h-5 mr-1.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
+                  </svg>
+                  Verify Coupon
+                </button>
               </div>
-              <button
-                onClick={handleGenerateCoupon}
-                disabled={isGenerating}
-                className="px-4 py-2 bg-[var(--success-bg)] text-[var(--success-text)] rounded-md hover:opacity-80 transition-opacity disabled:opacity-50 whitespace-nowrap flex items-center"
-              >
-                <svg
-                  className="w-5 h-5 mr-1.5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M12 6v6m0 0v6m0-6h6m-6 0H6"
-                  />
-                </svg>
-                {isGenerating ? "Generating..." : "Generate Coupon"}
-              </button>
-              <button
-                onClick={() => {
-                  setShowVerifyModal(true);
-                  setVerifyCode("");
-                  setVerifyResult(null);
-                }}
-                className="px-4 py-2 bg-[var(--component-bg)] text-[rgb(var(--text-primary))] rounded-md hover:opacity-80 transition-opacity whitespace-nowrap flex items-center"
-              >
-                <svg
-                  className="w-5 h-5 mr-1.5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-                  />
-                </svg>
-                Verify Coupon
-              </button>
             </div>
           </div>
 
           {/* Table and Pagination */}
-          <div>
+          <div className="">
             {displayCoupons.length > 0 ? (
               <>
                 {isLoading ? (
@@ -757,18 +762,20 @@ export default function CouponsClient({ project }) {
                   </div>
                 ) : (
                   <>
-                    <table className="min-w-full">
-                      <thead>
-                        <tr className="text-left border-b border-[var(--primary-border-color)]">
-                          <th className="p-3">
-                            <label className="inline-flex items-center cursor-pointer p-[6px] -m-2">
-                              <input
-                                type="checkbox"
-                                checked={
-                                  selectedCoupons.size === displayCoupons.length
-                                }
-                                onChange={toggleSelectAll}
-                                className="appearance-none w-4.5 h-4.5
+                    <div className="min-w-max">
+                      <table className="w-full min-w-[800px]">
+                        <thead>
+                          <tr className="text-left border-b border-[var(--primary-border-color)]">
+                            <th className="p-3">
+                              <label className="inline-flex items-center cursor-pointer p-[6px] -m-2">
+                                <input
+                                  type="checkbox"
+                                  checked={
+                                    selectedCoupons.size ===
+                                    displayCoupons.length
+                                  }
+                                  onChange={toggleSelectAll}
+                                  className="appearance-none w-4.5 h-4.5
                                   border-2 border-[var(--primary-border-color)]
                                   rounded-sm cursor-pointer
                                   checked:bg-[var(--primary-accent)]
@@ -778,61 +785,63 @@ export default function CouponsClient({ project }) {
                                   checked:bg-no-repeat
                                   checked:bg-[length:13px_13px]
                                   hover:border-[var(--primary-border-hover)]"
-                              />
-                            </label>
-                          </th>
-                          <th className="py-3 px-4 text-[rgb(var(--text-secondary))] font-medium">
-                            Code
-                          </th>
-                          <th className="py-3 px-4 text-[rgb(var(--text-secondary))] font-medium">
-                            Discount
-                          </th>
-                          <th className="py-3 px-4 text-[rgb(var(--text-secondary))] font-medium">
-                            Expires
-                          </th>
-                          <th className="py-3 px-4 text-[rgb(var(--text-secondary))] font-medium">
-                            Status
-                          </th>
-                          <th
-                            className="py-3 px-4 text-[rgb(var(--text-secondary))] font-medium cursor-pointer hover:text-[rgb(var(--text-primary))] flex items-center space-x-1"
-                            onClick={toggleSort}
-                          >
-                            <span>Created At</span>
-                            <svg
-                              className={`w-4 h-4 transition-transform ${
-                                sortDirection === "desc" ? "" : "rotate-180"
-                              }`}
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
+                                />
+                              </label>
+                            </th>
+                            <th className="py-3 px-4 text-[rgb(var(--text-secondary))] font-medium">
+                              Code
+                            </th>
+                            <th className="py-3 px-4 text-[rgb(var(--text-secondary))] font-medium">
+                              Discount
+                            </th>
+                            <th className="py-3 px-4 text-[rgb(var(--text-secondary))] font-medium">
+                              Expires
+                            </th>
+                            <th className="py-3 px-4 text-[rgb(var(--text-secondary))] font-medium">
+                              Status
+                            </th>
+                            <th
+                              className="py-3 px-4 text-[rgb(var(--text-secondary))] font-medium cursor-pointer hover:text-[rgb(var(--primary-text-color))] flex items-center space-x-1"
+                              onClick={toggleSort}
                             >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M19 9l-7 7-7-7"
-                              />
-                            </svg>
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {displayCoupons.map((coupon) => (
-                          <tr
-                            key={coupon.id}
-                            className={`border-b border-[var(--primary-border-color)] transition-colors ${
-                              selectedCoupons.has(coupon.id)
-                                ? "bg-[var(--primary-accent)]/10"
-                                : "hover:bg-[var(--component-bg)]"
-                            }`}
-                          >
-                            <td className="p-3">
-                              <label className="inline-flex items-center cursor-pointer p-[6px] -m-2">
-                                <input
-                                  type="checkbox"
-                                  checked={selectedCoupons.has(coupon.id)}
-                                  onChange={() => toggleRowSelection(coupon.id)}
-                                  className="appearance-none w-4.5 h-4.5
+                              <span>Created At</span>
+                              <svg
+                                className={`w-4 h-4 transition-transform ${
+                                  sortDirection === "desc" ? "" : "rotate-180"
+                                }`}
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M19 9l-7 7-7-7"
+                                />
+                              </svg>
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {displayCoupons.map((coupon) => (
+                            <tr
+                              key={coupon.id}
+                              className={`border-b border-[var(--primary-border-color)] transition-colors ${
+                                selectedCoupons.has(coupon.id)
+                                  ? "bg-[var(--primary-accent)]/10"
+                                  : "hover:bg-[var(--component-bg)]"
+                              }`}
+                            >
+                              <td className="p-3">
+                                <label className="inline-flex items-center cursor-pointer p-[6px] -m-2">
+                                  <input
+                                    type="checkbox"
+                                    checked={selectedCoupons.has(coupon.id)}
+                                    onChange={() =>
+                                      toggleRowSelection(coupon.id)
+                                    }
+                                    className="appearance-none w-4.5 h-4.5
                                     border-2 border-[var(--primary-border-color)]
                                     rounded-sm cursor-pointer
                                     checked:bg-[var(--primary-accent)]
@@ -842,128 +851,131 @@ export default function CouponsClient({ project }) {
                                     checked:bg-no-repeat
                                     checked:bg-[length:13px_13px]
                                     hover:border-[var(--primary-border-hover)]"
-                                />
-                              </label>
-                            </td>
-                            <td className="py-3 px-4 text-[rgb(var(--text-primary))] font-medium">
-                              {coupon.code}
-                            </td>
-                            <td className="py-3 px-4 text-[rgb(var(--text-primary))]">
-                              {coupon.discountPercentage}%
-                            </td>
-                            <td className="py-3 px-4 text-[rgb(var(--text-primary))]">
-                              {new Date(coupon.expiresAt).toLocaleDateString()}
-                            </td>
-                            <td className="py-3 px-4">
-                              <span
-                                className={
-                                  coupon.isUsed
-                                    ? "px-2 py-1 text-xs rounded-full bg-[var(--component-bg)] text-[rgb(var(--text-primary))]"
-                                    : new Date(coupon.expiresAt) < new Date()
-                                    ? "px-2 py-1 text-xs rounded-full bg-[var(--danger-bg)] text-[var(--danger-text)]"
-                                    : "px-2 py-1 text-xs rounded-full bg-[var(--success-bg)] text-[var(--success-text)]"
-                                }
-                              >
-                                {coupon.isUsed
-                                  ? "Used"
-                                  : new Date(coupon.expiresAt) < new Date()
-                                  ? "Expired"
-                                  : "Active"}
-                              </span>
-                            </td>
-                            <td className="py-3 px-4 text-[rgb(var(--text-primary))]">
-                              {new Date(coupon.createdAt).toLocaleString()}
-                            </td>
-                            <td className="py-3 px-4">
-                              <div className="relative">
-                                <button
-                                  onClick={() =>
-                                    setOpenMenuId(
-                                      openMenuId === coupon.id
-                                        ? null
-                                        : coupon.id
-                                    )
+                                  />
+                                </label>
+                              </td>
+                              <td className="py-3 px-4 text-[rgb(var(--primary-text-color))] font-medium">
+                                {coupon.code}
+                              </td>
+                              <td className="py-3 px-4 text-[rgb(var(--primary-text-color))]">
+                                {coupon.discountPercentage}%
+                              </td>
+                              <td className="py-3 px-4 text-[rgb(var(--primary-text-color))]">
+                                {new Date(
+                                  coupon.expiresAt
+                                ).toLocaleDateString()}
+                              </td>
+                              <td className="py-3 px-4">
+                                <span
+                                  className={
+                                    coupon.isUsed
+                                      ? "px-2 py-1 text-xs rounded-full bg-[var(--component-bg)] text-[rgb(var(--primary-text-color))]"
+                                      : new Date(coupon.expiresAt) < new Date()
+                                      ? "px-2 py-1 text-xs rounded-full bg-[var(--danger-bg)] text-[var(--danger-text)]"
+                                      : "px-2 py-1 text-xs rounded-full bg-[var(--success-bg)] text-[var(--success-text)]"
                                   }
-                                  className="text-gray-400 hover:text-white transition-colors"
                                 >
-                                  <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    className="h-5 w-5"
-                                    viewBox="0 0 20 20"
-                                    fill="currentColor"
+                                  {coupon.isUsed
+                                    ? "Used"
+                                    : new Date(coupon.expiresAt) < new Date()
+                                    ? "Expired"
+                                    : "Active"}
+                                </span>
+                              </td>
+                              <td className="py-3 px-4 text-[rgb(var(--primary-text-color))]">
+                                {new Date(coupon.createdAt).toLocaleString()}
+                              </td>
+                              <td className="py-3 px-4">
+                                <div className="relative">
+                                  <button
+                                    onClick={() =>
+                                      setOpenMenuId(
+                                        openMenuId === coupon.id
+                                          ? null
+                                          : coupon.id
+                                      )
+                                    }
+                                    className="text-gray-400 hover:text-white transition-colors"
                                   >
-                                    <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
-                                  </svg>
-                                </button>
+                                    <svg
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      className="h-5 w-5 cursor-pointer"
+                                      viewBox="0 0 20 20"
+                                      fill="currentColor"
+                                    >
+                                      <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
+                                    </svg>
+                                  </button>
 
-                                {openMenuId === coupon.id && (
-                                  <div className="absolute right-2 bottom-8 w-48 rounded-md shadow-lg bg-[var(--dropdown-bg)] border border-[var(--primary-border-color)] dropdown-menu z-10">
-                                    <div>
-                                      {!coupon.isUsed ? (
+                                  {openMenuId === coupon.id && (
+                                    <div className="absolute transform translate-x-[-178px] bottom-8 w-48 rounded-md shadow-lg bg-[var(--dropdown-bg)] border border-[var(--primary-border-color)] dropdown-menu z-10">
+                                      <div>
+                                        {!coupon.isUsed ? (
+                                          <button
+                                            onClick={() => {
+                                              handleMarkAsUsed(coupon.id);
+                                              setOpenMenuId(null);
+                                            }}
+                                            className="w-full text-left px-3 py-2 text-sm rounded-t-md cursor-pointer text-[rgb(var(--primary-text-color))] hover:bg-[var(--component-bg)] flex items-center"
+                                          >
+                                            <Image
+                                              src="/used.svg"
+                                              alt="Used Icon"
+                                              width={16}
+                                              height={16}
+                                              className="mr-2"
+                                            />
+                                            Mark as Used
+                                          </button>
+                                        ) : (
+                                          <button
+                                            onClick={() => {
+                                              handleMarkAsUnused(coupon.id);
+                                              setOpenMenuId(null);
+                                            }}
+                                            className="w-full text-left px-3 py-2 text-sm rounded-t-md cursor-pointer text-[rgb(var(--primary-text-color))] hover:bg-[var(--component-bg)] flex items-center"
+                                          >
+                                            <Image
+                                              src="/undo.svg"
+                                              alt="Revert Icon"
+                                              width={16}
+                                              height={16}
+                                              className="mr-2"
+                                            />
+                                            Mark as Unused
+                                          </button>
+                                        )}
                                         <button
                                           onClick={() => {
-                                            handleMarkAsUsed(coupon.id);
+                                            handleDeleteCoupon(coupon.id);
                                             setOpenMenuId(null);
                                           }}
-                                          className="w-full text-left px-3 py-2 text-sm rounded-t-md cursor-pointer text-[rgb(var(--text-primary))] hover:bg-[var(--component-bg)] flex items-center"
+                                          className="w-full text-left px-3 py-2 text-sm rounded-b-md cursor-pointer text-[var(--danger-text)] hover:bg-[var(--component-bg)] flex items-center"
                                         >
-                                          <Image
-                                            src="/used.svg"
-                                            alt="Used Icon"
-                                            width={16}
-                                            height={16}
-                                            className="mr-2"
-                                          />
-                                          Mark as Used
+                                          <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            className="w-4 h-4 mr-2"
+                                            viewBox="0 0 20 20"
+                                            fill="currentColor"
+                                          >
+                                            <path
+                                              fillRule="evenodd"
+                                              d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                              clipRule="evenodd"
+                                            />
+                                          </svg>
+                                          Delete
                                         </button>
-                                      ) : (
-                                        <button
-                                          onClick={() => {
-                                            handleMarkAsUnused(coupon.id);
-                                            setOpenMenuId(null);
-                                          }}
-                                          className="w-full text-left px-3 py-2 text-sm rounded-t-md cursor-pointer text-[rgb(var(--text-primary))] hover:bg-[var(--component-bg)] flex items-center"
-                                        >
-                                          <Image
-                                            src="/undo.svg"
-                                            alt="Revert Icon"
-                                            width={16}
-                                            height={16}
-                                            className="mr-2"
-                                          />
-                                          Mark as Unused
-                                        </button>
-                                      )}
-                                      <button
-                                        onClick={() => {
-                                          handleDeleteCoupon(coupon.id);
-                                          setOpenMenuId(null);
-                                        }}
-                                        className="w-full text-left px-3 py-2 text-sm rounded-b-md cursor-pointer text-[var(--danger-text)] hover:bg-[var(--component-bg)] flex items-center"
-                                      >
-                                        <svg
-                                          xmlns="http://www.w3.org/2000/svg"
-                                          className="w-4 h-4 mr-2"
-                                          viewBox="0 0 20 20"
-                                          fill="currentColor"
-                                        >
-                                          <path
-                                            fillRule="evenodd"
-                                            d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                                            clipRule="evenodd"
-                                          />
-                                        </svg>
-                                        Delete
-                                      </button>
+                                      </div>
                                     </div>
-                                  </div>
-                                )}
-                              </div>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                                  )}
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                     {/* Enhanced Pagination */}
                     <div className="mt-6 flex flex-wrap gap-4 justify-between items-center">
                       <div className="flex items-center space-x-2 text-sm text-[rgb(var(--text-secondary))]">
@@ -973,7 +985,7 @@ export default function CouponsClient({ project }) {
                           onChange={(e) =>
                             handleItemsPerPageChange(Number(e.target.value))
                           }
-                          className="bg-[var(--component-bg)] text-[rgb(var(--text-primary))] px-2 py-1 rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--primary-accent)] border border-[var(--primary-border-color)]"
+                          className="bg-[var(--component-bg)] text-[rgb(var(--primary-text-color))] px-2 py-1 rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--primary-accent)] border border-[var(--primary-border-color)]"
                         >
                           {[12, 24, 48].map((value) => (
                             <option key={value} value={value}>
@@ -991,7 +1003,7 @@ export default function CouponsClient({ project }) {
                             className={`px-2 py-1 rounded-md border ${
                               currentPage === 1 || isLoading
                                 ? "bg-[var(--component-bg)] border-[var(--primary-border-color)] text-[rgb(var(--text-disabled))] cursor-not-allowed"
-                                : "bg-[var(--component-bg)] border-[var(--primary-border-color)] text-[rgb(var(--text-secondary))] hover:text-[rgb(var(--text-primary))] hover:border-[var(--primary-border-hover)]"
+                                : "bg-[var(--component-bg)] border-[var(--primary-border-color)] text-[rgb(var(--text-secondary))] hover:text-[rgb(var(--primary-text-color))] hover:border-[var(--primary-border-hover)]"
                             }`}
                           >
                             {"<<"}
@@ -1004,7 +1016,7 @@ export default function CouponsClient({ project }) {
                             className={`px-2 py-1 rounded-md border ${
                               currentPage === 1 || isLoading
                                 ? "bg-[var(--component-bg)] border-[var(--primary-border-color)] text-[rgb(var(--text-disabled))] cursor-not-allowed"
-                                : "bg-[var(--component-bg)] border-[var(--primary-border-color)] text-[rgb(var(--text-secondary))] hover:text-[rgb(var(--text-primary))] hover:border-[var(--primary-border-hover)]"
+                                : "bg-[var(--component-bg)] border-[var(--primary-border-color)] text-[rgb(var(--text-secondary))] hover:text-[rgb(var(--primary-text-color))] hover:border-[var(--primary-border-hover)]"
                             }`}
                           >
                             {"<"}
@@ -1019,7 +1031,7 @@ export default function CouponsClient({ project }) {
                               onBlur={() =>
                                 setTempPageInput(currentPage.toString())
                               }
-                              className="w-12 px-2 py-1 bg-[var(--component-bg)] text-[rgb(var(--text-primary))] rounded-md text-center focus:outline-none focus:ring-2 focus:ring-[var(--primary-accent)] border border-[var(--primary-border-color)]"
+                              className="w-12 px-2 py-1 bg-[var(--component-bg)] text-[rgb(var(--primary-text-color))] rounded-md text-center focus:outline-none focus:ring-2 focus:ring-[var(--primary-accent)] border border-[var(--primary-border-color)]"
                               placeholder={currentPage.toString()}
                             />
                             <span className="text-[rgb(var(--text-secondary))]">
@@ -1037,7 +1049,7 @@ export default function CouponsClient({ project }) {
                             className={`px-2 py-1 rounded-md border ${
                               currentPage === totalPages || isLoading
                                 ? "bg-[var(--component-bg)] border-[var(--primary-border-color)] text-[rgb(var(--text-disabled))] cursor-not-allowed"
-                                : "bg-[var(--component-bg)] border-[var(--primary-border-color)] text-[rgb(var(--text-secondary))] hover:text-[rgb(var(--text-primary))] hover:border-[var(--primary-border-hover)]"
+                                : "bg-[var(--component-bg)] border-[var(--primary-border-color)] text-[rgb(var(--text-secondary))] hover:text-[rgb(var(--primary-text-color))] hover:border-[var(--primary-border-hover)]"
                             }`}
                           >
                             {">"}
@@ -1048,7 +1060,7 @@ export default function CouponsClient({ project }) {
                             className={`px-2 py-1 rounded-md border ${
                               currentPage === totalPages || isLoading
                                 ? "bg-[var(--component-bg)] border-[var(--primary-border-color)] text-[rgb(var(--text-disabled))] cursor-not-allowed"
-                                : "bg-[var(--component-bg)] border-[var(--primary-border-color)] text-[rgb(var(--text-secondary))] hover:text-[rgb(var(--text-primary))] hover:border-[var(--primary-border-hover)]"
+                                : "bg-[var(--component-bg)] border-[var(--primary-border-color)] text-[rgb(var(--text-secondary))] hover:text-[rgb(var(--primary-text-color))] hover:border-[var(--primary-border-hover)]"
                             }`}
                           >
                             {">>"}
@@ -1084,7 +1096,7 @@ export default function CouponsClient({ project }) {
                     />
                   </svg>
                 </div>
-                <h3 className="text-lg font-medium text-[rgb(var(--text-primary))] mb-2">
+                <h3 className="text-lg font-medium text-[rgb(var(--primary-text-color))] mb-2">
                   No Coupons Found
                 </h3>
                 <p className="text-[rgb(var(--text-secondary))] mb-4">
@@ -1106,14 +1118,14 @@ export default function CouponsClient({ project }) {
               >
                 <div className="flex justify-between items-start mb-4">
                   <div className="flex items-center space-x-2">
-                    <h3 className="text-lg font-semibold text-[rgb(var(--text-primary))]">
+                    <h3 className="text-lg font-semibold text-[rgb(var(--primary-text-color))]">
                       Verify Coupon Code
                     </h3>
                     <div className="relative group">
                       <div>
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
-                          className="h-5 w-5 text-[rgb(var(--text-secondary))] hover:text-[rgb(var(--text-primary))] transition-colors"
+                          className="h-5 w-5 text-[rgb(var(--text-secondary))] hover:text-[rgb(var(--primary-text-color))] transition-colors"
                           fill="none"
                           viewBox="0 0 24 24"
                           stroke="currentColor"
@@ -1126,7 +1138,7 @@ export default function CouponsClient({ project }) {
                           />
                         </svg>
                       </div>
-                      <div className="absolute left-0 top-6 scale-0 transition-all rounded bg-[var(--dropdown-bg)] p-2 text-xs text-[rgb(var(--text-primary))] border border-[var(--primary-border-color)] group-hover:scale-100 w-48">
+                      <div className="absolute left-0 top-6 scale-0 transition-all rounded bg-[var(--dropdown-bg)] p-2 text-xs text-[rgb(var(--primary-text-color))] border border-[var(--primary-border-color)] group-hover:scale-100 w-48">
                         Valid coupons will be marked as used after verification
                       </div>
                     </div>
@@ -1137,7 +1149,7 @@ export default function CouponsClient({ project }) {
                       setVerifyCode("");
                       setVerifyResult(null);
                     }}
-                    className="text-[rgb(var(--text-secondary))] hover:text-[rgb(var(--text-primary))] transition-colors"
+                    className="text-[rgb(var(--text-secondary))] hover:text-[rgb(var(--primary-text-color))] transition-colors"
                   >
                     <svg
                       className="w-5 h-5"
@@ -1163,7 +1175,7 @@ export default function CouponsClient({ project }) {
                       value={verifyCode}
                       onChange={(e) => setVerifyCode(e.target.value.trim())}
                       placeholder="Enter code to verify"
-                      className="w-full bg-[var(--component-bg)] text-[rgb(var(--text-primary))] px-4 py-2 rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--primary-accent)] border border-[var(--primary-border-color)]"
+                      className="w-full bg-[var(--component-bg)] text-[rgb(var(--primary-text-color))] px-4 py-2 rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--primary-accent)] border border-[var(--primary-border-color)]"
                     />
                   </div>
 
@@ -1186,7 +1198,7 @@ export default function CouponsClient({ project }) {
                         setVerifyCode("");
                         setVerifyResult(null);
                       }}
-                      className="px-4 py-2 cursor-pointer text-[rgb(var(--text-secondary))] hover:text-[rgb(var(--text-primary))] transition-colors"
+                      className="px-4 py-2 cursor-pointer text-[rgb(var(--text-secondary))] hover:text-[rgb(var(--primary-text-color))] transition-colors"
                     >
                       Close
                     </button>
@@ -1207,7 +1219,7 @@ export default function CouponsClient({ project }) {
             <div className="fixed inset-0 bg-[var(--overlay-bg)] flex items-center justify-center z-50">
               <div className="bg-[var(--modal-bg)] rounded-lg p-6 w-full max-w-md border border-[var(--primary-border-color)] delete-modal-content">
                 <div className="flex justify-between items-start mb-4">
-                  <h3 className="text-lg font-semibold text-[rgb(var(--text-primary))]">
+                  <h3 className="text-lg font-semibold text-[rgb(var(--primary-text-color))]">
                     Delete {deleteTarget?.isBulk ? "Coupons" : "Coupon"}
                   </h3>
                   <button
@@ -1215,7 +1227,7 @@ export default function CouponsClient({ project }) {
                       setShowDeleteModal(false);
                       setDeleteTarget(null);
                     }}
-                    className="text-[rgb(var(--text-secondary))] hover:text-[rgb(var(--text-primary))] transition-colors"
+                    className="text-[rgb(var(--text-secondary))] hover:text-[rgb(var(--primary-text-color))] transition-colors"
                   >
                     <svg
                       className="w-5 h-5"
@@ -1231,7 +1243,7 @@ export default function CouponsClient({ project }) {
                   </button>
                 </div>
 
-                <p className="text-[rgb(var(--text-primary))] mb-6">
+                <p className="text-[rgb(var(--primary-text-color))] mb-6">
                   {deleteTarget?.isBulk
                     ? `Are you sure you want to delete ${deleteTarget.ids.length} coupons? This action cannot be undone.`
                     : "Are you sure you want to delete this coupon? This action cannot be undone."}
@@ -1243,7 +1255,7 @@ export default function CouponsClient({ project }) {
                       setShowDeleteModal(false);
                       setDeleteTarget(null);
                     }}
-                    className="px-4 py-2 text-[rgb(var(--text-secondary))] hover:text-[rgb(var(--text-primary))] transition-colors"
+                    className="px-4 py-2 text-[rgb(var(--text-secondary))] hover:text-[rgb(var(--primary-text-color))] transition-colors"
                   >
                     Cancel
                   </button>

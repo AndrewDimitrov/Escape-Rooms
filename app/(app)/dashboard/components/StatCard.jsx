@@ -29,11 +29,21 @@ export default function StatCard({
 
   const formatChange = (changeValue) => {
     if (changeValue === undefined || changeValue === null) return null;
-    const prefix = changeValue > 0 ? "+" : "";
+    let prefix = changeValue > 0 ? "+" : "";
+
+    if (!type?.startsWith("coupon")) {
+      prefix = prefix === "+" ? "-" : "+";
+    }
+
     return `${prefix}${Math.round(changeValue)}%`;
   };
 
   const formatValue = (val) => {
+    // If this is a bounce rate, show it as percentage
+    if (type === "bounceRate") {
+      return `${val}%`;
+    }
+
     if (val >= 1000000) return `${(val / 1000000).toFixed(1)}M`;
     if (val >= 1000) return `${(val / 1000).toFixed(1)}k`;
     return val?.toString();
@@ -58,7 +68,12 @@ export default function StatCard({
 
   // Process coupon data if it's a coupon type
   const couponTrendData = useMemo(() => {
-    if (!type?.startsWith("coupon") || !stats?.coupons?.length) return null;
+    if (
+      (!type?.startsWith("coupon") && type !== "bounceRate") ||
+      (type !== "bounceRate" && !stats?.coupons?.length) ||
+      (type === "bounceRate" && !stats?.dailyStats?.length)
+    )
+      return null;
 
     const today = new Date();
     const filled = [];
@@ -71,41 +86,40 @@ export default function StatCard({
 
       let dailyValue = 0;
 
-      // Process all coupons to find matches for this day
-      stats.coupons.forEach((coupon) => {
-        switch (type) {
-          case "couponGenerated":
-            // Count generated coupons for this day
-            const createdAt = new Date(coupon.createdAt);
-            if (createdAt.toISOString().split("T")[0] === dateStr) {
-              dailyValue++;
-            }
-            break;
-
-          case "couponUsed":
-            // Count used coupons for this day
-            if (coupon.usedAt) {
-              const usedAt = new Date(coupon.usedAt);
-              if (usedAt.toISOString().split("T")[0] === dateStr) {
-                dailyValue++;
-              }
-            }
-            break;
-
-          case "couponExpired":
-            // Count expired coupons for this day (expired and not used)
-            if (coupon.expiresAt && !coupon.isUsed) {
-              const expireDate = new Date(coupon.expiresAt);
-              if (
-                expireDate.toISOString().split("T")[0] === dateStr &&
-                expireDate <= today
-              ) {
-                dailyValue++;
-              }
-            }
-            break;
+      if (type === "bounceRate") {
+        // Handle bounce rate separately - don't iterate through coupons
+        const dayStats = stats.dailyStats?.find(
+          (stat) => new Date(stat.date).toISOString().split("T")[0] === dateStr
+        );
+        if (dayStats?.gameViews > 0) {
+          dailyValue = Math.round(
+            (dayStats.noInteraction / dayStats.gameViews) * 100
+          );
+        } else {
+          dailyValue = 0;
         }
-      });
+      } else {
+        // Process coupon data only for coupon types
+        stats.coupons?.forEach((coupon) => {
+          switch (type) {
+            case "couponGenerated":
+              const createdAt = new Date(coupon.createdAt);
+              if (createdAt.toISOString().split("T")[0] === dateStr) {
+                dailyValue++;
+              }
+              break;
+
+            case "couponUsed":
+              if (coupon.usedAt) {
+                const usedAt = new Date(coupon.usedAt);
+                if (usedAt.toISOString().split("T")[0] === dateStr) {
+                  dailyValue++;
+                }
+              }
+              break;
+          }
+        });
+      }
 
       filled.push({
         date: date.toISOString(),
@@ -114,7 +128,7 @@ export default function StatCard({
     }
 
     return filled;
-  }, [type, stats?.coupons, periodDays]);
+  }, [type, stats?.coupons, stats?.dailyStats, periodDays]);
 
   // Fill in missing days with zero values and sort chronologically (for regular trend data)
   const fillMissingDays = (data, periodDays = 7) => {
@@ -145,17 +159,21 @@ export default function StatCard({
   };
 
   // Use coupon trend data if it's a coupon type, otherwise use regular trend
-  const sortedTrend = type?.startsWith("coupon")
-    ? couponTrendData
-    : fillMissingDays(trend, periodDays);
+  const sortedTrend =
+    type?.startsWith("coupon") || type === "bounceRate"
+      ? couponTrendData
+      : fillMissingDays(trend, periodDays);
 
   if (isLoading) {
     return (
-      <div className="bg-gray-900/50 rounded-xl p-6 border border-gray-800 animate-pulse">
-        <div className="h-4 w-24 bg-gray-700 rounded mb-6" />
-        <div className="h-8 w-16 bg-gray-700 rounded mb-4" />
-        <div className="h-4 w-20 bg-gray-700 rounded mb-4" />
-        <div className="h-12 bg-gray-700 rounded" />
+      <div className="bg-gray-900/50 rounded-xl px-6 py-7 border border-gray-800 animate-pulse">
+        <div className="flex justify-between items-center">
+          <h3 className="text-gray-300 text-sm font-medium mb-6">{title}</h3>
+          <div className="h-4.5 w-13 bg-gray-700 rounded mb-6" />
+        </div>
+        <div className="h-7 w-16 bg-gray-700 rounded mb-4" />
+        <div className="h-3.5 w-20 bg-gray-700 rounded mb-8" />
+        <div className="h-11 bg-gray-700 rounded" />
       </div>
     );
   }
@@ -167,8 +185,34 @@ export default function StatCard({
       onMouseLeave={() => setIsHovering(false)}
     >
       {/* Header with title and change badge */}
-      <div className="flex justify-between items-center mb-6">
-        <h3 className="text-gray-300 text-sm font-medium">{title}</h3>
+      <div className="flex justify-between items-center mb-3">
+        <div>
+          <div className="relative group">
+            <div className="flex items-center gap-1">
+              <h3 className="text-gray-300 text-sm font-medium">{title}</h3>
+
+              {!type?.startsWith("coupon") && (
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-4 w-4 text-[rgb(var(--text-secondary))] hover:text-[rgb(var(--text-primary))] transition-colors"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
+                </svg>
+              )}
+            </div>
+            <div className="absolute left-0 top-6 scale-0 transition-all text-center rounded bg-[var(--dropdown-bg)] p-2 text-xs text-[rgb(var(--text-primary))] border border-[var(--primary-border-color)] group-hover:scale-100 w-48">
+              Users who viewed the game without any interaction (%)
+            </div>
+          </div>
+        </div>
         {change !== undefined && change !== null && (
           <span
             className={`text-xs font-medium px-2 py-1 pb-0.5 rounded-md ${getChangeColor(
@@ -181,10 +225,8 @@ export default function StatCard({
       </div>
 
       {/* Value */}
-      <div className="mb-4">
-        <p className="text-3xl font-bold text-white mb-2">
-          {formatValue(value)}
-        </p>
+      <div className="mb-2">
+        <p className="text-[28px] font-bold text-white">{formatValue(value)}</p>
         <p className="text-sm text-gray-400">Last {period || "7 days"}</p>
       </div>
 
@@ -251,7 +293,9 @@ export default function StatCard({
                           style={{ backgroundColor: getLineColor(change) }}
                         />
                         <span className="text-white font-bold text-sm mt-2 mb-2">
-                          {payload[0].value}
+                          {type?.startsWith("coupon")
+                            ? payload[0].value
+                            : `${payload[0].value}%`}
                         </span>
                       </div>
                     </div>

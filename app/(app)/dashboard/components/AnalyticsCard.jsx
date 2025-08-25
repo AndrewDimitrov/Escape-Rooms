@@ -272,10 +272,20 @@ export default function AnalyticsCard({
   if (isLoading) {
     return (
       <div className="bg-gray-900/50 rounded-xl p-6 border border-gray-800 animate-pulse">
-        <div className="h-4 w-24 bg-gray-700 rounded mb-6" />
-        <div className="h-8 w-16 bg-gray-700 rounded mb-4" />
-        <div className="h-4 w-20 bg-gray-700 rounded mb-4" />
-        <div className="h-16 bg-gray-700 rounded" />
+        <div className="flex justify-between mb-6.5">
+          <h3 className="text-gray-200 text-sm font-medium">{title}</h3>
+          <div className="h-4.5 w-13 bg-gray-700 rounded" />
+        </div>
+
+        <div className="flex justify-between ">
+          <div>
+            <div className="h-7 w-16 bg-gray-700 rounded mb-4" />
+            <div className="h-4 w-20 bg-gray-700 rounded mb-4" />
+          </div>
+          <div className="w-64 h-26 bg-gray-700 rounded-lg"></div>
+        </div>
+
+        <div className="my-3.5 mx-7 h-52 bg-gray-700 rounded mt-6" />
       </div>
     );
   }

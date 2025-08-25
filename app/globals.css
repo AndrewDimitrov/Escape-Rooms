@@ -7,10 +7,12 @@
   --primary-border-color: #6a7282;
   --text-primary: 17 24 39;
   --text-secondary: 107 114 128;
+  --secondary-bg: white;
   --hover-bg: 243 244 246;
   --active-bg: 229 231 235;
   --component-bg: #2a2a2b;
   --dropdown-bg: #1a1a1b;
+
   --success-bg: rgba(22, 163, 74, 0.1);
   --success-text: #0db94c;
   --danger-bg: rgba(239, 68, 68, 0.1);
@@ -23,22 +25,13 @@
 [data-theme="dark"] {
   --primary-bg: #000000;
   --primary-border-color: #6a7282;
-  --text-primary: 255 255 255;
+  --primary-text-color: 255 255 255;
+  --secondary-bg: rgba(30, 41, 57, 0.15);
   --text-secondary: 156 163 175;
   --hover-bg: 55 65 81;
   --active-bg: 75 85 99;
   --component-bg: #2a2a2b;
   --dropdown-bg: #1a1a1b;
-}
-
-/* Dark theme variables */
-[data-theme="dark"] {
-  --primary-bg: #000000; /* black */
-  --primary-border-color: #6a7282; /* #6A7282 */
-  --text-primary: 255 255 255; /* white */
-  --text-secondary: 156 163 175; /* gray-400 */
-  --hover-bg: 55 65 81; /* gray-700 */
-  --active-bg: 75 85 99; /* gray-600 */
 }
 
 .recharts-surface {

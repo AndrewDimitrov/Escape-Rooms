@@ -41,7 +41,6 @@ export default function Sidebar() {
       if (stored !== null) {
         setIsExpanded(stored === "true");
       }
-      // Remove the delay since we're using visibility to handle the transition
       setIsLoading(false);
       initializeTheme();
     }
@@ -53,6 +52,13 @@ export default function Sidebar() {
       localStorage.setItem("sidebarExpanded", isExpanded);
     }
   }, [isExpanded, isLoading]);
+
+  // Close sidebar when clicking outside on mobile
+  const handleOverlayClick = () => {
+    if (window.innerWidth < 1024) {
+      setIsExpanded(false);
+    }
+  };
 
   // Show skeleton while loading or session is loading
   if (isLoading || status === "loading") {
@@ -90,7 +96,6 @@ export default function Sidebar() {
 
         setFeedbackText("");
         setFeedbackType("bug");
-        // Small delay to ensure state updates before closing
         setTimeout(() => {
           setShowFeedbackModal(false);
         }, 0);
@@ -108,7 +113,6 @@ export default function Sidebar() {
   };
 
   const handleModalClick = (e) => {
-    // Only close if clicking the backdrop, not the modal content
     if (e.target === e.currentTarget) {
       setShowFeedbackModal(false);
     }
@@ -116,6 +120,14 @@ export default function Sidebar() {
 
   return (
     <>
+      {/* Mobile Overlay - only show on screens < 1024px when sidebar is expanded */}
+      {isExpanded && (
+        <div
+          className="fixed inset-0 bg-black/50 z-30 lg:hidden"
+          onClick={handleOverlayClick}
+        />
+      )}
+
       <aside
         className={`h-screen bg-[var(--primary-bg)] transition-all duration-300 ${sidebarWidth} fixed left-0 top-0 z-40 border-r border-[var(--primary-border-color)]`}
       >
@@ -285,7 +297,7 @@ export default function Sidebar() {
         >
           <div
             className="bg-[#1A1B1B] rounded-lg p-6 max-w-md w-full mx-4 border border-white/10"
-            onClick={(e) => e.stopPropagation()} // Prevent clicks inside modal from closing
+            onClick={(e) => e.stopPropagation()}
           >
             <h2 className="text-xl font-semibold mb-4 text-white">
               Send Feedback
@@ -332,8 +344,12 @@ export default function Sidebar() {
         </div>
       )}
 
-      {/* Spacer div */}
-      <div className={`transition-all duration-300 ${sidebarWidth}`} />
+      {/* Spacer div - always takes collapsed space, expanded space only on desktop */}
+      <div
+        className={`transition-all duration-300 w-17 ${
+          isExpanded ? "lg:w-64" : ""
+        }`}
+      />
     </>
   );
 }

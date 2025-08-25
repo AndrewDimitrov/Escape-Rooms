@@ -8,16 +8,21 @@ import TimeRangeSelector from "./components/TimeRangeSelector";
 import { calculateTrend, calculateChange } from "@/utils/statistics";
 
 export default function DashboardClient({ user, initialData }) {
-  const [stats, setStats] = useState(initialData.stats);
-  const [project, setProject] = useState(initialData.project);
-  const [isLoading, setIsLoading] = useState(false);
+  const stats = initialData.stats;
+  const project = initialData.project;
+  const [isLoading, setIsLoading] = useState(true);
   const hasShownToast = useRef(false);
-  const [timeRange, setTimeRange] = useState(() => {
+  const [timeRange, setTimeRange] = useState("week"); // default value only
+
+  // Run on client after mount
+  useEffect(() => {
     if (typeof window !== "undefined") {
-      return localStorage.getItem("statsTimeRange") || "week"; // Changed from "all" to "week"
+      const stored = localStorage.getItem("statsTimeRange");
+      if (stored) setTimeRange(stored);
     }
-    return "week"; // Changed from "all" to "week"
-  });
+
+    setIsLoading(false);
+  }, []);
 
   useEffect(() => {
     if (!project?.setupVerified && !hasShownToast.current) {
@@ -50,14 +55,12 @@ export default function DashboardClient({ user, initialData }) {
       now.getTime() - daysToInclude * 24 * 60 * 60 * 1000
     );
 
-    // For expired coupons, we need to look at coupons created further back
-    // since they expire 7 days after creation
-    const extendedLookbackDays = daysToInclude + 14; // Look back further for potential expired coupons
+    const extendedLookbackDays = daysToInclude + 7;
     const extendedCutoffDate = new Date(
       now.getTime() - extendedLookbackDays * 24 * 60 * 60 * 1000
     );
 
-    // Get all coupons that could potentially be relevant (including those that might have expired)
+    // Get all coupons that could potentially be relevant
     const periodsAllCoupons = (stats.coupons || []).filter(
       (coupon) => new Date(coupon.createdAt) >= extendedCutoffDate
     );
@@ -95,7 +98,7 @@ export default function DashboardClient({ user, initialData }) {
 
     return {
       ...stats,
-      coupons: periodsAllCoupons, // Include all relevant coupons (including those that might be expired)
+      coupons: periodsAllCoupons,
       dailyStats: filteredDailyStats,
     };
   };
@@ -146,7 +149,7 @@ export default function DashboardClient({ user, initialData }) {
       return {
         generated: { current: 0, previous: 0, change: 0 },
         used: { current: 0, previous: 0, change: 0 },
-        expired: { current: 0, previous: 0, change: 0 },
+        bounceRate: { current: 0, previous: 0, change: 0 },
       };
     }
 
@@ -160,111 +163,148 @@ export default function DashboardClient({ user, initialData }) {
         ? 365
         : 7;
 
-    // For expired coupons, we need to look back further
-    const lookbackDays = currentPeriodDays + 14; // Additional 14 days for expired coupons
     const currentCutoff = new Date(
       now.getTime() - currentPeriodDays * 24 * 60 * 60 * 1000
     );
     const previousCutoff = new Date(
       now.getTime() - currentPeriodDays * 2 * 24 * 60 * 60 * 1000
     );
-    const extendedCutoff = new Date(
-      now.getTime() - lookbackDays * 24 * 60 * 60 * 1000
-    );
 
-    // Process all coupons
-    const currentPeriodStats = stats.coupons.reduce(
+    // Process coupons for generated and used stats
+    const currentPeriodCoupons = stats.coupons.reduce(
       (acc, coupon) => {
         const createdAt = new Date(coupon.createdAt);
         const usedAt = coupon.usedAt ? new Date(coupon.usedAt) : null;
-        const expiresAt = coupon.expiresAt ? new Date(coupon.expiresAt) : null;
 
-        // Generated in current period
         if (createdAt >= currentCutoff) {
           acc.generated++;
         }
 
-        // Used in current period
         if (usedAt && usedAt >= currentCutoff) {
           acc.used++;
         }
 
-        // Expired in current period
-        // A coupon expires if:
-        // 1. It was created 7+ days ago
-        // 2. It hasn't been used
-        // 3. Its expiration date falls within the current period
-        if (
-          !coupon.isUsed &&
-          expiresAt &&
-          expiresAt >= currentCutoff &&
-          expiresAt <= now
-        ) {
-          acc.expired++;
-        }
-
         return acc;
       },
-      { generated: 0, used: 0, expired: 0 }
+      { generated: 0, used: 0 }
     );
 
-    // Calculate previous period stats
-    const previousPeriodStats = stats.coupons.reduce(
+    const previousPeriodCoupons = stats.coupons.reduce(
       (acc, coupon) => {
         const createdAt = new Date(coupon.createdAt);
         const usedAt = coupon.usedAt ? new Date(coupon.usedAt) : null;
-        const expiresAt = coupon.expiresAt ? new Date(coupon.expiresAt) : null;
 
-        // Generated in previous period
         if (createdAt >= previousCutoff && createdAt < currentCutoff) {
           acc.generated++;
         }
 
-        // Used in previous period
         if (usedAt && usedAt >= previousCutoff && usedAt < currentCutoff) {
           acc.used++;
         }
 
-        // Expired in previous period
-        if (
-          !coupon.isUsed &&
-          expiresAt &&
-          expiresAt >= previousCutoff &&
-          expiresAt < currentCutoff
-        ) {
-          acc.expired++;
-        }
-
         return acc;
       },
-      { generated: 0, used: 0, expired: 0 }
+      { generated: 0, used: 0 }
     );
 
-    // Calculate changes
+    // Calculate bounce rates as AVERAGES for the time periods
+    const currentPeriodBounceRates = [];
+    const previousPeriodBounceRates = [];
+
+    // Get daily stats for current period
+    const currentDailyStats =
+      stats.dailyStats?.filter((stat) => {
+        const statDate = new Date(stat.date);
+        return statDate >= currentCutoff && statDate <= now;
+      }) || [];
+
+    // Get daily stats for previous period
+    const previousDailyStats =
+      stats.dailyStats?.filter((stat) => {
+        const statDate = new Date(stat.date);
+        return statDate >= previousCutoff && statDate < currentCutoff;
+      }) || [];
+
+    // Calculate daily bounce rates for current period
+    currentDailyStats.forEach((dayStat) => {
+      if (dayStat.gameViews > 0) {
+        const dailyBounceRate =
+          (dayStat.noInteraction / dayStat.gameViews) * 100;
+        currentPeriodBounceRates.push(dailyBounceRate);
+      }
+    });
+
+    // Calculate daily bounce rates for previous period
+    previousDailyStats.forEach((dayStat) => {
+      if (dayStat.gameViews > 0) {
+        const dailyBounceRate =
+          (dayStat.noInteraction / dayStat.gameViews) * 100;
+        previousPeriodBounceRates.push(dailyBounceRate);
+      }
+    });
+
+    // Calculate average bounce rates
+    const currentBounceRate =
+      currentPeriodBounceRates.length > 0
+        ? Math.round(
+            currentPeriodBounceRates.reduce((sum, rate) => sum + rate, 0) /
+              currentPeriodBounceRates.length
+          )
+        : 0;
+
+    const previousBounceRate =
+      previousPeriodBounceRates.length > 0
+        ? Math.round(
+            previousPeriodBounceRates.reduce((sum, rate) => sum + rate, 0) /
+              previousPeriodBounceRates.length
+          )
+        : 0;
+
+    // Calculate change - INVERTED because lower bounce rate is better
+    // If current < previous, that's an improvement (positive change)
+    // If current > previous, that's worse (negative change)
+    const bounceRateChange =
+      previousBounceRate !== 0
+        ? Math.round(
+            ((previousBounceRate - currentBounceRate) / previousBounceRate) *
+              100
+          )
+        : 0;
+
+    console.log("Bounce Rate Debug:");
+    console.log(
+      "Current period days with data:",
+      currentPeriodBounceRates.length
+    );
+    console.log(
+      "Previous period days with data:",
+      previousPeriodBounceRates.length
+    );
+    console.log("Current average bounce rate:", currentBounceRate);
+    console.log("Previous average bounce rate:", previousBounceRate);
+    console.log("Inverted change (lower is better):", bounceRateChange);
+
     return {
       generated: {
-        current: currentPeriodStats.generated,
-        previous: previousPeriodStats.generated,
+        current: currentPeriodCoupons.generated,
+        previous: previousPeriodCoupons.generated,
         change: calculateChange(
-          currentPeriodStats.generated,
-          previousPeriodStats.generated
+          currentPeriodCoupons.generated,
+          previousPeriodCoupons.generated
         ),
       },
       used: {
-        current: currentPeriodStats.used,
-        previous: previousPeriodStats.used,
+        current: currentPeriodCoupons.used,
+        previous: previousPeriodCoupons.used,
         change: calculateChange(
-          currentPeriodStats.used,
-          previousPeriodStats.used
+          currentPeriodCoupons.used,
+          previousPeriodCoupons.used
         ),
       },
-      expired: {
-        current: currentPeriodStats.expired,
-        previous: previousPeriodStats.expired,
-        change: calculateChange(
-          currentPeriodStats.expired,
-          previousPeriodStats.expired
-        ),
+      bounceRate: {
+        current: currentBounceRate,
+        previous: previousBounceRate,
+        change: bounceRateChange, // Using inverted change calculation
       },
     };
   };
@@ -404,12 +444,12 @@ export default function DashboardClient({ user, initialData }) {
               stats={filteredStats}
             />
             <StatCard
-              title="Coupons Expired"
-              value={couponStats.expired.current}
-              change={couponStats.expired.change}
+              title="Bounce Rate"
+              value={couponStats.bounceRate.current} // Remove the % here, let StatCard handle it
+              change={couponStats.bounceRate.change}
               period={periodLabel}
               isLoading={isLoading}
-              type="couponExpired"
+              type="bounceRate"
               stats={filteredStats}
             />
           </div>
