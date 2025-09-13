@@ -4,17 +4,56 @@
 /* Theme variables */
 :root {
   --primary-bg: #ffffff;
-  --primary-border-color: #6a7282;
+  --primary-border-color: black;
   --text-primary: 17 24 39;
-  --text-secondary: 107 114 128;
-  --secondary-bg: white;
+  --secondary-bg: #f9fafb;
+  --contrast-color: #000000;
+  --coupons-text-secondary: #6b7280;
   --hover-bg: 243 244 246;
   --active-bg: 229 231 235;
-  --component-bg: #2a2a2b;
-  --dropdown-bg: #1a1a1b;
+  --component-bg: #ffffff;
+  --dropdown-bg: #ffffff;
+
+  --sidebar-skeleton-bg: #d5d5d4;
+
+  --modal-bg: #ffffff;
+  --modal-border: rgba(0, 0, 0, 0.1);
+  --modal-secondary-bg: #f9fafb;
+  --modal-option-hover: rgba(0, 0, 0, 0.05);
+
+  --delete-bg: rgba(239, 68, 68, 0.1);
+
+  --coupon-modal-bg: #ffffff;
+  --modal-shadow: 1px 2px 8px rgba(0, 0, 0, 0.1);
+
+  --sidebar-hover: #f3f4f6;
+  --secondary-text: #6b7280;
+  --coupons-green-bg: #02d8512b;
+
+  --components-main-bg: rgba(249, 250, 251, 0.8);
+  --components-main-color: #374151;
+
+  --components-loading-bg: #d1d5dc;
+  --color-dashboard-component: black;
+
+  --statCard-tooltip: white;
+
+  --icons-brightness: 100%;
+  --icons-invert: 0;
+
+  --dashboard-positive-text: #047857;
+  --dashboard-positive-background: #d1fae5;
+
+  --onboarding-checkmark: rgba(34, 197, 94, 0.5);
+
+  --checkmark-filter: brightness(0) saturate(100%) invert(0);
+
+  --copy-text: #3b82f6;
+  --copy-text-hover: #2563eb;
+  --copy-bg: #3b82f61a;
 
   --success-bg: rgba(22, 163, 74, 0.1);
-  --success-text: #0db94c;
+  --success-text: #16a34a;
   --danger-bg: rgba(239, 68, 68, 0.1);
   --danger-text: rgb(239, 68, 68);
   --warning-bg: rgba(234, 179, 8, 0.1);
@@ -25,13 +64,58 @@
 [data-theme="dark"] {
   --primary-bg: #000000;
   --primary-border-color: #6a7282;
-  --primary-text-color: 255 255 255;
   --secondary-bg: rgba(30, 41, 57, 0.15);
-  --text-secondary: 156 163 175;
+  --contrast-color: white;
+  --coupons-text-secondary: #9ca3af;
   --hover-bg: 55 65 81;
   --active-bg: 75 85 99;
   --component-bg: #2a2a2b;
-  --dropdown-bg: #1a1a1b;
+
+  --sidebar-skeleton-bg: #2a2a2b;
+
+  --modal-bg: #1a1b1b;
+  --modal-border: rgba(255, 255, 255, 0.1);
+  --modal-secondary-bg: #2a2a2b;
+  --modal-option-hover: rgba(255, 255, 255, 0.05);
+
+  --delete-bg: rgba(216, 38, 38, 0.2);
+
+  --coupon-modal-bg: #080d12;
+  --modal-shadow: 1px 2px 8px rgba(255, 255, 255, 0.2);
+
+  --sidebar-hover: #4a5565;
+  --secondary-text: #99a1af;
+  --coupons-green-bg: #02d8512b;
+
+  --components-main-bg: rgba(16, 24, 40, 0.5);
+  --components-main-color: #e5e7eb;
+
+  --components-loading-bg: #364153;
+  --color-dashboard-component: #d1d5dc;
+
+  --statCard-tooltip: #05070a;
+
+  --icons-brightness: 100%;
+  --icons-invert: 1;
+
+  --dashboard-positive-text: #22c55e;
+  --dashboard-positive-background: rgba(74, 222, 128, 0.15);
+
+  --onboarding-checkmark: rgba(34, 197, 94, 0.3);
+
+  --checkmark-filter: brightness(0) saturate(100%) invert(1);
+
+  --copy-text: #dbeafe;
+  --copy-text-hover: #bfdbfe;
+  --copy-bg: #1d4ed8;
+}
+
+.checkboxButton:checked {
+  filter: var(--checkmark-filter);
+}
+
+.icons-invert {
+  filter: invert(1);
 }
 
 .recharts-surface {
@@ -45,4 +129,41 @@
 
 html.loading * {
   transition: none !important;
+}
+
+.loader {
+  width: 200px;
+  height: 200px;
+  border: 6px solid transparent;
+  border-top-color: var(--contrast-color); /* or white if dark background */
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 640px) {
+  .none {
+    display: none;
+  }
+
+  .couponButtons {
+    justify-content: center;
+    width: 100%;
+  }
+}
+
+@media (min-width: 1800px) {
+  .zoom {
+    zoom: 1.1;
+  }
+
+  .zoomSidebar {
+    zoom: 1.1;
+    height: 100%;
+  }
 }

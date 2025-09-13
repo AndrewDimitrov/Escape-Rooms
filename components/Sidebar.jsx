@@ -8,7 +8,7 @@ import { useSession } from "next-auth/react";
 import { toast } from "@/lib/toast";
 import SidebarSkeleton from "@/app/components/skeletons/SidebarSkeleton";
 import CustomSelect from "./CustomSelect";
-import { initializeTheme } from "@/utils/themeManager";
+import { initializeTheme, setTheme } from "@/utils/themeManager";
 
 const menuItems = [
   { name: "Onboarding", icon: "/rocket.svg", href: "/onboarding" },
@@ -27,6 +27,7 @@ export default function Sidebar() {
   const [feedbackType, setFeedbackType] = useState("bug");
   const pathname = usePathname();
   const { data: session, status } = useSession();
+  const [displayName, setDisplayName] = useState(session?.user?.name || "");
 
   const options = [
     { value: "bug", label: "Bug Report" },
@@ -44,6 +45,15 @@ export default function Sidebar() {
       setIsLoading(false);
       initializeTheme();
     }
+
+    const handleNameUpdate = (e) => {
+      setDisplayName(e.detail.name);
+    };
+
+    window.addEventListener("user-name-updated", handleNameUpdate);
+    return () => {
+      window.removeEventListener("user-name-updated", handleNameUpdate);
+    };
   }, []);
 
   // Add effect to save state changes
@@ -53,9 +63,14 @@ export default function Sidebar() {
     }
   }, [isExpanded, isLoading]);
 
+  useEffect(() => {
+    // Update from session initially
+    setDisplayName(session?.user?.name || "");
+  }, [session?.user?.name]);
+
   // Close sidebar when clicking outside on mobile
   const handleOverlayClick = () => {
-    if (window.innerWidth < 1024) {
+    if (window.innerWidth <= 1024) {
       setIsExpanded(false);
     }
   };
@@ -65,7 +80,7 @@ export default function Sidebar() {
     return <SidebarSkeleton />;
   }
 
-  const sidebarWidth = isExpanded ? "w-64" : "w-17";
+  const sidebarWidth = isExpanded ? "w-64 max-sm:w-56" : "w-17 max-sm:w-12";
 
   const handleFeedbackSubmit = async (e) => {
     e.preventDefault();
@@ -123,28 +138,33 @@ export default function Sidebar() {
       {/* Mobile Overlay - only show on screens < 1024px when sidebar is expanded */}
       {isExpanded && (
         <div
-          className="fixed inset-0 bg-black/50 z-30 lg:hidden"
+          className="fixed inset-0 bg-black/50 z-30 xl:hidden"
           onClick={handleOverlayClick}
         />
       )}
-
       <aside
-        className={`h-screen bg-[var(--primary-bg)] transition-all duration-300 ${sidebarWidth} fixed left-0 top-0 z-40 border-r border-[var(--primary-border-color)]`}
+        className={`h-screen bg-[var(--primary-bg)] transition-all duration-300 ${sidebarWidth} transition-normal fixed left-0 top-0 z-40 border-r border-[var(--primary-border-color)] zoomSidebar`}
       >
         <div className="flex flex-col h-full">
-          <div className="flex items-center justify-between p-3 border-b border-[var(--primary-border-color)]">
+          <div className="flex items-center justify-between p-3 max-sm:py-3.5 max-sm:px-1.5 border-b border-[var(--primary-border-color)]">
             {isExpanded && (
               <Image
                 src="/logo.svg"
                 alt="Logo"
                 width={24}
                 height={24}
-                className="object-contain"
+                className="object-contain max-sm:w-5 max-sm:h-5"
+                style={{
+                  filter: `
+                    brightness(var(--icons-brightness))
+                    invert(var(--icons-invert))
+                  `,
+                }}
               />
             )}
             <button
               onClick={() => setIsExpanded(!isExpanded)}
-              className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 cursor-pointer"
+              className="p-2 max-sm:p-1.5 rounded-lg hover:bg-[var(--sidebar-hover)] cursor-pointer"
             >
               <svg
                 className="w-6 h-6"
@@ -171,38 +191,44 @@ export default function Sidebar() {
             </button>
           </div>
 
-          <nav className="flex-1 overflow-hidden p-4">
-            <ul className="space-y-2">
+          <nav className="flex-1 overflow-hidden p-4 max-sm:p-2">
+            <ul className="space-y-2 max-sm:space-y-1">
               {menuItems.map((item, index) =>
                 item.type === "divider" ? (
-                  <li key={`divider-${index}`} className="my-4">
-                    <hr className="border-gray-200 dark:border-gray-500" />
+                  <li key={`divider-${index}`} className="my-4 max-sm:my-2">
+                    <hr className="border-[var(--primary-border-color)]" />
                   </li>
                 ) : (
                   <li key={item.name}>
                     <Link
                       href={item.href}
-                      className={`flex items-center p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 ${
+                      className={`flex items-center p-2 rounded-lg hover:bg-[var(--sidebar-hover)] ${
                         pathname === item.href
-                          ? "bg-gray-100 dark:bg-gray-600"
+                          ? "bg-[var(--sidebar-hover)]"
                           : ""
                       } ${isExpanded ? "pl-4" : "justify-center"}`}
                     >
-                      <div className="w-6 h-6 relative flex-shrink-0">
+                      <div className="w-6 h-6 max-sm:w-5 max-sm:h-5 relative flex-shrink-0">
                         <Image
                           src={item.icon}
                           alt={item.name}
                           width={24}
                           height={24}
-                          className={`object-contain filter brightness-0 invert ${
-                            item.name === "Home" || item.name === "Coupons"
-                              ? "drop-shadow-[0_0_0_white]"
-                              : ""
-                          }`}
+                          className="object-contain max-sm:w-5 max-sm:h-5"
+                          style={{
+                            filter: `
+                              ${
+                                item.name === "Onboarding"
+                                  ? "brightness(0)"
+                                  : "brightness(var(--icons-brightness))"
+                              }
+                              invert(var(--icons-invert))
+                            `,
+                          }}
                         />
                       </div>
                       {isExpanded && (
-                        <span className="ml-3 whitespace-nowrap">
+                        <span className="ml-3 max-sm:ml-2 whitespace-nowrap max-sm:text-sm">
                           {item.name}
                         </span>
                       )}
@@ -214,12 +240,14 @@ export default function Sidebar() {
           </nav>
 
           {/* Bottom Actions */}
-          <div className="mt-auto p-4 border-t border-gray-200 dark:border-gray-500">
+          <div className="mt-auto p-4 border-t border-[var(--primary-border-color)]">
             <div className="space-y-2">
               <Link
                 href="/settings"
-                className={`flex items-center p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 ${
-                  pathname === "/settings" ? "bg-gray-100 dark:bg-gray-600" : ""
+                className={`flex items-center p-2 rounded-lg hover:bg-[var(--sidebar-hover)] ${
+                  pathname === "/settings"
+                    ? "hover:bg-[var(--sidebar-hover)]"
+                    : ""
                 } ${isExpanded ? "pl-4" : "justify-center"}`}
               >
                 <div className="w-6 h-6 relative flex-shrink-0">
@@ -228,17 +256,23 @@ export default function Sidebar() {
                     alt="Settings"
                     width={24}
                     height={24}
-                    className="object-contain filter brightness-0 invert"
+                    className="object-contain max-sm:w-5 max-sm:h-5"
+                    style={{
+                      filter: `
+                        brightness(0)
+                        invert(var(--icons-invert))
+                      `,
+                    }}
                   />
                 </div>
                 {isExpanded && (
-                  <span className="ml-3 whitespace-nowrap">Settings</span>
+                  <span className="ml-2 whitespace-nowrap">Settings</span>
                 )}
               </Link>
 
               <button
                 onClick={() => setShowFeedbackModal(true)}
-                className={`w-full flex items-center p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 cursor-pointer ${
+                className={`w-full flex items-center p-2 rounded-lg hover:bg-[var(--sidebar-hover)] cursor-pointer ${
                   isExpanded ? "pl-4" : "justify-center"
                 }`}
               >
@@ -248,18 +282,24 @@ export default function Sidebar() {
                     alt="Feedback"
                     width={24}
                     height={24}
-                    className="object-contain filter brightness-0 invert"
+                    className="object-contain max-sm:w-5 max-sm:h-5"
+                    style={{
+                      filter: `
+                        brightness(0)
+                        invert(var(--icons-invert))
+                      `,
+                    }}
                   />
                 </div>
                 {isExpanded && (
-                  <span className="ml-3 whitespace-nowrap">Feedback</span>
+                  <span className="ml-2 whitespace-nowrap">Feedback</span>
                 )}
               </button>
             </div>
           </div>
 
           {/* User Profile Section */}
-          <div className="p-4 border-t border-gray-200 dark:border-gray-500">
+          <div className="p-4 border-t border-[var(--primary-border-color)]">
             {session?.user && (
               <div className="flex items-center gap-3 min-h-[36px]">
                 {session.user.image && (
@@ -276,9 +316,9 @@ export default function Sidebar() {
                 {isExpanded && (
                   <div className="min-w-0">
                     <p className="text-sm font-medium truncate">
-                      {session.user.name}
+                      {displayName}
                     </p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                    <p className="text-xs text-[var(--secondary-text)] truncate">
                       {session.user.email}
                     </p>
                   </div>
@@ -288,7 +328,6 @@ export default function Sidebar() {
           </div>
         </div>
       </aside>
-
       {/* Feedback Modal */}
       {showFeedbackModal && (
         <div
@@ -296,15 +335,15 @@ export default function Sidebar() {
           onClick={handleModalClick}
         >
           <div
-            className="bg-[#1A1B1B] rounded-lg p-6 max-w-md w-full mx-4 border border-white/10"
+            className="bg-[var(--modal-bg)] rounded-lg p-6 max-w-md w-full mx-4 border border-[var(--modal-border)]"
             onClick={(e) => e.stopPropagation()}
           >
-            <h2 className="text-xl font-semibold mb-4 text-white">
+            <h2 className="text-xl font-semibold text-[var(--contrast-color)]">
               Send Feedback
             </h2>
             <form onSubmit={handleFeedbackSubmit}>
               <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-400 mb-2">
+                <label className="block text-sm font-medium text-[var(--secondary-text)] mb-5">
                   Feedback Type
                 </label>
                 <div>
@@ -319,14 +358,14 @@ export default function Sidebar() {
                 value={feedbackText}
                 onChange={(e) => setFeedbackText(e.target.value)}
                 placeholder="Tell us what you think..."
-                className="w-full h-32 p-3 bg-[#2A2A2B] text-white border border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 mb-4"
+                className="w-full h-32 p-3 bg-[var(--modal-secondary-bg)] text-[var(--contrast-color)] border border-[var(--modal-border)] rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 mb-4"
                 disabled={isSending}
               />
               <div className="flex justify-end space-x-3">
                 <button
                   type="button"
                   onClick={() => setShowFeedbackModal(false)}
-                  className="px-4 py-2 text-gray-400 hover:text-white hover:bg-[#2A2A2B] rounded-lg transition-colors cursor-pointer"
+                  className="px-4 py-2 text-[var(--secondary-text)] hover:text-[var(--contrast-color)] hover:bg-[var(--modal-secondary-bg)] rounded-lg transition-colors cursor-pointer"
                   disabled={isSending}
                 >
                   Cancel
@@ -343,11 +382,10 @@ export default function Sidebar() {
           </div>
         </div>
       )}
-
       {/* Spacer div - always takes collapsed space, expanded space only on desktop */}
       <div
-        className={`transition-all duration-300 w-17 ${
-          isExpanded ? "lg:w-64" : ""
+        className={`transition-all duration-300 w-17 max-sm:w-12 ${
+          isExpanded ? "xl:w-64" : ""
         }`}
       />
     </>

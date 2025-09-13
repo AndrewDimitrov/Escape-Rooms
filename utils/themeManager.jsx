@@ -26,8 +26,19 @@ export const setTheme = (theme) => {
   const effectiveTheme = theme === "system" ? systemTheme : theme;
 
   document.documentElement.setAttribute("data-theme", effectiveTheme);
-};
 
+  // Force immediate icon updates
+  setTimeout(() => {
+    const icons = document.querySelectorAll(".sidebar-icon");
+    icons.forEach((icon) => {
+      // Force style recalculation
+      icon.style.transform = "translateZ(0)";
+      requestAnimationFrame(() => {
+        icon.style.transform = "";
+      });
+    });
+  }, 0);
+};
 export const checkFirstVisit = () => {
   if (typeof window === "undefined") return false;
 

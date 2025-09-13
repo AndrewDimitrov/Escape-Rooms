@@ -55,11 +55,14 @@ const projectSchema = new mongoose.Schema(
         type: Boolean,
         default: true,
       },
-      discountPercentage: {
+      discountType: {
+        type: String,
+        enum: ["fixed", "percentage"],
+        default: "fixed",
+      },
+      discountValue: {
         type: Number,
-        default: 15,
-        min: 1,
-        max: 100,
+        default: 10,
       },
       couponExpiryDays: {
         type: Number,

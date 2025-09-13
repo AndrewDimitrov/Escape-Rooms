@@ -5,6 +5,11 @@ import Project from "@/models/Project";
 import Statistics from "@/models/Statistics";
 import CouponsClient from "./CouponsClient";
 
+export const metadata = {
+  title: "Coupons",
+  description: "Create and manage discount codes for your escape rooms.",
+};
+
 export default async function CouponsPage() {
   const session = await auth();
   if (!session?.user) {
@@ -38,7 +43,8 @@ export default async function CouponsPage() {
       stats?.coupons?.map((coupon) => ({
         id: coupon._id.toString(),
         code: coupon.code,
-        discountPercentage: coupon.discountPercentage,
+        discountType: coupon.discountType,
+        discountValue: coupon.discountValue,
         expiresAt: coupon.expiresAt.toISOString(),
         isUsed: coupon.isUsed || false,
         usedAt: coupon.usedAt ? coupon.usedAt.toISOString() : null,

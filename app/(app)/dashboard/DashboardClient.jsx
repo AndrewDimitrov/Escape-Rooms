@@ -81,7 +81,8 @@ export default function DashboardClient({ user, initialData }) {
           coupons: (couponsByDay[dateKey] || []).map((coupon) => ({
             ...coupon,
             code: coupon.code || "",
-            discountPercentage: coupon.discountPercentage || 0,
+            discountType: coupon.discountType || "fixed",
+            discountValue: coupon.discountValue || 0,
             expiresAt: coupon.expiresAt || null,
             isUsed: coupon.isUsed || false,
             usedAt: coupon.usedAt || null,
@@ -271,19 +272,6 @@ export default function DashboardClient({ user, initialData }) {
           )
         : 0;
 
-    console.log("Bounce Rate Debug:");
-    console.log(
-      "Current period days with data:",
-      currentPeriodBounceRates.length
-    );
-    console.log(
-      "Previous period days with data:",
-      previousPeriodBounceRates.length
-    );
-    console.log("Current average bounce rate:", currentBounceRate);
-    console.log("Previous average bounce rate:", previousBounceRate);
-    console.log("Inverted change (lower is better):", bounceRateChange);
-
     return {
       generated: {
         current: currentPeriodCoupons.generated,
@@ -403,19 +391,21 @@ export default function DashboardClient({ user, initialData }) {
   };
 
   return (
-    <>
+    <div className="zoom">
       {/* Header */}
-      <header className="bg-black border-b border-[#6A7282]">
+      <header className="bg-[var(--header-bg)] border-b border-[var(--primary-border-color)]">
         <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-          <h1 className="text-2xl font-bold text-white">Dashboard</h1>
+          <h1 className="text-2xl font-bold text-[var(--contrast-color)]">
+            Dashboard
+          </h1>
         </div>
       </header>
 
       {/* Content */}
       <main className="max-w-7xl mx-auto px-4 py-8">
         <div className="space-y-8">
-          <div className="flex justify-between items-center">
-            <h2 className="text-2xl font-semibold text-white">
+          <div className="flex justify-between items-center max-md:justify-end">
+            <h2 className="text-2xl font-semibold text-[var(--contrast-color)] max-md:hidden">
               Statistics Overview
             </h2>
             <TimeRangeSelector
@@ -433,6 +423,8 @@ export default function DashboardClient({ user, initialData }) {
               isLoading={isLoading}
               type="couponGenerated"
               stats={filteredStats}
+                project={project}  // <- Add this
+
             />
             <StatCard
               title="Coupons Used"
@@ -442,15 +434,19 @@ export default function DashboardClient({ user, initialData }) {
               isLoading={isLoading}
               type="couponUsed"
               stats={filteredStats}
+                project={project}  // <- Add this
+
             />
             <StatCard
               title="Bounce Rate"
-              value={couponStats.bounceRate.current} // Remove the % here, let StatCard handle it
+              value={couponStats.bounceRate.current}
               change={couponStats.bounceRate.change}
               period={periodLabel}
               isLoading={isLoading}
               type="bounceRate"
               stats={filteredStats}
+                project={project}  // <- Add this
+
             />
           </div>
 
@@ -466,6 +462,6 @@ export default function DashboardClient({ user, initialData }) {
           </div>
         </div>
       </main>
-    </>
+    </div>
   );
 }

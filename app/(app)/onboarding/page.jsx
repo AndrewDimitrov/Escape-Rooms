@@ -4,6 +4,12 @@ import connectMongo from "@/lib/mongoose";
 import User from "@/models/User";
 import OnboardingClient from "./OnboardingClient";
 
+export const metadata = {
+  title: "Onboarding",
+  description:
+    "Set up your project.",
+};
+
 async function getUser() {
   const session = await auth();
 

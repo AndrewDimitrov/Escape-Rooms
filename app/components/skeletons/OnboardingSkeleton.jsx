@@ -1,44 +1,130 @@
 "use client";
 
-import React from "react";
-import { ChevronDownIcon } from "@heroicons/react/24/outline";
-
-export default function OnboardingSkeleton() {
+export default function UsersSkeleton() {
   return (
-    <div className="flex min-h-screen bg-[#0A0A0B]">
-      {/* Content area */}
-      <div className="flex-1">
-        {/* Header skeleton */}
-        <header className="bg-[#1A1A1B] border-b border-white/10">
-          <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-            <h1 className="text-2xl font-bold text-white">Onboarding</h1>
-          </div>
-        </header>
+    <div className="zoom">
+      {/* Header Skeleton */}
+      <header className="bg-[var(--header-bg)] border-b border-[var(--primary-border-color)]">
+        <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+          <div className="w-32 h-8 bg-[var(--components-loading-bg)] rounded-md animate-pulse"></div>
+        </div>
+      </header>
 
-        {/* Content skeleton */}
-        <main className="max-w-3xl mx-auto px-4 py-8">
-          <div className="space-y-6">
-            {/* Step skeletons - matching exact height of closed steps */}
-            {[1, 2].map((index) => (
-              <div
-                key={index}
-                className="bg-[#1A1B1B] rounded-lg overflow-hidden"
-              >
-                <div className="flex items-center justify-between p-4">
-                  <div className="flex items-center space-x-4">
-                    {/* Circle without checkmark */}
-                    <div className="w-6 h-6 rounded-full border-2 border-gray-600 bg-transparent" />
-                    {/* Title placeholder */}
-                    <div className="h-5 w-40 bg-gray-700/50 rounded animate-pulse" />
+      {/* Content Skeleton */}
+      <main className="max-[500px]:w-[calc(100vw-4rem)] max-w-3xl mx-auto max-sm:px-2 px-4 max-sm:py-4 py-8">
+        <div className="space-y-6">
+          {/* Step 1 Skeleton */}
+          <div className="bg-[var(--modal-bg)] border border-[var(--modal-border)] rounded-xl shadow-lg overflow-hidden">
+            {/* Header */}
+            <div className="bg-gradient-to-r from-blue-600/10 via-purple-600/10 to-blue-600/10 border-b border-[var(--modal-border)]">
+              <div className="p-6 max-sm:p-3 flex items-center justify-between">
+                <div className="flex items-center space-x-4">
+                  <div className="w-12 h-12 max-[530px]:size-10 bg-[var(--components-loading-bg)] rounded-xl animate-pulse"></div>
+                  <div className="space-y-2">
+                    <div className="w-48 max-[530px]:w-28 max-[380px]:w-20 h-6 bg-[var(--components-loading-bg)] rounded animate-pulse"></div>
+                    <div className="w-64 max-[530px]:w-40 max-[380px]:w-28 h-4 bg-[var(--components-loading-bg)] rounded animate-pulse"></div>
                   </div>
-                  {/* Chevron placeholder */}
-                  <ChevronDownIcon className="w-5 h-5 text-gray-400" />
+                </div>
+                <div className="w-6 h-6 bg-[var(--components-loading-bg)] rounded-full animate-pulse"></div>
+              </div>
+            </div>
+
+            {/* Content */}
+            <div className="p-6 max-sm:p-3 space-y-8">
+              {/* Website URL */}
+              <div className="space-y-3">
+                <div className="w-32 h-4 bg-[var(--components-loading-bg)] rounded animate-pulse"></div>
+                <div className="w-full h-12 bg-[var(--components-loading-bg)] rounded-lg animate-pulse"></div>
+              </div>
+
+              {/* Popup Settings */}
+              <div className="bg-[var(--modal-secondary-bg)]/50 rounded-xl p-6 max-sm:p-3 border border-[var(--modal-border)]">
+                <div className="flex items-center space-x-3 mb-6">
+                  <div className="w-8 h-8 bg-[var(--components-loading-bg)] rounded-lg animate-pulse"></div>
+                  <div className="w-32 h-6 bg-[var(--components-loading-bg)] rounded animate-pulse"></div>
+                </div>
+
+                <div className="space-y-6">
+                  <div className="p-4 bg-[var(--modal-bg)] rounded-lg border border-[var(--modal-border)]">
+                    <div className="flex items-start space-x-4">
+                      <div className="w-5 h-5 bg-[var(--components-loading-bg)] rounded mt-1 animate-pulse"></div>
+                      <div className="flex-1 space-y-2">
+                        <div className="w-40 max-[530px]:w-auto h-5 bg-[var(--components-loading-bg)] rounded animate-pulse"></div>
+                        <div className="w-72 max-[530px]:w-auto h-4 bg-[var(--components-loading-bg)] rounded animate-pulse"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="p-4 bg-[var(--modal-bg)] rounded-lg border border-[var(--modal-border)]">
+                    <div className="flex items-start space-x-4">
+                      <div className="w-5 h-5 bg-[var(--components-loading-bg)] rounded mt-1 animate-pulse"></div>
+                      <div className="flex-1 space-y-2">
+                        <div className="w-36 max-[530px]:w-auto h-5 bg-[var(--components-loading-bg)] rounded animate-pulse"></div>
+                        <div className="w-64 max-[530px]:w-auto h-4 bg-[var(--components-loading-bg)] rounded animate-pulse"></div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
-            ))}
+
+              {/* Coupon Settings */}
+              <div className="bg-[var(--coupons-green-bg)] rounded-xl p-6 max-sm:p-3 border border-green-500/20">
+                <div className="flex items-center space-x-3 mb-6">
+                  <div className="w-8 h-8 bg-[var(--components-loading-bg)] rounded-lg animate-pulse"></div>
+                  <div className="w-44 h-6 bg-[var(--components-loading-bg)] rounded animate-pulse"></div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-sm:p-3">
+                  <div className="space-y-3">
+                    <div className="w-32 h-4 bg-[var(--components-loading-bg)] rounded animate-pulse"></div>
+                    <div className="w-full h-12 bg-[var(--components-loading-bg)] rounded-lg animate-pulse"></div>
+                  </div>
+
+                  <div className="space-y-3">
+                    <div className="w-28 h-4 bg-[var(--components-loading-bg)] rounded animate-pulse"></div>
+                    <div className="w-full h-12 bg-[var(--components-loading-bg)] rounded-lg animate-pulse"></div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Button */}
+              <div className="flex justify-end pt-4">
+                <div className="w-40 h-12 bg-[var(--components-loading-bg)] rounded-lg animate-pulse"></div>
+              </div>
+            </div>
           </div>
-        </main>
-      </div>
+
+          {/* Step 2 Skeleton */}
+          <div className="bg-[var(--modal-bg)] border border-[var(--modal-border)] rounded-xl shadow-lg overflow-hidden">
+            {/* Header */}
+            <div className="bg-gradient-to-r from-green-600/10 via-blue-600/10 to-green-600/10 border-b border-[var(--modal-border)]">
+              <div className="p-6 max-sm:p-3 flex items-center justify-between">
+                <div className="flex items-center space-x-4">
+                  <div className="w-12 h-12 bg-[var(--components-loading-bg)] rounded-xl animate-pulse"></div>
+                  <div className="space-y-2">
+                    <div className="w-44 max-[530px]:w-32 max-[380px]:w-24 h-6 bg-[var(--components-loading-bg)] rounded animate-pulse"></div>
+                    <div className="w-52 max-[530px]:w-42 max-[380px]:w-30 h-4 bg-[var(--components-loading-bg)] rounded animate-pulse"></div>
+                  </div>
+                </div>
+                <div className="flex items-center space-x-3">
+                  <div className="w-2 h-2 bg-[var(--components-loading-bg)] rounded animate-pulse"></div>
+                </div>
+              </div>
+            </div>
+
+            {/* Locked Content Indicator */}
+            <div className="p-6 max-sm:p-3">
+              <div className="bg-[var(--modal-secondary-bg)]/50 rounded-xl p-8 border border-[var(--modal-border)] text-center">
+                <div className="flex items-center justify-center space-x-2 mb-4">
+                  <div className="w-5 h-5 bg-[var(--components-loading-bg)] rounded animate-pulse"></div>
+                  <div className="w-48 h-5 bg-[var(--components-loading-bg)] rounded animate-pulse"></div>
+                </div>
+                <div className="w-80 max-[530px]:w-auto h-4 bg-[var(--components-loading-bg)] rounded animate-pulse mx-auto"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
     </div>
   );
 }

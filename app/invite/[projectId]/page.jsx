@@ -34,9 +34,7 @@ export default async function InvitePage({ params, searchParams }) {
     // Find and validate the project and token
     const project = await Project.findById(projectId);
     if (!project) {
-      redirect(
-        "/team?error=PROJECT_NOT_FOUND"
-      );
+      redirect("/team?error=PROJECT_NOT_FOUND");
     }
 
     // Find and validate the token
@@ -48,9 +46,7 @@ export default async function InvitePage({ params, searchParams }) {
     );
 
     if (!inviteToken) {
-      redirect(
-        "/team?error=INVALID_TOKEN"
-      );
+      redirect("/team?error=INVALID_TOKEN");
     }
 
     // Check if user is already a member
@@ -60,9 +56,7 @@ export default async function InvitePage({ params, searchParams }) {
     );
 
     if (isMember) {
-      redirect(
-        `/team?error=ALREADY_MEMBER`
-      );
+      redirect(`/team?error=ALREADY_MEMBER`);
     }
 
     // Add user as a member
@@ -94,12 +88,9 @@ export default async function InvitePage({ params, searchParams }) {
     }
 
     // Redirect to team with success message
-    redirect(
-      `/team`
-    );
+    redirect(`/team`);
   } catch (error) {
-    redirect(
-      `/team?error=SERVER_ERROR`
-    );
+    console.log(error);
+    redirect(`/team?error=SERVER_ERROR`);
   }
 }

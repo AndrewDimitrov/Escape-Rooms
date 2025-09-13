@@ -257,44 +257,48 @@ export default function AnalyticsCard({
   };
 
   const getChangeColor = (changeValue) => {
-    if (changeValue > 0) return "text-green-400 bg-green-400/10";
-    if (changeValue < 0) return "text-red-400 bg-red-400/10";
-    return "text-gray-400 bg-gray-400/10";
+    if (changeValue > 0)
+      return "text-[var(--dashboard-positive-text)] bg-[var(--dashboard-positive-background)]";
+    if (changeValue < 0) return "text-red-500 bg-red-400/15";
+    return "text-gray-500 bg-gray-400/15";
   };
 
   const formatChange = (changeValue) => {
-    if (changeValue === undefined || changeValue === null || changeValue === 0)
-      return null;
+    if (changeValue === undefined || changeValue === null) return null;
     const prefix = changeValue > 0 ? "+" : "";
     return `${prefix}${changeValue}%`;
   };
 
   if (isLoading) {
     return (
-      <div className="bg-gray-900/50 rounded-xl p-6 border border-gray-800 animate-pulse">
+      <div className="bg-[var(--components-main-bg)] rounded-xl p-6 max-[420px]:p-4 border border-gray-800 animate-pulse">
         <div className="flex justify-between mb-6.5">
-          <h3 className="text-gray-200 text-sm font-medium">{title}</h3>
-          <div className="h-4.5 w-13 bg-gray-700 rounded" />
+          <h3 className="text-[var(--components-main-color)] text-sm font-medium">
+            {title}
+          </h3>
+          <div className="h-4.5 w-13 bg-[var(--components-loading-bg)] rounded" />
         </div>
 
         <div className="flex justify-between ">
           <div>
-            <div className="h-7 w-16 bg-gray-700 rounded mb-4" />
-            <div className="h-4 w-20 bg-gray-700 rounded mb-4" />
+            <div className="h-7 w-16 bg-[var(--components-loading-bg)] rounded mb-4" />
+            <div className="h-4 w-20 bg-[var(--components-loading-bg)] rounded mb-4" />
           </div>
-          <div className="w-64 h-26 bg-gray-700 rounded-lg"></div>
+          <div className="w-64 h-26 bg-[var(--components-loading-bg)] rounded-lg max-sm:hidden"></div>
         </div>
 
-        <div className="my-3.5 mx-7 h-52 bg-gray-700 rounded mt-6" />
+        <div className="my-3.5 mx-7 h-52 bg-[var(--components-loading-bg)] rounded mt-6" />
       </div>
     );
   }
 
   return (
-    <div className="bg-gray-900/50 rounded-xl p-6 border border-gray-800 hover:border-gray-700 transition-all select-none">
+    <div className="bg-[var(--components-main-bg)] rounded-xl p-6 max-[420px]:p-4 border border-gray-800 hover:border-gray-700 transition-all select-none">
       {/* Header with title and change badge */}
       <div className="flex justify-between items-center mb-6">
-        <h3 className="text-gray-200 text-sm font-medium">{title}</h3>
+        <h3 className="text-[var(--components-main-color)] font-medium">
+          {title}
+        </h3>
         {formatChange(totalGrowthPercentage) && (
           <span
             className={`text-xs font-medium px-2 py-1 pb-0.5 rounded-md ${getChangeColor(
@@ -309,23 +313,25 @@ export default function AnalyticsCard({
       {/* Value - Total Events */}
       <div className="flex justify-between">
         <div className="mb-4">
-          <p className="text-3xl font-bold text-white mb-2">
+          <p className="text-3xl font-bold text-[var(--contrast-color)] mb-2">
             {formatValue(totals.total)}
           </p>
-          <p className="text-sm text-gray-400">
+          <p className="text-sm text-[var(--components-main-color)]">
             Total events for the last {period || "7 days"}
           </p>
         </div>
 
-        <div className="bg-[#1a1d21] border border-[#374151] rounded-lg p-3">
+        <div className="bg-[var(--coupon-modal-bg)] border border-[#374151] rounded-lg p-3 max-sm:hidden">
           <div className="space-y-2 text-sm">
             <div className="flex items-center justify-between gap-6">
               <div className="flex items-center gap-2">
-                <div className="w-3 h-1 bg-gray-400 rounded"></div>
-                <span className="text-gray-400 text-xs">Page Views</span>
+                <div className="w-3 h-1 bg-[var(--secondary-text)] rounded"></div>
+                <span className="text-[var(--components-main-color)] text-xs">
+                  Page Views
+                </span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-white font-medium">
+                <span className="text-[var(--contrast-color)] font-medium">
                   {formatValue(totals.pageViews)}
                 </span>
                 {formatChange(pageViewsGrowthPercentage) && (
@@ -342,10 +348,12 @@ export default function AnalyticsCard({
             <div className="flex items-center justify-between gap-6">
               <div className="flex items-center gap-2">
                 <div className="w-3 h-1 bg-blue-500 rounded"></div>
-                <span className="text-gray-400 text-xs">Game Views</span>
+                <span className="text-[var(--components-main-color)] text-xs">
+                  Game Views
+                </span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-white font-medium">
+                <span className="text-[var(--contrast-color)] font-medium">
                   {formatValue(totals.gameViews)}
                 </span>
                 {formatChange(gameViewsGrowthPercentage) && (
@@ -362,10 +370,12 @@ export default function AnalyticsCard({
             <div className="flex items-center justify-between gap-6">
               <div className="flex items-center gap-2">
                 <div className="w-3 h-1 bg-cyan-500 rounded"></div>
-                <span className="text-gray-400 text-xs">Game Completions</span>
+                <span className="text-[var(--components-main-color)] text-xs">
+                  Game Completions
+                </span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-white font-medium">
+                <span className="text-[var(--contrast-color)] font-medium">
                   {formatValue(totals.gameCompletions)}
                 </span>
                 {formatChange(gameCompletionsGrowthPercentage) && (
@@ -427,6 +437,7 @@ export default function AnalyticsCard({
                 dataKey="date"
                 tickFormatter={formatDate}
                 stroke="#6b7280"
+                className="max-sm:hidden"
                 fontSize={11}
                 axisLine={false}
                 tickLine={false}
@@ -483,7 +494,11 @@ export default function AnalyticsCard({
                   r: 4,
                   stroke: "#9CA3AF",
                   strokeWidth: 2,
-                  fill: "#101113",
+                  fill:
+                    getComputedStyle(document.documentElement).getPropertyValue(
+                      "--primary-bg"
+                    ) || "#ffffff",
+                  style: { outline: "none" },
                 }}
               />
 
@@ -504,41 +519,41 @@ export default function AnalyticsCard({
                   );
 
                   return (
-                    <div className="bg-[#101113] border border-[#374151] rounded-lg p-4 shadow-xl min-w-[140px]">
-                      <p className="text-sm text-gray-200 font-medium mb-3">
+                    <div className="bg-[var(--coupon-modal-bg)] border border-[#374151] rounded-lg p-4 max-[375px]:p-2 shadow-xl min-w-[140px]">
+                      <p className="text-sm text-[var(--color-dashboard-component))] font-medium mb-3">
                         {displayDate}
                       </p>
                       <div className="space-y-2">
                         <div className="flex items-center justify-between gap-8">
                           <div className="flex items-center gap-2">
-                            <div className="w-2 h-2 rounded-full bg-gray-400"></div>
-                            <span className="text-xs text-gray-400">
+                            <div className="w-2 h-2 rounded-full bg-[var(--secondary-text)]"></div>
+                            <span className="text-xs text-[var(--components-main-color)]">
                               Page Views
                             </span>
                           </div>
-                          <span className="text-sm text-white font-medium">
+                          <span className="text-sm text-[var(--contrast-color)] font-medium">
                             {formatValue(data.pageViews)}
                           </span>
                         </div>
                         <div className="flex items-center justify-between gap-8">
                           <div className="flex items-center gap-2">
                             <div className="w-2 h-2 rounded-full bg-blue-500"></div>
-                            <span className="text-xs text-gray-400">
+                            <span className="text-xs text-[var(--components-main-color)]">
                               Game Views
                             </span>
                           </div>
-                          <span className="text-sm text-white font-medium">
+                          <span className="text-sm text-[var(--contrast-color)] font-medium">
                             {formatValue(data.gameViews)}
                           </span>
                         </div>
                         <div className="flex items-center justify-between gap-8">
                           <div className="flex items-center gap-2">
                             <div className="w-2 h-2 rounded-full bg-cyan-500"></div>
-                            <span className="text-xs text-gray-400">
+                            <span className="text-xs text-[var(--components-main-color)]">
                               Game Completions
                             </span>
                           </div>
-                          <span className="text-sm text-white font-medium">
+                          <span className="text-sm text-[var(--contrast-color)] font-medium">
                             {formatValue(data.gameCompletions)}
                           </span>
                         </div>

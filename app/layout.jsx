@@ -2,7 +2,6 @@ import { Inter } from "next/font/google";
 import Toaster from "@/components/Toaster";
 import { Providers } from "./providers";
 import "./globals.css";
-import LayoutWrapper from "@/components/LayoutWrapper";
 
 const inter = Inter({ subsets: ["latin"] });
 

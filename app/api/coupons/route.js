@@ -63,7 +63,8 @@ export async function GET(request) {
     const serializedCoupons = paginatedCoupons.map((coupon) => ({
       id: coupon._id.toString(),
       code: coupon.code,
-      discountPercentage: coupon.discountPercentage,
+      discountType: coupon.discountType,
+      discountValue: coupon.discountValue,
       expiresAt: coupon.expiresAt,
       isUsed: coupon.isUsed || false,
       usedAt: coupon.usedAt,

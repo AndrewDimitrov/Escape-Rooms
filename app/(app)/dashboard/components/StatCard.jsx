@@ -1,7 +1,18 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Tooltip, ResponsiveContainer, Area, AreaChart } from "recharts";
+
+const formatChange = (changeValue, type) => {
+  if (changeValue === undefined || changeValue === null) return null;
+
+  // Coupons: keep sign as-is
+  // Non-coupons (like bounceRate): invert
+  const adjustedValue = type?.startsWith("coupon") ? changeValue : -changeValue;
+
+  const prefix = adjustedValue > 0 ? "+" : "";
+  return `${prefix}${Math.round(adjustedValue)}%`;
+};
 
 export default function StatCard({
   title,
@@ -12,30 +23,303 @@ export default function StatCard({
   isLoading,
   type, // New prop to determine if it's a coupon type
   stats, // Raw stats data for coupon processing
+  project, // Add project prop for timezone
 }) {
   const [isHovering, setIsHovering] = useState(false);
 
+  console.log(stats);
+
+  // Get timezone from project settings, fallback to UTC
+  const timezone = project?.settings?.timezone || "UTC";
+
+  // Helper function to get current date in project's timezone
+  const getTodaysDateStringInTimezone = (timezone) => {
+    const now = new Date();
+    const formatter = new Intl.DateTimeFormat("en-CA", {
+      timeZone: timezone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    });
+    return formatter.format(now); // Returns YYYY-MM-DD
+  };
+
+  // Determine period days
+  const periodDays =
+    period === "7 days"
+      ? 7
+      : period === "30 days"
+      ? 30
+      : period === "365 days"
+      ? 365
+      : 7;
+
+  // Calculate growth percentage comparing current period to previous period
+  const calculateGrowthPercentage = (currentValue, previousValue) => {
+    // If no previous data exists
+    if (!previousValue || previousValue === 0) {
+      // Only return 100% if there was no previous data but there is current data
+      return currentValue > 0 ? 100 : 0;
+    }
+    // Calculate actual percentage change - no capping
+    const growth = ((currentValue - previousValue) / previousValue) * 100;
+    return Math.round(growth);
+  };
+
+  // Process data and calculate totals/changes based on type
+  const { chartData, calculatedTotal, calculatedChange } = useMemo(() => {
+    // Get today's date in the project timezone as a string
+    const todayInTimezone = getTodaysDateStringInTimezone(timezone);
+
+    if (type === "bounceRate") {
+      // Handle bounce rate logic
+      if (!stats?.dailyStats?.length) {
+        return {
+          chartData: [],
+          calculatedTotal: 0,
+          calculatedChange: 0,
+        };
+      }
+
+      // Create a map for quick lookup of stats by date
+      const statsMap = new Map(
+        stats.dailyStats.map((stat) => [
+          new Date(stat.date).toISOString().split("T")[0],
+          stat,
+        ])
+      );
+
+      const filled = [];
+      let currentPeriodSum = 0;
+      let currentPeriodCount = 0;
+
+      // Fill data for current period (including today)
+      for (let i = periodDays - 1; i >= 0; i--) {
+        let dateStr;
+
+        if (i === 0) {
+          // For today (i = 0), use the timezone-aware date
+          dateStr = todayInTimezone;
+        } else {
+          // For other days, calculate backwards from today
+          const date = new Date(todayInTimezone);
+          date.setDate(date.getDate() - i);
+          dateStr = date.toISOString().split("T")[0];
+        }
+
+        const stat = statsMap.get(dateStr);
+
+        let dailyBounceRate = 0;
+        if (stat?.gameViews > 0) {
+          dailyBounceRate = Math.round(
+            (stat.noInteraction / stat.gameViews) * 100
+          );
+        }
+
+        filled.push({
+          date: dateStr,
+          value: dailyBounceRate,
+        });
+
+        if (stat?.gameViews > 0) {
+          currentPeriodSum += dailyBounceRate;
+          currentPeriodCount++;
+        }
+      }
+
+      // Calculate previous period bounce rate
+      let previousPeriodSum = 0;
+      let previousPeriodCount = 0;
+
+      for (let i = periodDays * 2 - 1; i >= periodDays; i--) {
+        const date = new Date(todayInTimezone);
+        date.setDate(date.getDate() - i);
+        const dateStr = date.toISOString().split("T")[0];
+        const stat = statsMap.get(dateStr);
+
+        if (stat?.gameViews > 0) {
+          const dailyBounceRate = Math.round(
+            (stat.noInteraction / stat.gameViews) * 100
+          );
+          previousPeriodSum += dailyBounceRate;
+          previousPeriodCount++;
+        }
+      }
+
+      const currentAverage =
+        currentPeriodCount > 0
+          ? Math.round(currentPeriodSum / currentPeriodCount)
+          : 0;
+      const previousAverage =
+        previousPeriodCount > 0
+          ? Math.round(previousPeriodSum / previousPeriodCount)
+          : 0;
+
+      // For bounce rate, we want to invert the growth logic (lower is better)
+      const growthPercentage = calculateGrowthPercentage(
+        currentAverage,
+        previousAverage
+      );
+
+      return {
+        chartData: filled,
+        calculatedTotal: currentAverage,
+        calculatedChange: growthPercentage,
+      };
+    }
+
+    if (type?.startsWith("coupon")) {
+      // Handle coupon logic
+      if (!stats?.coupons?.length) {
+        return {
+          chartData: [],
+          calculatedTotal: 0,
+          calculatedChange: 0,
+        };
+      }
+
+      const filled = [];
+      let currentPeriodTotal = 0;
+
+      // Fill data for current period
+      for (let i = periodDays - 1; i >= 0; i--) {
+        let dateStr;
+
+        if (i === 0) {
+          // For today (i = 0), use the timezone-aware date
+          dateStr = todayInTimezone;
+        } else {
+          // For other days, calculate backwards from today
+          const date = new Date(todayInTimezone);
+          date.setDate(date.getDate() - i);
+          dateStr = date.toISOString().split("T")[0];
+        }
+
+        let dailyValue = 0;
+
+        stats.coupons?.forEach((coupon) => {
+          switch (type) {
+            case "couponGenerated":
+              const createdDate = new Date(coupon.createdAt)
+                .toISOString()
+                .split("T")[0];
+              if (createdDate === dateStr) {
+                dailyValue++;
+              }
+              break;
+
+            case "couponUsed":
+              if (coupon.isUsed && coupon.usedAt) {
+                const usedDate = new Date(coupon.usedAt)
+                  .toISOString()
+                  .split("T")[0];
+                if (usedDate === dateStr) {
+                  dailyValue++;
+                }
+              }
+              break;
+          }
+        });
+
+        filled.push({
+          date: dateStr,
+          value: dailyValue,
+        });
+
+        currentPeriodTotal += dailyValue;
+      }
+
+      // Calculate previous period total
+      let previousPeriodTotal = 0;
+
+      for (let i = periodDays * 2 - 1; i >= periodDays; i--) {
+        const date = new Date(todayInTimezone);
+        date.setDate(date.getDate() - i);
+        const dateStr = date.toISOString().split("T")[0];
+
+        stats.coupons?.forEach((coupon) => {
+          switch (type) {
+            case "couponGenerated":
+              const createdDate = new Date(coupon.createdAt)
+                .toISOString()
+                .split("T")[0];
+              if (createdDate === dateStr) {
+                previousPeriodTotal++;
+              }
+              break;
+
+            case "couponUsed":
+              if (coupon.isUsed && coupon.usedAt) {
+                const usedDate = new Date(coupon.usedAt)
+                  .toISOString()
+                  .split("T")[0];
+                if (usedDate === dateStr) {
+                  previousPeriodTotal++;
+                }
+              }
+              break;
+          }
+        });
+      }
+
+      const growthPercentage = calculateGrowthPercentage(
+        currentPeriodTotal,
+        previousPeriodTotal
+      );
+
+      return {
+        chartData: filled,
+        calculatedTotal: currentPeriodTotal,
+        calculatedChange: growthPercentage,
+      };
+    }
+
+    // For non-coupon, non-bounce rate types, return original values
+    return {
+      chartData: trend ? fillMissingDays(trend, periodDays) : [],
+      calculatedTotal: value,
+      calculatedChange: change,
+    };
+  }, [type, stats, periodDays, timezone, value, change, trend]);
+
+  // Use calculated values for coupon types and bounce rate, provided values for others
+  const displayValue =
+    type?.startsWith("coupon") || type === "bounceRate"
+      ? calculatedTotal
+      : value;
+
+  const displayChange =
+    type?.startsWith("coupon") || type === "bounceRate"
+      ? calculatedChange
+      : change;
+
+  const changeFormatted = formatChange(displayChange, type);
+  const adjustedChange =
+    displayChange === undefined || displayChange === null
+      ? 0
+      : type?.startsWith("coupon")
+      ? displayChange
+      : -displayChange;
+
   const getChangeColor = (changeValue) => {
-    if (changeValue > 0) return "text-green-400 bg-green-400/10";
-    if (changeValue < 0) return "text-red-400 bg-red-400/10";
-    return "text-gray-400 bg-gray-400/10";
+    if (type === "bounceRate") {
+      if (changeValue > 0) return "text-red-500 bg-red-400/15";
+      if (changeValue < 0)
+        return "text-[var(--dashboard-positive-text)] bg-[var(--dashboard-positive-background)]";
+      return "text-gray-500 bg-gray-400/15";
+    }
+
+    // Default for coupons and others
+    if (changeValue > 0)
+      return "text-[var(--dashboard-positive-text)] bg-[var(--dashboard-positive-background)]";
+    if (changeValue < 0) return "text-red-500 bg-red-400/15";
+    return "text-gray-500 bg-gray-400/15";
   };
 
   const getLineColor = (changeValue) => {
     if (changeValue > 0) return "#22c55e";
     if (changeValue < 0) return "#ef4444";
     return "#6b7280";
-  };
-
-  const formatChange = (changeValue) => {
-    if (changeValue === undefined || changeValue === null) return null;
-    let prefix = changeValue > 0 ? "+" : "";
-
-    if (!type?.startsWith("coupon")) {
-      prefix = prefix === "+" ? "-" : "+";
-    }
-
-    return `${prefix}${Math.round(changeValue)}%`;
   };
 
   const formatValue = (val) => {
@@ -49,99 +333,53 @@ export default function StatCard({
     return val?.toString();
   };
 
-  const formatDate = (date) => {
-    return new Date(date).toLocaleDateString(undefined, {
-      month: "short",
-      day: "numeric",
-    });
-  };
+  const formatDate = (dateStr) => {
+    const date = new Date(dateStr);
 
-  // Determine period days for coupon processing
-  const periodDays =
-    period === "7 days"
-      ? 7
-      : period === "30 days"
-      ? 30
-      : period === "365 days"
-      ? 365
-      : 7;
-
-  // Process coupon data if it's a coupon type
-  const couponTrendData = useMemo(() => {
-    if (
-      (!type?.startsWith("coupon") && type !== "bounceRate") ||
-      (type !== "bounceRate" && !stats?.coupons?.length) ||
-      (type === "bounceRate" && !stats?.dailyStats?.length)
-    )
-      return null;
-
-    const today = new Date();
-    const filled = [];
-
-    // Fill data for each day in the period
-    for (let i = periodDays - 1; i >= 0; i--) {
-      const date = new Date(today);
-      date.setDate(date.getDate() - i);
-      const dateStr = date.toISOString().split("T")[0];
-
-      let dailyValue = 0;
-
-      if (type === "bounceRate") {
-        // Handle bounce rate separately - don't iterate through coupons
-        const dayStats = stats.dailyStats?.find(
-          (stat) => new Date(stat.date).toISOString().split("T")[0] === dateStr
-        );
-        if (dayStats?.gameViews > 0) {
-          dailyValue = Math.round(
-            (dayStats.noInteraction / dayStats.gameViews) * 100
-          );
-        } else {
-          dailyValue = 0;
-        }
-      } else {
-        // Process coupon data only for coupon types
-        stats.coupons?.forEach((coupon) => {
-          switch (type) {
-            case "couponGenerated":
-              const createdAt = new Date(coupon.createdAt);
-              if (createdAt.toISOString().split("T")[0] === dateStr) {
-                dailyValue++;
-              }
-              break;
-
-            case "couponUsed":
-              if (coupon.usedAt) {
-                const usedAt = new Date(coupon.usedAt);
-                if (usedAt.toISOString().split("T")[0] === dateStr) {
-                  dailyValue++;
-                }
-              }
-              break;
-          }
-        });
-      }
-
-      filled.push({
-        date: date.toISOString(),
-        value: dailyValue,
+    if (periodDays === 7) {
+      // 7 days: "Aug 12"
+      return date.toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        timeZone: timezone,
+      });
+    } else if (periodDays === 30) {
+      // 30 days: "Aug 12" - show more dates than before
+      return date.toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        timeZone: timezone,
+      });
+    } else {
+      // Change from "Jul 20, '25" to "20 Jul"
+      return date.toLocaleDateString("en-US", {
+        day: "numeric",
+        month: "short",
+        timeZone: timezone,
       });
     }
-
-    return filled;
-  }, [type, stats?.coupons, stats?.dailyStats, periodDays]);
+  };
 
   // Fill in missing days with zero values and sort chronologically (for regular trend data)
   const fillMissingDays = (data, periodDays = 7) => {
     if (!data || data.length === 0) return [];
 
-    const today = new Date();
+    const todayInTimezone = getTodaysDateStringInTimezone(timezone);
     const filledData = [];
 
     // Generate all days in the period
     for (let i = periodDays - 1; i >= 0; i--) {
-      const date = new Date(today);
-      date.setDate(date.getDate() - i);
-      const dateStr = date.toISOString().split("T")[0];
+      let dateStr;
+
+      if (i === 0) {
+        // For today (i = 0), use the timezone-aware date
+        dateStr = todayInTimezone;
+      } else {
+        // For other days, calculate backwards from today
+        const date = new Date(todayInTimezone);
+        date.setDate(date.getDate() - i);
+        dateStr = date.toISOString().split("T")[0];
+      }
 
       // Find existing data for this date
       const existingData = data.find((item) => {
@@ -150,7 +388,7 @@ export default function StatCard({
       });
 
       filledData.push({
-        date: date.toISOString(),
+        date: dateStr,
         value: existingData ? existingData.value : 0,
       });
     }
@@ -158,29 +396,28 @@ export default function StatCard({
     return filledData;
   };
 
-  // Use coupon trend data if it's a coupon type, otherwise use regular trend
-  const sortedTrend =
-    type?.startsWith("coupon") || type === "bounceRate"
-      ? couponTrendData
-      : fillMissingDays(trend, periodDays);
+  // Use chart data from calculations
+  const sortedTrend = chartData;
 
   if (isLoading) {
     return (
-      <div className="bg-gray-900/50 rounded-xl px-6 py-7 border border-gray-800 animate-pulse">
+      <div className="bg-[var(--components-main-bg)] rounded-xl px-6 py-7 max-[420px]:p-4 border border-gray-800 animate-pulse mainStatCard">
         <div className="flex justify-between items-center">
-          <h3 className="text-gray-300 text-sm font-medium mb-6">{title}</h3>
-          <div className="h-4.5 w-13 bg-gray-700 rounded mb-6" />
+          <h3 className="text-[var(--color-dashboard-component)] text-sm font-medium mb-6">
+            {title}
+          </h3>
+          <div className="h-4.5 w-13 bg-[var(--components-loading-bg)] rounded mb-6" />
         </div>
-        <div className="h-7 w-16 bg-gray-700 rounded mb-4" />
-        <div className="h-3.5 w-20 bg-gray-700 rounded mb-8" />
-        <div className="h-11 bg-gray-700 rounded" />
+        <div className="h-7 w-16 bg-[var(--components-loading-bg)] rounded mb-4" />
+        <div className="h-3.5 w-20 bg-[var(--components-loading-bg)] rounded mb-8" />
+        <div className="h-11 bg-[var(--components-loading-bg)] rounded" />
       </div>
     );
   }
 
   return (
     <div
-      className="bg-gray-900/50 rounded-xl p-6 border border-gray-800 hover:border-gray-700 transition-all select-none"
+      className="bg-[var(--components-main-bg)] rounded-xl p-6 max-[420px]:p-4 border border-gray-800 hover:border-gray-700 transition-all select-none"
       onMouseEnter={() => setIsHovering(true)}
       onMouseLeave={() => setIsHovering(false)}
     >
@@ -189,12 +426,14 @@ export default function StatCard({
         <div>
           <div className="relative group">
             <div className="flex items-center gap-1">
-              <h3 className="text-gray-300 text-sm font-medium">{title}</h3>
+              <h3 className="text-[var(--contrast-color)] text-sm font-medium">
+                {title}
+              </h3>
 
-              {!type?.startsWith("coupon") && (
+              {type === "bounceRate" && (
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
-                  className="h-4 w-4 text-[rgb(var(--text-secondary))] hover:text-[rgb(var(--text-primary))] transition-colors"
+                  className="h-4 w-4 text-[var(--secondary-text)] hover:text-[var(--text-primary)] transition-colors"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -208,26 +447,32 @@ export default function StatCard({
                 </svg>
               )}
             </div>
-            <div className="absolute left-0 top-6 scale-0 transition-all text-center rounded bg-[var(--dropdown-bg)] p-2 text-xs text-[rgb(var(--text-primary))] border border-[var(--primary-border-color)] group-hover:scale-100 w-48">
-              Users who viewed the game without any interaction (%)
-            </div>
+            {type === "bounceRate" && (
+              <div className="absolute left-0 top-6 scale-0 transition-all text-center rounded bg-[var(--modal-bg)] p-2 text-xs text-[var(--text-primary)] border border-[var(--primary-border-color)] group-hover:scale-100 w-48">
+                Users who viewed the game without any interaction (%)
+              </div>
+            )}
           </div>
         </div>
-        {change !== undefined && change !== null && (
+        {displayChange !== undefined && displayChange !== null && (
           <span
             className={`text-xs font-medium px-2 py-1 pb-0.5 rounded-md ${getChangeColor(
-              change
+              adjustedChange
             )}`}
           >
-            {formatChange(change)}
+            {changeFormatted}
           </span>
         )}
       </div>
 
       {/* Value */}
       <div className="mb-2">
-        <p className="text-[28px] font-bold text-white">{formatValue(value)}</p>
-        <p className="text-sm text-gray-400">Last {period || "7 days"}</p>
+        <p className="text-[28px] font-bold text-[var(--contrast-color)]">
+          {formatValue(displayValue)}
+        </p>
+        <p className="text-sm text-[var(--components-main-color)]">
+          Last {period || "7 days"}
+        </p>
       </div>
 
       {/* Chart */}
@@ -245,17 +490,17 @@ export default function StatCard({
                 >
                   <stop
                     offset="0%"
-                    stopColor={getLineColor(change)}
+                    stopColor={getLineColor(displayChange)}
                     stopOpacity={0.4}
                   />
                   <stop
                     offset="50%"
-                    stopColor={getLineColor(change)}
+                    stopColor={getLineColor(displayChange)}
                     stopOpacity={0.2}
                   />
                   <stop
                     offset="100%"
-                    stopColor={getLineColor(change)}
+                    stopColor={getLineColor(displayChange)}
                     stopOpacity={0.05}
                   />
                 </linearGradient>
@@ -263,15 +508,18 @@ export default function StatCard({
               <Area
                 type="linear"
                 dataKey="value"
-                stroke={getLineColor(change)}
+                stroke={getLineColor(displayChange)}
                 strokeWidth={2}
                 fill={`url(#gradient-${title.replace(/\s+/g, "")})`}
                 dot={false}
                 activeDot={{
                   r: 4,
-                  stroke: getLineColor(change),
+                  stroke: getLineColor(displayChange),
                   strokeWidth: 2,
-                  fill: "#1f2937",
+                  fill:
+                    getComputedStyle(document.documentElement).getPropertyValue(
+                      "--primary-bg"
+                    ) || "#ffffff",
                   style: { outline: "none" },
                 }}
                 style={{ outline: "none" }}
@@ -280,9 +528,9 @@ export default function StatCard({
                 content={({ payload, label }) => {
                   if (!payload?.[0]) return null;
                   return (
-                    <div className="bg-[#05070A] backdrop-blur-sm border border-gray-600 rounded-lg shadow-xl min-w-[140px]">
-                      <div className="bg-[#0B0E14] w-full px-4 pt-2 pb-1 border-b-[1px] border-gray-600 rounded-tl-[10px] rounded-tr-[10px] rounded-br-0 rounded-bl-0">
-                        <p className="text-sm text-gray-300 font-medium">
+                    <div className="bg-[var(--primary-bg)] backdrop-blur-sm border border-gray-600 rounded-lg shadow-xl min-w-[140px]">
+                      <div className="bg-[var(--statCard-tooltip)] w-full px-4 pt-2 pb-1 border-b-[1px] border-gray-600 rounded-tl-[8px] rounded-tr-[8px] rounded-br-0 rounded-bl-0">
+                        <p className="text-sm text-[var(--color-dashboard-component)] font-medium">
                           {formatDate(payload[0].payload.date)}
                         </p>
                       </div>
@@ -290,19 +538,21 @@ export default function StatCard({
                       <div className="flex items-center justify-between gap-3 px-4">
                         <div
                           className="w-2 h-2 rounded-full flex-shrink-0 px-4"
-                          style={{ backgroundColor: getLineColor(change) }}
+                          style={{
+                            backgroundColor: getLineColor(displayChange),
+                          }}
                         />
-                        <span className="text-white font-bold text-sm mt-2 mb-2">
-                          {type?.startsWith("coupon")
-                            ? payload[0].value
-                            : `${payload[0].value}%`}
+                        <span className="text-[var(--contrast-color)] font-bold text-sm mt-2 mb-2">
+                          {type === "bounceRate"
+                            ? `${payload[0].value}%`
+                            : payload[0].value}
                         </span>
                       </div>
                     </div>
                   );
                 }}
                 cursor={{
-                  stroke: getLineColor(change),
+                  stroke: getLineColor(displayChange),
                   strokeWidth: 1,
                   strokeOpacity: 0.5,
                   strokeDasharray: "4 4",

@@ -12,28 +12,19 @@ export async function POST(request, { params }) {
     }
 
     const { projectId } = await params;
-    const body = await request.json();
-    const { discountPercentage, couponExpiryDays } = body;
 
     await connectMongo();
 
-    console.log("Project ID:", projectId);
-
-    // Find project to check permissions - ADD AWAIT HERE
+    // Find project to check permissions
     const project = await Project.findById(projectId);
     if (!project) {
       return NextResponse.json({ error: "Project not found" }, { status: 404 });
     }
 
-    console.log("Project found:", project._id);
-    console.log("Project members:", project.members);
-
     // Check if user is a member of the project
     const isMember = project.members.some(
       (member) => member.user.toString() === session.user.id
     );
-
-    console.log("Is member?", isMember, "User ID:", session.user.id);
 
     if (!isMember) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });

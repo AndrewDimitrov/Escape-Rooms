@@ -89,7 +89,8 @@ export async function GET() {
                 coupons:
                   stats.coupons?.map((coupon) => ({
                     code: coupon.code,
-                    discountPercentage: coupon.discountPercentage,
+                    discountType: coupon.discountType,
+                    discountValue: coupon.discountValue,
                     expiresAt: coupon.expiresAt.toISOString(),
                     isUsed: coupon.isUsed,
                     usedAt: coupon.usedAt ? coupon.usedAt.toISOString() : null,
@@ -185,7 +186,8 @@ export async function POST(request) {
         timeSpentEnabled: settings?.timeSpentEnabled ?? false,
         timeSpentSeconds: settings?.timeSpentSeconds ?? 300,
         exitIntentEnabled: settings?.exitIntentEnabled ?? true,
-        discountPercentage: settings?.discountPercentage ?? 15,
+        discountType: settings?.discountType ?? "fixed",
+        discountValue: settings?.discountValue ?? 10,
         couponExpiryDays: settings?.couponExpiryDays ?? 7,
         timezone,
       },

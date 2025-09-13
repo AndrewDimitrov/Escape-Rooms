@@ -52,7 +52,8 @@ export async function POST(request, { params }) {
 
     // Generate new coupon using project settings
     const newCoupon = await stats.generateCoupon(
-      project.settings.discountPercentage,
+      project.settings.discountType,
+      project.settings.discountValue,
       project.settings.couponExpiryDays
     );
 

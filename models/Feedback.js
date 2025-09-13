@@ -20,7 +20,7 @@ const feedbackSchema = new mongoose.Schema({
   },
   submitted: {
     type: Date,
-    default: Date.now, // ← Use 'default', not 'value'
+    default: Date.now,
   },
 });
 

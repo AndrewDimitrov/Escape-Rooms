@@ -6,6 +6,12 @@ import Statistics from "@/models/Statistics";
 import DashboardClient from "./DashboardClient";
 import User from "@/models/User";
 
+export const metadata = {
+  title: "Dashboard",
+  description:
+    "View insights and track your escape room stats.",
+};
+
 async function getProjectStats(projectId) {
   const stats = (await Statistics.findOne({ projectId }).lean()) || {
     projectId,
@@ -30,7 +36,8 @@ async function getProjectStats(projectId) {
       stats.coupons?.map((coupon) => ({
         id: coupon._id.toString(),
         code: coupon.code,
-        discountPercentage: coupon.discountPercentage,
+        discountType: coupon.discountType,
+        discountValue: coupon.discountValue,
         expiresAt: coupon.expiresAt.toISOString(),
         isUsed: coupon.isUsed || false,
         usedAt: coupon.usedAt ? coupon.usedAt.toISOString() : null,
@@ -102,7 +109,8 @@ export default async function DashboardPage({ searchParams }) {
       timeSpentEnabled: project.settings.timeSpentEnabled || false,
       timeSpentSeconds: project.settings.timeSpentSeconds || 300,
       exitIntentEnabled: project.settings.exitIntentEnabled || true,
-      discountPercentage: project.settings.discountPercentage || 15,
+      discounType: project.settings.discounType || "fixed",
+      discountValue: project.settings.discountValue || 10,
       couponExpiryDays: project.settings.couponExpiryDays || 7,
       timezone: project.settings.timezone || "UTC",
     },
@@ -180,7 +188,8 @@ export default async function DashboardPage({ searchParams }) {
             timeSpentEnabled: false,
             timeSpentSeconds: 300,
             exitIntentEnabled: true,
-            discountPercentage: 15,
+            discountType: "fixed",
+            discountValue: 10,
             couponExpiryDays: 7,
             timezone: "UTC",
           },

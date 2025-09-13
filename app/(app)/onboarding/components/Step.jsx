@@ -28,7 +28,7 @@ export default function Step({
   }, [isOpen, contentRef, children]);
 
   return (
-    <div className="bg-[#1A1A1B] rounded-lg overflow-hidden">
+    <div className="bg-[var(--secondary-bg)] rounded-lg overflow-hidden border-gray-600 border">
       <div
         className={`px-6 py-4 flex items-center justify-between cursor-pointer transition-colors duration-200 ${
           disabled ? "cursor-not-allowed" : "hover:bg-[#2A2A2B]"

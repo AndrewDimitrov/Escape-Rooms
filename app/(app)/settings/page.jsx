@@ -2,8 +2,12 @@ import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import SettingsClient from "./SettingsClient";
 
+export const metadata = {
+  title: "Team Management",
+  description: "Manage your team members and invitations",
+};
+
 export default async function Settings() {
-  // This runs on the server
   const session = await auth();
 
   if (!session?.user) {

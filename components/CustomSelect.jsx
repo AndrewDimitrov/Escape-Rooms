@@ -62,7 +62,7 @@ const CustomSelect = ({ value, onChange, options = [] }) => {
       <button
         type="button"
         onClick={toggleDropdown}
-        className="w-full bg-[#2A2A2B] text-white px-4 py-2 rounded-lg border border-white/10 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 flex items-center justify-between"
+        className="w-full bg-[var(--modal-secondary-bg)] text-[var(--contrast-color)] px-4 py-2 rounded-lg border border-[var(--modal-border)] cursor-pointer focus:outline-none focus:ring-1 focus:ring-blue-500 flex items-center justify-between"
       >
         <span>{selectedLabel}</span>
         <ChevronDownIcon
@@ -74,14 +74,14 @@ const CustomSelect = ({ value, onChange, options = [] }) => {
 
       {/* Dropdown Options */}
       {isOpen && (
-        <div className="absolute top-full left-0 right-0 mt-1 bg-[#2A2A2B] border border-white/10 rounded-lg shadow-lg z-50 overflow-hidden">
+        <div className="absolute top-full left-0 right-0 mt-1 bg-[var(--modal-secondary-bg)] border border-[var(--modal-border)] rounded-lg shadow-lg z-50 overflow-hidden">
           {options.map((option) => (
             <button
               key={option.value}
               type="button"
               onClick={(e) => handleOptionClick(e, option.value)}
-              className={`w-full px-4 py-2 text-left text-white hover:bg-white/10 transition-colors duration-150 cursor-pointer ${
-                value === option.value ? "bg-white/5" : ""
+              className={`w-full px-4 py-2 text-left text-[var(--contrast-color)] hover:bg-[var(--modal-border)] transition-colors duration-150 cursor-pointer ${
+                value === option.value ? "bg-[var(--modal-option-hover)]" : ""
               }`}
             >
               {option.label}

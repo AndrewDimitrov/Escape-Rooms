@@ -6,11 +6,14 @@ const couponSchema = new mongoose.Schema({
     required: true,
     uppercase: true,
   },
-  discountPercentage: {
+  discountType: {
+    type: String,
+    enum: ["fixed", "percentage"],
+    default: "fixed",
+  },
+  discountValue: {
     type: Number,
-    required: [true, "Discount percentage is required"],
-    min: 1,
-    max: 100,
+    default: 10,
   },
   expiresAt: {
     type: Date,
@@ -130,14 +133,15 @@ couponSchema.set("toObject", { virtuals: true });
 
 // Instance method to generate and add a new coupon
 statisticsSchema.methods.generateCoupon = async function (
-  discountPercentage = 20,
+  discountType = "fixed",
+  discountValue = 10,
   expiryDays = 7,
   location = { country: "default" }
 ) {
   const { createCoupon } = await import("@/lib/couponGenerator");
 
   // Create and add the new coupon
-  const newCoupon = createCoupon(discountPercentage, expiryDays);
+  const newCoupon = createCoupon(discountType, discountValue, expiryDays);
 
   newCoupon.locations = location || { country: "default" };
 
