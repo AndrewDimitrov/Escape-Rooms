@@ -202,27 +202,31 @@ export default function OnboardingClient({ user }) {
       setLastVerifyClick(now);
       setCheckingVerification(true);
 
-      console.log(embedToken);
       const response = await fetch(`/api/projects/activity/${embedToken}`);
-      console.log(response);
       if (!response.ok) {
         throw new Error("Verification failed");
       }
 
       const data = await response.json();
-      console.log(data);
       if (data.verified) {
         setIsVerified(true);
         setCheckingVerification(false);
+
         setSteps((prev) => ({
-          ...prev,
           preferences: {
             ...prev.preferences,
             completed: true,
             open: false,
           },
-          team: { ...prev.team, open: true },
+          team: {
+            ...prev.team,
+            completed: false,
+            open: true,
+          },
         }));
+
+        setHasExistingProject(true);
+
         toast("success", "Website setup verified successfully.", {
           title: "Verification Successful",
           duration: 5000,
@@ -372,18 +376,6 @@ export default function OnboardingClient({ user }) {
     e.preventDefault();
     setIsLoading(true);
 
-    // CRITICAL: Add this debugging
-    console.log("=== DEBUGGING STATE ===");
-    console.log(
-      "hasExistingProject:",
-      hasExistingProject,
-      "(type:",
-      typeof hasExistingProject,
-      ")"
-    );
-    console.log("projectId:", projectId, "(type:", typeof projectId, ")");
-    console.log("Condition result:", hasExistingProject && projectId);
-    console.log("========================");
     try {
       if (!validateUrl(formData.websiteUrl)) {
         throw new Error(
@@ -503,13 +495,6 @@ export default function OnboardingClient({ user }) {
         setEmbedScript(embedScriptTag);
         setEmbedToken(embedData.token);
         setShowPulse(true);
-
-        // Update steps state for new projects
-        setSteps((prevSteps) => ({
-          ...prevSteps,
-          preferences: { completed: true, open: false },
-          team: { completed: false, open: true },
-        }));
       }
 
       toast(

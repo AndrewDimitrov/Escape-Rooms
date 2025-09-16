@@ -44,22 +44,10 @@ export async function GET(request, { params }) {
     // Create the JavaScript code that will be embedded
     const script = `
       (function() {
-        // First, verify the page load
-        console.log('Escape Room script loaded...');
-        
         // Get server origin from script URL
         const scriptElement = document.currentScript;
         const scriptUrl = new URL(scriptElement.src);
         const serverOrigin = scriptUrl.origin;
-
-        // Preload all background images
-        function preloadBackgrounds() {
-          for (let i = 1; i <= 4; i++) {
-            const img = new Image();
-            img.src = \`\${serverOrigin}/background\${i}.webp\`;
-          }
-        }
-        preloadBackgrounds();
 
         // Game state
         const projectId = "${project._id.toString()}";
@@ -225,7 +213,6 @@ export async function GET(request, { params }) {
             <div style="background: rgba(255, 255, 255, 0.2); padding: 15px; border-radius: 12px; margin: 25px 0;">
               <p style="margin: 0; color: white; font-weight: 600; font-size: 16px;">Don't worry! You can try again anytime.</p>
             </div>
-            <p style="margin: 10px 0; color: rgba(255, 255, 255, 0.8); font-size: 14px;">Close this window and refresh the page to play again!</p>
           \`;
           document.getElementById('escape-game').appendChild(timeUpMessage);
         }
@@ -318,9 +305,10 @@ export async function GET(request, { params }) {
             color: white;
             font-size: 24px;
             cursor: pointer;
-            width: 40px;
+            width: 44px;
             height: 40px;
             border-radius: 50%;
+            padding-top: 2px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -371,7 +359,6 @@ export async function GET(request, { params }) {
           .game-area {
             flex: 1;
             position: relative;
-            cursor: pointer;
             border-radius: 8px;
             background: transparent;
             min-height: 0; /* Allow flex shrinking */
@@ -584,23 +571,16 @@ export async function GET(request, { params }) {
           /* Transparent clickable area for background 3 */
           .secret-area {
             position: absolute;
-            top: 65%;
+            top: 64%;
             left: 73.5%;
             width: 40px;
             height: 35px;
             background: transparent;
             cursor: pointer;
-            border-radius: 50%;
-            transition: all 0.3s ease;
-          }
-
-          .secret-area:hover {
-            background: rgba(79, 70, 229, 0.2);
-            border: 2px solid rgba(79, 70, 229, 0.5);
           }
 
           @media (max-width: 767px) {
-            .special-spot, .secret-area {
+            .special-spot {
               width: 50px;
               height: 50px;
               bottom: 20px;
@@ -764,24 +744,25 @@ export async function GET(request, { params }) {
             }
           }
 
-.key-image {
-    position: absolute;
-    bottom: 25%;
-    right: 25%;
-    width: 60px;
-    height: 60px;
-    background-image: url('\${serverOrigin}/key.webp');
-    background-size: contain;
-    background-repeat: no-repeat;
-    background-position: center;
-    display: none;
-    z-index: 5;
-    animation: bounce 2s infinite;
-  }
+        .key-image {
+            position: absolute;
+            bottom: 27.5%;
+            right: 20.3%;
+            width: 22px;
+            height: 22px;
+            background-image: url('\${serverOrigin}/key.webp');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            display: none;
+            z-index: 5;
+            animation: bounce 2s infinite;
+          }
+
           @keyframes bounce {
-            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
-            40% { transform: translateY(-10px); }
-            60% { transform: translateY(-5px); }
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0) rotate(75deg); }
+            40% { transform: translateY(-4px) rotate(75deg); }
+            60% { transform: translateY(-2px) rotate(75deg); }
           }
 
           @keyframes pulse {
@@ -799,6 +780,7 @@ export async function GET(request, { params }) {
           // Use completed background 3 if puzzle is solved
           if (currentBackground === 3 && background3Completed) {
             gameElement.style.backgroundImage = \`url('\${serverOrigin}/background3Completed.webp')\`;
+            // document.getElementsByClassName("secret-area")[0].style.cursor = 'default';
           } else {
             gameElement.style.backgroundImage = \`url('\${serverOrigin}/background\${currentBackground}.webp')\`;
           }
@@ -1016,6 +998,26 @@ export async function GET(request, { params }) {
           // Grid interaction state
           let gridSequence = [];
 
+          closeButton.onclick = () => {
+            gameContainer.style.display = 'none';
+            
+            // Track final time if game was started but not completed
+            if (gameStartTime && !gameCompleted) {
+              const finalTime = Math.floor((Date.now() - gameStartTime) / 1000);
+              if (finalTime > 0) {
+                trackingData.timeSpent = finalTime;
+              }
+              
+              // Track no interaction if user didn't interact with game
+              if (!hasInteracted) {
+                trackingData.noInteraction = true;
+              }
+            }
+            
+            // Send batched data when closing
+            sendBatchedData();
+          };
+
           // Navigation event listeners
           navLeft.onclick = (e) => {
             e.stopPropagation();
@@ -1057,48 +1059,48 @@ export async function GET(request, { params }) {
           };
 
           // Grid cell click listeners
-gridCells.forEach(cell => {
-  cell.onclick = (e) => {
-    e.stopPropagation();
-    if (!gameActive || timerExpired) return;
-    
-    hasInteracted = true;
-    const cellValue = cell.getAttribute('data-cell');
-    
-    if (cellValue === 'X') {
-      // Reset sequence
-      gridSequence = [];
-      gridCells.forEach(c => c.classList.remove('activated'));
-      console.log('Grid sequence reset');
-    } else if (cellValue === '✓') {
-      // Check if sequence is correct
-      const isCorrect = JSON.stringify(gridSequence) === JSON.stringify(correctSequence);
-      if (isCorrect && gridSequence.length === correctSequence.length) {
-        background3Completed = true;
-        console.log('Correct sequence entered!');
-        
-        // Visual feedback for success
-        cell.style.background = 'rgba(16, 185, 129, 0.8)';
-        setTimeout(() => {
-          currentBackground = 3;
-          updateBackground();
-        }, 1000);
-      } else {
-        // Wrong sequence
-        console.log('Wrong sequence. Expected:', correctSequence, 'Got:', gridSequence);
-        gridSequence = [];
-        gridCells.forEach(c => c.classList.remove('activated'));
-      }
-    } else {
-      // Add digit to sequence
-      if (gridSequence.length < 4) {
-        gridSequence.push(cellValue);
-        cell.classList.add('activated');
-        console.log('Grid sequence:', gridSequence);
-      }
-    }
-  };
-});
+          gridCells.forEach(cell => {
+            cell.onclick = (e) => {
+              e.stopPropagation();
+              if (!gameActive || timerExpired) return;
+              
+              hasInteracted = true;
+              const cellValue = cell.getAttribute('data-cell');
+              
+              if (cellValue === 'X') {
+                // Reset sequence
+                gridSequence = [];
+                gridCells.forEach(c => c.classList.remove('activated'));
+                console.log('Grid sequence reset');
+              } else if (cellValue === '✓') {
+                // Check if sequence is correct
+                const isCorrect = JSON.stringify(gridSequence) === JSON.stringify(correctSequence);
+                if (isCorrect && gridSequence.length === correctSequence.length) {
+                  background3Completed = true;
+                  console.log('Correct sequence entered!');
+                  
+                  // Visual feedback for success
+                  cell.style.background = 'rgba(16, 185, 129, 0.8)';
+                  setTimeout(() => {
+                    currentBackground = 3;
+                    updateBackground();
+                  }, 1000);
+                } else {
+                  // Wrong sequence
+                  console.log('Wrong sequence. Expected:', correctSequence, 'Got:', gridSequence);
+                  gridSequence = [];
+                  gridCells.forEach(c => c.classList.remove('activated'));
+                }
+              } else {
+                // Add digit to sequence
+                if (gridSequence.length < 4) {
+                  gridSequence.push(cellValue);
+                  cell.classList.add('activated');
+                  console.log('Grid sequence:', gridSequence);
+                }
+              }
+            };
+          });
 
           items.forEach(item => {
             item.onclick = (e) => {

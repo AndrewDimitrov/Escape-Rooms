@@ -12,6 +12,21 @@ const nextConfig = {
       },
     ],
   },
+
+  async headers() {
+    return [
+      {
+        // Match all images in /public
+        source: "/:all*(webp|jpg|jpeg|png|gif|svg)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=3600, immutable",
+          },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;
