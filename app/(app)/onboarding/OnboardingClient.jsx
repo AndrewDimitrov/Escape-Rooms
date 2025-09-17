@@ -1338,7 +1338,7 @@ export default function OnboardingClient({ user }) {
                         <button
                           type="button"
                           onClick={generateInviteLink}
-                          className="group bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 text-white px-5 py-2.5 rounded-xl font-medium transition-all duration-200 shadow-md hover:shadow-lg transform hover:scale-105 flex items-center space-x-2"
+                          className="group bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 text-white px-5 py-2.5 rounded-xl font-medium transition-all duration-200 shadow-md hover:shadow-lg transform hover:scale-105 flex items-center space-x-2 cursor-pointer"
                         >
                           <svg
                             className="w-4 h-4 transition-transform group-hover:rotate-12"

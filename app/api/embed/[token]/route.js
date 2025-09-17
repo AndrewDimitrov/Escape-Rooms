@@ -49,6 +49,38 @@ export async function GET(request, { params }) {
         const scriptUrl = new URL(scriptElement.src);
         const serverOrigin = scriptUrl.origin;
 
+        const preloadedImages = {};
+
+        function preloadBackgrounds() {
+          const backgrounds = [
+            { id: 'background1', url: \`\${serverOrigin}/background1.webp\` },
+            { id: 'background2', url: \`\${serverOrigin}/background2.webp\` },
+            { id: 'background3', url: \`\${serverOrigin}/background3.webp\` },
+            { id: 'background4', url: \`\${serverOrigin}/background4.webp\` },
+            { id: 'background3Completed', url: \`\${serverOrigin}/background3Completed.webp\` }
+          ];
+
+          const promises = backgrounds.map(bg => new Promise((resolve, reject) => {
+            const img = new Image();
+            
+            // Add cache control and timestamp to ensure proper caching
+            const urlWithCache = bg.url + '?cache=' + Date.now();
+            img.src = urlWithCache;
+            
+            img.onload = () => {
+              // Store the loaded image element, not just the URL
+              preloadedImages[bg.id] = img;
+              resolve(bg.id);
+            };
+            img.onerror = () => reject(bg.id);
+          }));
+
+          return Promise.all(promises);
+        }
+        
+        // optionally expose the function to global scope:
+        // Removed this section as we'll handle preloading in the main flow
+
         // Game state
         const projectId = "${project._id.toString()}";
         const discountValue = "${project.discountValue || 10}";
@@ -217,6 +249,7 @@ export async function GET(request, { params }) {
           document.getElementById('escape-game').appendChild(timeUpMessage);
         }
 
+
         // Create and inject CSS
         const style = document.createElement('style');
         style.textContent = \`
@@ -230,6 +263,22 @@ export async function GET(request, { params }) {
               transform: translate(-50%, -50%) scale(1);
             }
           }
+
+             .background-layer {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-size: cover;
+                background-position: center;
+                background-repeat: no-repeat;
+                display: none;
+              }
+
+              .background-layer.active {
+                display: block;
+              }
 
           #escape-game-container {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -774,15 +823,16 @@ export async function GET(request, { params }) {
         document.head.appendChild(style);
 
         // Function to update background and show/hide elements
-        function updateBackground() {
-          const gameElement = document.getElementById('escape-game');
+                function updateBackground() {
+          // Hide all background layers
+          const allBackgrounds = document.querySelectorAll('.background-layer');
+          allBackgrounds.forEach(bg => bg.classList.remove('active'));
           
-          // Use completed background 3 if puzzle is solved
+          // Show the appropriate background
           if (currentBackground === 3 && background3Completed) {
-            gameElement.style.backgroundImage = \`url('\${serverOrigin}/background3Completed.webp')\`;
-            // document.getElementsByClassName("secret-area")[0].style.cursor = 'default';
+            document.getElementById('background-3-completed').classList.add('active');
           } else {
-            gameElement.style.backgroundImage = \`url('\${serverOrigin}/background\${currentBackground}.webp')\`;
+            document.getElementById(\`background-\${currentBackground}\`).classList.add('active');
           }
           
           // Show/hide elements based on current background
@@ -869,9 +919,16 @@ export async function GET(request, { params }) {
         const container = document.createElement('div');
         container.id = 'escape-game-container';
         
-        // Create game content
+        // Create game content with empty background images initially
         container.innerHTML = \`
           <div id="escape-game">
+            <!-- Background layers with IDs - images will be set after preloading -->
+            <div class="background-layer active" id="background-1"></div>
+            <div class="background-layer" id="background-2"></div>
+            <div class="background-layer" id="background-3"></div>
+            <div class="background-layer" id="background-3-completed"></div>
+            <div class="background-layer" id="background-4"></div>
+            
             <div class="game-header">
               <div class="game-timer" id="game-timer">1:00</div>
               <button class="close-button">&times;</button>
@@ -964,9 +1021,57 @@ export async function GET(request, { params }) {
           document.addEventListener('click', trackInteraction);
         }
 
+        // Initialize game after preloading images
+        function initializeGameAfterPreload() {
+          // Set background images using the preloaded image elements
+          // This approach uses the already loaded images from cache
+          const bg1 = document.getElementById('background-1');
+          const bg2 = document.getElementById('background-2');
+          const bg3 = document.getElementById('background-3');
+          const bg3Completed = document.getElementById('background-3-completed');
+          const bg4 = document.getElementById('background-4');
+          
+          // Append the preloaded images directly as background
+          bg1.appendChild(preloadedImages.background1.cloneNode());
+          bg2.appendChild(preloadedImages.background2.cloneNode());
+          bg3.appendChild(preloadedImages.background3.cloneNode());
+          bg3Completed.appendChild(preloadedImages.background3Completed.cloneNode());
+          bg4.appendChild(preloadedImages.background4.cloneNode());
+          
+          // Style the images to cover the full background
+          [bg1, bg2, bg3, bg3Completed, bg4].forEach(bgDiv => {
+            const img = bgDiv.querySelector('img');
+            if (img) {
+              img.style.width = '100%';
+              img.style.height = '100%';
+              img.style.objectFit = 'cover';
+              img.style.position = 'absolute';
+              img.style.top = '0';
+              img.style.left = '0';
+              img.style.zIndex = '-1';
+            }
+          });
+          
+          // Now initialize the game
+          initializeGame();
+        }
+
         // Initialize game
         document.body.appendChild(container);
-        initializeGame();
+        
+        // Wait for preloading to complete before initializing
+        preloadBackgrounds()
+          .then(() => {
+            console.log('All backgrounds preloaded');
+            initializeGameAfterPreload();
+            updateBackground();   // Show initial background
+          })
+          .catch(err => {
+            console.error('Error preloading images:', err);
+            // Initialize anyway to avoid freezing UI
+            initializeGame();
+            updateBackground();
+          });
 
         let correctSequence = []; // Will be dynamically generated
         let background3Completed = false;
