@@ -28,8 +28,6 @@ export async function GET(request, { params }) {
         );
 
         if (response.ok) {
-          console.log("Project setup verified successfully");
-          // Optionally update the local project object
           project.setupVerified = true;
         } else {
           console.error("Failed to verify project setup:", response.statusText);
@@ -37,8 +35,6 @@ export async function GET(request, { params }) {
       } catch (verifyError) {
         console.error("Error during verification:", verifyError);
       }
-    } else {
-      console.log("Project already verified, skipping verification call");
     }
 
     // Create the JavaScript code that will be embedded
@@ -57,7 +53,8 @@ export async function GET(request, { params }) {
             { id: 'background2', url: \`\${serverOrigin}/background2.webp\` },
             { id: 'background3', url: \`\${serverOrigin}/background3.webp\` },
             { id: 'background4', url: \`\${serverOrigin}/background4.webp\` },
-            { id: 'background3Completed', url: \`\${serverOrigin}/background3Completed.webp\` }
+            { id: 'background3Completed', url: \`\${serverOrigin}/background3Completed.webp\` },
+            { id: 'key', url: \`\${serverOrigin}/key.webp\` }
           ];
 
           const promises = backgrounds.map(bg => new Promise((resolve, reject) => {
@@ -198,15 +195,7 @@ export async function GET(request, { params }) {
               clearInterval(gameTimer);
               gameActive = false;
               timerExpired = true;
-              
-              // Disable special spot
-              const specialSpot = document.querySelector('.special-spot');
-              if (specialSpot) {
-                specialSpot.style.opacity = '0.3';
-                specialSpot.style.cursor = 'not-allowed';
-                specialSpot.style.animation = 'none';
-              }
-              
+
               // Disable grid cells in background 4
               const gridCells = document.querySelectorAll('.grid-cell');
               gridCells.forEach(cell => {
@@ -249,7 +238,6 @@ export async function GET(request, { params }) {
           document.getElementById('escape-game').appendChild(timeUpMessage);
         }
 
-
         // Create and inject CSS
         const style = document.createElement('style');
         style.textContent = \`
@@ -264,21 +252,21 @@ export async function GET(request, { params }) {
             }
           }
 
-             .background-layer {
-                position: absolute;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                background-size: cover;
-                background-position: center;
-                background-repeat: no-repeat;
-                display: none;
-              }
+          .background-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            display: none;
+          }
 
-              .background-layer.active {
-                display: block;
-              }
+          .background-layer.active {
+            display: block;
+          }
 
           #escape-game-container {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -354,8 +342,8 @@ export async function GET(request, { params }) {
             color: white;
             font-size: 24px;
             cursor: pointer;
-            width: 44px;
-            height: 40px;
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
             padding-top: 2px;
             display: flex;
@@ -443,38 +431,21 @@ export async function GET(request, { params }) {
             flex-shrink: 0;
           }
 
+          .inventory-slot.used-inventory {
+            cursor: pointer;
+          }
+
           .inventory-slot.filled {
             background: rgba(79, 70, 229, 0.8);
             border-color: #4F46E5;
             box-shadow: 0 4px 8px rgba(79, 70, 229, 0.3);
           }
 
-          .item {
-            width: 40px;
-            height: 40px;
-            border-radius: 8px;
-            position: absolute;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            border: 2px solid white;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+          .inventory-slot.key-slot {
+            border-color: rgba(255, 215, 0, 0.8);
+            background: rgba(255, 215, 0, 0.1);
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
           }
-
-          .item:hover {
-            transform: scale(1.2);
-            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.7);
-          }
-
-          @media (max-width: 767px) {
-            .item {
-              width: 35px;
-              height: 35px;
-            }
-          }
-
-          .item-1 { background: #EF4444; }
-          .item-2 { background: #10B981; }
-          .item-3 { background: #F59E0B; }
 
           .grid-exit {
             background: rgba(239, 68, 68, 0.3) !important;
@@ -498,49 +469,25 @@ export async function GET(request, { params }) {
 
           .special-spot {
             position: absolute;
-            width: 60px;
-            height: 60px;
-            border: 3px dashed rgba(255, 255, 255, 0.8);
-            border-radius: 50%;
+            width: 135px;
+            height: 234px;
+            bottom: 42px;
+            right: 397px;
+            opacity: 0;
             cursor: pointer;
-            bottom: 30px;
-            right: 30px;
-            background: rgba(255, 255, 255, 0.2);
-            transition: all 0.3s ease;
-          }
-
-          .special-spot:hover {
-            border-color: #4F46E5;
-            background: rgba(79, 70, 229, 0.3);
-            transform: scale(1.1);
-          }
-
-          .special-spot.disabled {
-            opacity: 0.3;
-            cursor: not-allowed;
-          }
-
-          .special-spot.disabled:hover {
-            transform: none;
-            border-color: rgba(255, 255, 255, 0.8);
-            background: rgba(255, 255, 255, 0.2);
           }
 
           /* 3x4 Grid for background 4 */
           .background-grid {
             position: absolute;
-            top: 15%;
-            left: 15%;
-            width: 70%;
-            height: 65%;
+            top: 37.2%;
+            left: 54%;
+            width: 105px;
+            height: 125px;
             display: none;
             grid-template-columns: repeat(3, 1fr);
             grid-template-rows: repeat(4, 1fr);
             gap: 8px;
-            padding: 15px;
-            background: rgba(0, 0, 0, 0.3);
-            border-radius: 12px;
-            border: 2px solid rgba(255, 255, 255, 0.2);
           }
 
           .grid-cell {
@@ -552,10 +499,10 @@ export async function GET(request, { params }) {
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 24px;
             font-weight: bold;
             color: white;
             position: relative;
+            cursor: pointer
           }
 
           .grid-cell:hover {
@@ -793,18 +740,16 @@ export async function GET(request, { params }) {
             }
           }
 
-        .key-image {
+          .key-image {
             position: absolute;
             bottom: 27.5%;
             right: 20.3%;
             width: 22px;
             height: 22px;
-            background-image: url('\${serverOrigin}/key.webp');
-            background-size: contain;
-            background-repeat: no-repeat;
-            background-position: center;
             display: none;
             z-index: 5;
+            cursor: pointer;
+            transition: all 0.3s ease;
             animation: bounce 2s infinite;
           }
 
@@ -822,8 +767,9 @@ export async function GET(request, { params }) {
         \`;
         document.head.appendChild(style);
 
+        
         // Function to update background and show/hide elements
-                function updateBackground() {
+        function updateBackground() {
           // Hide all background layers
           const allBackgrounds = document.querySelectorAll('.background-layer');
           allBackgrounds.forEach(bg => bg.classList.remove('active'));
@@ -841,6 +787,7 @@ export async function GET(request, { params }) {
           const returnSpot = document.querySelector('.return-spot');
           const navButtons = document.querySelectorAll('.navigation-arrows');
           const keyImage = document.querySelector('.key-image');
+          const specialSpot = document.querySelector('.special-spot');
           
           if (secretArea) {
             secretArea.style.display = currentBackground === 3 ? 'block' : 'none';
@@ -857,6 +804,11 @@ export async function GET(request, { params }) {
           // Show key image only in completed background 3
           if (keyImage) {
             keyImage.style.display = (currentBackground === 3 && background3Completed) ? 'block' : 'none';
+          }
+          
+          // Show special spot only in background 1
+          if (specialSpot) {
+            specialSpot.style.display = currentBackground === 1 ? 'block' : 'none';
           }
           
           // Hide navigation arrows in background 4
@@ -949,9 +901,6 @@ export async function GET(request, { params }) {
             
             <div class="game-content">
               <div class="game-area" id="game-area">
-                <div class="item item-1" style="top: 20%; left: 20%;"></div>
-                <div class="item item-2" style="top: 50%; left: 60%;"></div>
-                <div class="item item-3" style="top: 70%; left: 30%;"></div>
                 <div class="special-spot"></div>
                 <div class="secret-area" style="display: none;"></div>
                 <div class="return-spot" style="display: none;">←</div>
@@ -1051,6 +1000,28 @@ export async function GET(request, { params }) {
               img.style.zIndex = '-1';
             }
           });
+
+          // Set up the key image - replace the div with img element
+          const keyImageDiv = document.querySelector('.key-image');
+          if (keyImageDiv && preloadedImages.key) {
+            // Replace the div with the actual img element
+            const keyImg = preloadedImages.key.cloneNode();
+            keyImg.className = 'key-image';
+            keyImg.style.position = 'absolute';
+            keyImg.style.bottom = '27.5%';
+            keyImg.style.right = '20.3%';
+            keyImg.style.width = '22px';
+            keyImg.style.height = '22px';
+            keyImg.style.display = 'none';
+            keyImg.style.zIndex = '5';
+            keyImg.style.cursor = 'pointer';
+            keyImg.style.transition = 'all 0.3s ease';
+            keyImg.style.animation = 'bounce 2s infinite';
+            keyImg.style.objectFit = 'contain';
+            
+            // Replace the div with the img
+            keyImageDiv.parentNode.replaceChild(keyImg, keyImageDiv);
+          }
           
           // Now initialize the game
           initializeGame();
@@ -1062,7 +1033,6 @@ export async function GET(request, { params }) {
         // Wait for preloading to complete before initializing
         preloadBackgrounds()
           .then(() => {
-            console.log('All backgrounds preloaded');
             initializeGameAfterPreload();
             updateBackground();   // Show initial background
           })
@@ -1075,6 +1045,7 @@ export async function GET(request, { params }) {
 
         let correctSequence = []; // Will be dynamically generated
         let background3Completed = false;
+        let keyCollected = false; // Track if key is collected
 
         function generateSafeCode() {
           const firstDigit = Math.floor(Math.random() * 10).toString(); // Random 0-9
@@ -1091,7 +1062,6 @@ export async function GET(request, { params }) {
         function initializeGame() {
           const gameContainer = document.getElementById('escape-game-container');
           const closeButton = gameContainer.querySelector('.close-button');
-          const items = document.querySelectorAll('.item');
           const slots = document.querySelectorAll('.inventory-slot');
           const specialSpot = document.querySelector('.special-spot');
           const secretArea = document.querySelector('.secret-area');
@@ -1099,6 +1069,7 @@ export async function GET(request, { params }) {
           const gridCells = document.querySelectorAll('.grid-cell');
           const navLeft = gameContainer.querySelector('.nav-left');
           const navRight = gameContainer.querySelector('.nav-right');
+          const keyImage = document.querySelector('.key-image');
 
           // Grid interaction state
           let gridSequence = [];
@@ -1139,7 +1110,7 @@ export async function GET(request, { params }) {
           // Secret area click listener (background 3 to background 4)
           secretArea.onclick = (e) => {
             e.stopPropagation();
-            if (!gameActive) return;
+            if (!gameActive || background3Completed) return;      
             hasInteracted = true;
             if (currentBackground === 3) {
               currentBackground = 4;
@@ -1182,7 +1153,6 @@ export async function GET(request, { params }) {
                 const isCorrect = JSON.stringify(gridSequence) === JSON.stringify(correctSequence);
                 if (isCorrect && gridSequence.length === correctSequence.length) {
                   background3Completed = true;
-                  console.log('Correct sequence entered!');
                   
                   // Visual feedback for success
                   cell.style.background = 'rgba(16, 185, 129, 0.8)';
@@ -1191,8 +1161,6 @@ export async function GET(request, { params }) {
                     updateBackground();
                   }, 1000);
                 } else {
-                  // Wrong sequence
-                  console.log('Wrong sequence. Expected:', correctSequence, 'Got:', gridSequence);
                   gridSequence = [];
                   gridCells.forEach(c => c.classList.remove('activated'));
                 }
@@ -1207,29 +1175,57 @@ export async function GET(request, { params }) {
             };
           });
 
-          items.forEach(item => {
-            item.onclick = (e) => {
-              e.stopPropagation();
-              if (!gameActive) return; // Disable item collection before game starts
-              
-              hasInteracted = true;
-              if (!collectedItems.includes(item.className)) {
-                // Find first empty slot
-                const emptySlot = Array.from(slots).find(slot => !slot.classList.contains('filled'));
-                if (emptySlot) {
-                  emptySlot.classList.add('filled');
-                  emptySlot.style.background = window.getComputedStyle(item).backgroundColor;
-                  collectedItems.push(item.className);
-                  item.style.display = 'none';
+          // Key image click listener
+          function toggleInventorySlot(slot) {
+            // If the slot already contains a key (i.e., it's filled)
+            if (slot.classList.contains('filled')) {
+              // Remove the 'filled' and 'key-slot' classes to "un-collect" the key
+              slot.classList.remove('filled');
+              slot.classList.remove('key-slot');
+            } else {
+              // Otherwise, add the key to the inventory slot
+              slot.classList.add('filled');
+              slot.classList.add('key-slot');
+            }
+          }
 
-                  // Check if all items are collected
-                  if (collectedItems.length === 3) {
-                    // Don't automatically enable special spot - require grid sequence too
-                    console.log('All items collected! Now enter the code in background 4.');
-                  }
-                }
+          // Key image click event handler (key collection)
+          keyImage.onclick = (e) => {
+            e.stopPropagation();
+            if (!gameActive || keyCollected) return;
+
+            hasInteracted = true;
+
+            keyImage.remove();
+
+            // Find the first empty slot
+            const emptySlot = Array.from(slots).find(slot => !slot.classList.contains('filled'));
+            if (emptySlot) {
+              // Add the key to the inventory
+              emptySlot.classList.add('filled');
+              emptySlot.classList.add('key-slot');
+              emptySlot.classList.add('used-inventory');
+
+              // Clone the key image into the inventory slot
+              if (preloadedImages.key) {
+                const keyImg = preloadedImages.key.cloneNode();
+                keyImg.style.width = '90%';
+                keyImg.style.height = '90%';
+                keyImg.style.objectFit = 'contain';
+                emptySlot.appendChild(keyImg);
               }
-            };
+
+              // Mark the key as collected
+              keyCollected = true;
+              collectedItems.push('key');
+            }
+          };
+
+          // Add event listeners to inventory slots to allow toggling
+          slots.forEach(slot => {
+            slot.addEventListener('click', () => {
+              toggleInventorySlot(slot);  // Toggle the inventory slot when clicked
+            });
           });
 
           // Game completion handler
@@ -1237,10 +1233,10 @@ export async function GET(request, { params }) {
             e.stopPropagation();
             if (!gameActive || timerExpired || gameCompleted) return; // Prevent completion if time expired
             
-            // Check if all items collected and correct grid sequence entered
-            const correctGridSequence = JSON.stringify(gridSequence) === JSON.stringify(correctSequence);
+            // Check if key is collected and selected in inventory
+            const hasKeyInInventory = Array.from(slots).some(slot => slot.classList.contains('key-slot'));
             
-            if (collectedItems.length === 3 && background3Completed) {
+            if (background3Completed && keyCollected && hasKeyInInventory) {
               gameCompleted = true;
               
               // Clear timer
@@ -1318,19 +1314,12 @@ export async function GET(request, { params }) {
             } else {
               // Show specific hint messages
               let hintText = '';
-              if (collectedItems.length < 3) {
-                hintText = 'Collect all 3 items first! (' + collectedItems.length + '/3 collected)';
-              } else if (!correctGridSequence) {
-                if (gridSequence.length === 0) {
-                  hintText = 'Enter the safe code in background 4!';
-                } else {
-                  hintText = 'Wrong code! Try again in background 4.';
-                  // Reset the grid
-                  gridSequence = [];
-                  gridCells.forEach(cell => {
-                    cell.classList.remove('activated');
-                  });
-                }
+              if (!background3Completed) {
+                hintText = 'I need a key to leave.';
+              } else if (!keyCollected) {
+                hintText = 'Collect the key from the safe first!';
+              } else if (!hasKeyInInventory) {
+                hintText = 'Make sure the key is selected in your inventory!';
               }
               
               const hintMessage = document.createElement('div');
