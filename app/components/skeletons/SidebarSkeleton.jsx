@@ -27,11 +27,11 @@ export default function SidebarSkeleton() {
       >
         <div className="flex flex-col h-full">
           {/* Header */}
-          <div className="flex items-center justify-between p-3 max-sm:p-2 border-b border-[var(--primary-border-color)]">
+          <div className="flex items-center justify-between p-3 max-sm:py-3.5 max-sm:px-1.5 border-b border-[var(--primary-border-color)]">
             {isExpanded && (
               <div className="w-6 h-6 max-sm:w-5 max-sm:h-5 m-2 max-sm:m-1 bg-[var(--sidebar-skeleton-bg)] rounded animate-pulse" />
             )}
-            <div className="w-6 h-6 max-sm:w-5 max-sm:h-5 m-2 max-sm:m-1 bg-[var(--sidebar-skeleton-bg)] rounded animate-pulse" />
+            <div className="w-6 h-6 m-2 max-sm:m-1.5 bg-[var(--sidebar-skeleton-bg)] rounded animate-pulse" />
           </div>
 
           {/* Nav items */}

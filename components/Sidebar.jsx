@@ -149,11 +149,11 @@ export default function Sidebar() {
           <div className="flex items-center justify-between p-3 max-sm:py-3.5 max-sm:px-1.5 border-b border-[var(--primary-border-color)]">
             {isExpanded && (
               <Image
-                src="/logo.svg"
+                src="/logo.webp"
                 alt="Logo"
-                width={24}
-                height={24}
-                className="object-contain max-sm:w-5 max-sm:h-5"
+                width={130}
+                height={35}
+                className="object-contain ml-2"
                 style={{
                   filter: `
                     brightness(var(--icons-brightness))
@@ -191,7 +191,7 @@ export default function Sidebar() {
             </button>
           </div>
 
-          <nav className="flex-1 overflow-hidden p-4 max-sm:p-2">
+          <nav className="flex-1 overflow-y-auto p-4 max-sm:p-2">
             <ul className="space-y-2 max-sm:space-y-1">
               {menuItems.map((item, index) =>
                 item.type === "divider" ? (
@@ -240,7 +240,7 @@ export default function Sidebar() {
           </nav>
 
           {/* Bottom Actions */}
-          <div className="mt-auto p-4 border-t border-[var(--primary-border-color)]">
+          <div className="mt-auto p-4 max-sm:p-2 border-t border-[var(--primary-border-color)]">
             <div className="space-y-2">
               <Link
                 href="/settings"
@@ -299,7 +299,7 @@ export default function Sidebar() {
           </div>
 
           {/* User Profile Section */}
-          <div className="p-4 border-t border-[var(--primary-border-color)]">
+          <div className="p-4 max-sm:p-2 border-t border-[var(--primary-border-color)]">
             {session?.user && (
               <div className="flex items-center gap-3 min-h-[36px]">
                 {session.user.image && (

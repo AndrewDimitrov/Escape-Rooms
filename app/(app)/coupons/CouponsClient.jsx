@@ -635,7 +635,7 @@ export default function CouponsClient({ project }) {
 
       {/* Content */}
       <main className="max-w-7xl mx-auto px-4 max-[350px]:px-2 py-8">
-        <div className="bg-[var(--secondary-bg)] border border-[var(--primary-border-color)] rounded-lg p-6 max-sm:p-3 max-[350px]:!p-1.5 transition-all">
+        <div className="bg-[var(--secondary-bg)] border border-[var(--primary-border-color)] rounded-lg p-6 max-[1050px]:p-3 max-sm:p-3  max-[350px]:!p-1.5 transition-all">
           {/* Search and Actions */}
           <div className="mb-6 space-y-4">
             {/* First row: Coupon count and search */}
@@ -688,7 +688,7 @@ export default function CouponsClient({ project }) {
                   className="px-2 py-2 text-sm font-medium bg-[var(--success-bg)] text-[var(--success-text)] rounded-lg hover:opacity-90 transition-all flex items-center shadow-sm border border-[var(--success-text)]/20 cursor-pointer"
                 >
                   <Image
-                    src="/undo.svg"
+                    src="/coupons/undo.svg"
                     alt="Mark Unused"
                     width={16}
                     height={16}
@@ -703,7 +703,7 @@ export default function CouponsClient({ project }) {
                     className="px-2 py-2 text-sm font-medium bg-[var(--component-bg)] text-[var(--contrast-color)] rounded-lg hover:bg-[var(--secondary-bg)] transition-all flex items-center shadow-sm border border-[var(--primary-border-color)] cursor-pointer"
                   >
                     <Image
-                      src="/used.svg"
+                      src="/coupons/used.svg"
                       alt="Mark Used"
                       width={16}
                       height={16}
@@ -782,7 +782,7 @@ export default function CouponsClient({ project }) {
           </div>
 
           {/* Table and Pagination */}
-          <div className="bg-[var(--statCard-tooltip)]  rounded-xl border border-[var(--primary-border-color)] shadow-sm overflow-hidden">
+          <div className="bg-[var(--statCard-tooltip)] rounded-xl border border-[var(--primary-border-color)] shadow-sm overflow-hidden">
             {displayCoupons.length > 0 ? (
               <>
                 {isLoading ? (
@@ -958,7 +958,7 @@ export default function CouponsClient({ project }) {
                                               className="w-full text-left px-3 py-2 text-sm rounded-t-md cursor-pointer text-[var(--contrast-color)] hover:bg-[var(--component-bg)] flex items-center"
                                             >
                                               <Image
-                                                src="/used.svg"
+                                                src="/coupons/used.svg"
                                                 alt="Used Icon"
                                                 width={16}
                                                 height={16}
@@ -975,7 +975,7 @@ export default function CouponsClient({ project }) {
                                               className="w-full text-left px-3 py-2 text-sm rounded-t-md cursor-pointer text-[var(--contrast-color)] hover:bg-[var(--component-bg)] flex items-center"
                                             >
                                               <Image
-                                                src="/undo.svg"
+                                                src="/coupons/undo.svg"
                                                 alt="Revert Icon"
                                                 width={16}
                                                 height={16}
