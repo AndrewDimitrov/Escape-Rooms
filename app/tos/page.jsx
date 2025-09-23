@@ -45,21 +45,21 @@ export default function TermsOfService() {
       title: "1. Introduction",
       icon: <FileText className="w-5 h-5" />,
       content:
-        "By using [Your SaaS Name] you confirm your acceptance of, and agree to be bound by these terms and conditions. ",
+        "By using EscapeBoost you confirm your acceptance of, and agree to be bound by these terms and conditions. ",
     },
     {
       id: "agreement",
       title: "2. Agreement to Terms and Conditions",
       icon: <Scale className="w-5 h-5" />,
       content:
-        "This Agreement takes effect on the date on which you first use the [Your SaaS Name] application. By accessing or using our service, you acknowledge that you have read, understood, and agree to be bound by these terms.",
+        "This Agreement takes effect on the date on which you first use the EscapeBoost application. By accessing or using our service, you acknowledge that you have read, understood, and agree to be bound by these terms.",
     },
     {
       id: "license",
       title: "3. License",
       icon: <Shield className="w-5 h-5" />,
       content:
-        "You are granted a non-exclusive, non-transferable, limited license to use the [Your SaaS Name] software and services solely for your business purposes. You may not copy, distribute, sell, or lease any part of the software. This license is revocable and may be terminated at any time for violation of these terms.",
+        "You are granted a non-exclusive, non-transferable, limited license to use the EscapeBoost software and services solely for your business purposes. You may not copy, distribute, sell, or lease any part of the software. This license is revocable and may be terminated at any time for violation of these terms.",
     },
     {
       id: "data-handling",
@@ -157,7 +157,7 @@ export default function TermsOfService() {
         </div>
 
         <p className="text-sm text-[var(--contrast-color)] font-medium mt-6">
-          Last Updated: January 15, 2025
+          Last Updated: September 21, 2025
         </p>
 
         {/* Footer */}

@@ -27,8 +27,6 @@ export default function StatCard({
 }) {
   const [isHovering, setIsHovering] = useState(false);
 
-  console.log(stats);
-
   // Get timezone from project settings, fallback to UTC
   const timezone = project?.settings?.timezone || "UTC";
 

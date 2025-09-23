@@ -30,7 +30,7 @@ const ThemeToggle = ({ currentTheme, onThemeChange }) => {
           onClick={() => onThemeChange(value)}
           className={`flex items-center space-x-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 min-w-0 flex-1 justify-center sm:justify-start cursor-pointer ${
             currentTheme === value
-              ? "bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-md shadow-blue-500/20 transform scale-[1.02]"
+              ? "bg-gradient-to-r from-blue-500 to-blue-600 text-[var(--contrast-color)] shadow-md shadow-blue-500/20 transform scale-[1.02]"
               : "text-[var(--secondary-text)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-bg)] hover:scale-[1.01]"
           }`}
         >
@@ -96,14 +96,14 @@ const NameChangeSection = ({ session }) => {
 
   return (
     <div className="bg-[var(--secondary-bg)] rounded-2xl shadow-xl border border-[var(--primary-border-color)]/50 mb-8 overflow-hidden">
-      <div className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900 dark:to-indigo-900/40 px-6 py-4 border-b border-[var(--primary-border-color)]/25">
-        <h2 className="text-xl font-bold text-white flex items-center gap-3">
+      <div className="profile-gradient px-6 py-4 border-b border-[var(--primary-border-color)]/25">
+        <h2 className="text-xl font-bold text-[var(--contrast-color)] flex items-center gap-3">
           <div className="p-2 bg-blue-500/10 rounded-lg">
-            <User size={20} className="text-blue-600 dark:text-blue-400" />
+            <User size={20} className="text-[var(--profile-icon)]" />
           </div>
           Profile Information
         </h2>
-        <p className="text-sm text-white mt-1">
+        <p className="text-sm text-[var(--contrast-color)] mt-1">
           Manage your display name and profile settings
         </p>
       </div>
@@ -124,7 +124,7 @@ const NameChangeSection = ({ session }) => {
                 </div>
                 <button
                   onClick={() => setIsEditing(true)}
-                  className="px-6 py-3 text-sm font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-500/10 hover:bg-blue-100 dark:hover:bg-blue-500/20 border border-blue-200 dark:border-blue-500/20 hover:border-blue-300 dark:hover:border-blue-500/30 rounded-xl transition-all duration-200 flex items-center gap-2 justify-center group cursor-pointer"
+                  className="px-6 py-3 text-sm font-semibold text-[var(--profile-button-text)] bg-[var(--profile-button-bg)] hover:bg-[var(--profile-button-hover)] border border-[var(--profile-button-border)] hover:border-[var(--profile-button-border-hover)] rounded-xl transition-all duration-200 flex items-center gap-2 justify-center group cursor-pointer"
                 >
                   <User
                     size={16}
@@ -152,7 +152,7 @@ const NameChangeSection = ({ session }) => {
                   <button
                     onClick={handleSave}
                     disabled={loading}
-                    className="flex-1 sm:flex-none px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 disabled:opacity-50 disabled:cursor-not-allowed rounded-xl transition-all duration-200 flex items-center gap-2 justify-center shadow-md hover:shadow-lg transform hover:scale-[1.02] disabled:transform-none cursor-pointer"
+                    className="flex-1 sm:flex-none px-6 py-3 text-sm font-semibold text-[var(--contrast-color)] bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 disabled:opacity-50 disabled:cursor-not-allowed rounded-xl transition-all duration-200 flex items-center gap-2 justify-center shadow-md hover:shadow-lg transform hover:scale-[1.02] disabled:transform-none cursor-pointer"
                   >
                     <Save size={16} />
                     {loading ? "Saving..." : "Save Changes"}
@@ -174,8 +174,8 @@ const NameChangeSection = ({ session }) => {
             <div
               className={`p-4 rounded-xl text-sm font-medium border transition-all duration-300 ${
                 message.includes("successfully")
-                  ? "bg-[var(--success-bg)] text-[var(--success-text)] border-green-200 dark:border-green-500/20"
-                  : "bg-[var(--danger-bg)] text-[var(--danger-text)] border-red-200 dark:border-red-500/20"
+                  ? "bg-[var(--success-bg)] text-[var(--success-text)] border-[var(--success-border)]"
+                  : "bg-[var(--danger-bg)] text-[var(--danger-text)] border-[var(--danger-border)]"
               }`}
             >
               <div className="flex items-center gap-2">
@@ -223,17 +223,17 @@ export default function SettingsClient({ session }) {
           <NameChangeSection session={session} />
           {/* Theme Settings */}
           <div className="bg-[var(--secondary-bg)] rounded-2xl shadow-xl border border-[var(--primary-border-color)]/50 overflow-hidden">
-            <div className="bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900 dark:to-pink-900/40 px-6 py-4 border-b border-[var(--primary-border-color)]/25">
-              <h2 className="text-xl font-bold text-white flex items-center gap-3">
+            <div className="appearance-gradient px-6 py-4 border-b border-[var(--primary-border-color)]/25">
+              <h2 className="text-xl font-bold text-[var(--contrast-color)] flex items-center gap-3">
                 <div className="p-2 bg-purple-500/10 rounded-lg">
                   <Palette
                     size={20}
-                    className="text-purple-600 dark:text-purple-400"
+                    className="text-[var(--appearance-icon)]"
                   />
                 </div>
                 Appearance
               </h2>
-              <p className="text-sm text-white mt-1">
+              <p className="text-sm text-[var(--contrast-color)] mt-1">
                 Choose how the interface looks and feels
               </p>
             </div>
@@ -252,8 +252,8 @@ export default function SettingsClient({ session }) {
           </div>
           {/* Account Actions */}
           <div className="bg-[var(--secondary-bg)] rounded-2xl shadow-xl border border-[var(--primary-border-color)]/50 overflow-hidden">
-            <div className="bg-gradient-to-r from-red-50 to-orange-50 dark:from-red-900 dark:to-orange-900/40 px-6 py-4 border-b border-[var(--primary-border-color)]/25">
-              <h2 className="text-xl font-bold text-white flex items-center gap-3">
+            <div className="account-gradient px-6 py-4 border-b border-[var(--primary-border-color)]/25">
+              <h2 className="text-xl font-bold text-[var(--contrast-color)] flex items-center gap-3">
                 <div className="p-2 bg-red-500/10 rounded-lg">
                   <LogOut
                     size={20}
@@ -262,7 +262,7 @@ export default function SettingsClient({ session }) {
                 </div>
                 Account Actions
               </h2>
-              <p className="text-sm text-white mt-1">
+              <p className="text-sm text-[var(--contrast-color)] mt-1">
                 Manage your account and session
               </p>
             </div>
@@ -270,7 +270,7 @@ export default function SettingsClient({ session }) {
             <div className="p-6">
               <button
                 onClick={() => signOut()}
-                className="px-6 py-3 text-sm font-semibold text-red-800 dark:text-red-500 bg-red-200 dark:bg-red-500/20 hover:bg-red-300 dark:hover:bg-red-500/30 border border-red-400 dark:border-red-500/30 hover:border-red-400 dark:hover:border-red-500/40 rounded-xl transition-all duration-200 flex items-center gap-2 group cursor-pointer"
+                className="px-6 py-3 text-sm font-semibold text-[var(--signout-text)] bg-[var(--signout-bg)] hover:bg-[var(--signout-hover)] border border-[var(--signout-border)] hover:border-[var(--signout-border-hover)] rounded-xl transition-all duration-200 flex items-center gap-2 group cursor-pointer"
               >
                 <LogOut
                   size={16}

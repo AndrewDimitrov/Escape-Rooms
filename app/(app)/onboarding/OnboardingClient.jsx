@@ -45,7 +45,6 @@ export default function OnboardingClient({ user }) {
           const project = data.project;
 
           // If user has completed onboarding and we have a project, set edit mode
-          console.log(project);
           if (project) {
             setProjectId(project._id || project.id);
             setHasExistingProject(true);
@@ -402,8 +401,6 @@ export default function OnboardingClient({ user }) {
         settings,
       };
 
-      console.log("Submitting data:", formattedData); // Debug log
-
       if (hasExistingProject && projectId) {
         // Update existing project
         const projectResponse = await fetch(`/api/projects/${projectId}`, {
@@ -418,7 +415,6 @@ export default function OnboardingClient({ user }) {
         }
 
         const projectResponseData = await projectResponse.json();
-        console.log("Project updated:", projectResponseData);
 
         // Update embed script if token exists
         const project = projectResponseData.project;
@@ -443,12 +439,10 @@ export default function OnboardingClient({ user }) {
         }
 
         const projectResponseData = await projectResponse.json();
-        console.log("Project created:", projectResponseData);
 
         // Extract the actual project data from the response
         const project = projectResponseData.project;
         const currentProjectId = project._id || project.id;
-        console.log("Using project ID:", currentProjectId);
 
         // Create initial statistics only for new projects
         const statsResponse = await fetch(
@@ -471,8 +465,6 @@ export default function OnboardingClient({ user }) {
             statsError.error || "Failed to initialize statistics"
           );
         }
-
-        console.log("Statistics initialized successfully");
 
         // Generate embed script for new projects
         const embedResponse = await fetch("/api/embed", {

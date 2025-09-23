@@ -13,6 +13,7 @@ export const getInitialTheme = () => {
     ? "dark"
     : "light";
   localStorage.setItem(STORAGE_KEYS.THEME, "system");
+
   return "system";
 };
 
@@ -39,6 +40,7 @@ export const setTheme = (theme) => {
     });
   }, 0);
 };
+
 export const checkFirstVisit = () => {
   if (typeof window === "undefined") return false;
 

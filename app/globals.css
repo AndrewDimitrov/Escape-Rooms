@@ -58,6 +58,38 @@
   --danger-text: rgb(239, 68, 68);
   --warning-bg: rgba(234, 179, 8, 0.1);
   --warning-text: rgb(234, 179, 8);
+
+  --profile-header-bg: linear-gradient(
+    to right,
+    rgb(239 246 255),
+    rgb(238 242 255)
+  );
+  --profile-icon: #2563eb;
+  --profile-button-text: #2563eb;
+  --profile-button-bg: rgb(239 246 255);
+  --profile-button-hover: rgb(219 234 254);
+  --profile-button-border: rgb(191 219 254);
+  --profile-button-border-hover: rgb(147 197 253);
+
+  --appearance-header-bg: linear-gradient(
+    to right,
+    rgb(250 245 255),
+    rgb(253 244 255)
+  );
+  --appearance-icon: #9333ea;
+
+  --account-header-bg: linear-gradient(
+    to right,
+    rgb(254 242 242),
+    rgb(255 247 237)
+  );
+  --signout-text: #991b1b;
+  --signout-bg: rgb(254 226 226);
+  --signout-hover: rgb(254 202 202);
+  --signout-border: rgb(252 165 165);
+  --signout-border-hover: rgb(248 113 113);
+
+  --logout-icon: #dc2626;
 }
 
 /* Dark theme variables */
@@ -108,6 +140,38 @@
   --copy-text: #dbeafe;
   --copy-text-hover: #bfdbfe;
   --copy-bg: #1d4ed8;
+
+  --profile-header-bg: linear-gradient(
+    to right,
+    rgb(30 58 138),
+    rgba(49 46 129 / 0.4)
+  );
+  --profile-icon: #60a5fa;
+  --profile-button-text: #60a5fa;
+  --profile-button-bg: rgba(37 99 235 / 0.1);
+  --profile-button-hover: rgba(37 99 235 / 0.2);
+  --profile-button-border: rgba(37 99 235 / 0.2);
+  --profile-button-border-hover: rgba(37 99 235 / 0.3);
+
+  --appearance-header-bg: linear-gradient(
+    to right,
+    rgb(88 28 135),
+    rgba(112 26 117 / 0.4)
+  );
+  --appearance-icon: #c084fc;
+
+  --account-header-bg: linear-gradient(
+    to right,
+    rgb(127 29 29),
+    rgba(154 52 18 / 0.4)
+  );
+  --signout-text: #ef4444;
+  --signout-bg: rgba(239 68 68 / 0.2);
+  --signout-hover: rgba(239 68 68 / 0.3);
+  --signout-border: rgba(239 68 68 / 0.3);
+  --signout-border-hover: rgba(239 68 68 / 0.4);
+
+  --logout-icon: #ef4444;
 }
 
 .checkboxButton:checked {
@@ -166,4 +230,29 @@ html.loading * {
     zoom: 1.1 !important;
     height: 100%;
   }
+}
+
+/* Gradient Classes */
+.profile-gradient {
+  background: linear-gradient(to right, rgb(239 246 255), rgb(238 242 255));
+}
+
+.appearance-gradient {
+  background: linear-gradient(to right, rgb(250 245 255), rgb(253 244 255));
+}
+
+.account-gradient {
+  background: linear-gradient(to right, rgb(254 242 242), rgb(255 247 237));
+}
+
+[data-theme="dark"] .profile-gradient {
+  background: linear-gradient(to right, rgb(30 58 138), rgba(49 46 129 / 0.4));
+}
+
+[data-theme="dark"] .appearance-gradient {
+  background: linear-gradient(to right, rgb(88 28 135), rgba(112 26 117 / 0.4));
+}
+
+[data-theme="dark"] .account-gradient {
+  background: linear-gradient(to right, rgb(127 29 29), rgba(154 52 18 / 0.4));
 }

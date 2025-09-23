@@ -53,8 +53,10 @@ export async function GET(request, { params }) {
             { id: 'background2', url: \`\${serverOrigin}/background2.webp\` },
             { id: 'background3', url: \`\${serverOrigin}/background3.webp\` },
             { id: 'background4', url: \`\${serverOrigin}/background4.webp\` },
+            { id: 'background5', url: \`\${serverOrigin}/background5.webp\` },
             { id: 'background3Completed', url: \`\${serverOrigin}/background3Completed.webp\` },
-            { id: 'key', url: \`\${serverOrigin}/key.webp\` }
+            { id: 'key', url: \`\${serverOrigin}/key.webp\` },
+            { id: 'arrow', url: \`\${serverOrigin}/arrow.webp\` }
           ];
 
           const promises = backgrounds.map(bg => new Promise((resolve, reject) => {
@@ -92,7 +94,7 @@ export async function GET(request, { params }) {
         let dataSent = false;
         let currentBackground = 1; // Current background page (1, 2, 3, or 4)
         let gameActive = false; // Game timer active
-        let timeRemaining = 60; // 1 minute
+        let timeRemaining = 55; // 1 minute
         let gameTimer = null;
         let timerExpired = false;
 
@@ -172,11 +174,11 @@ export async function GET(request, { params }) {
           const timerElement = document.getElementById('game-timer');
           if (timerElement) {
             timerElement.textContent = formatTime(timeRemaining);
-            if (timeRemaining <= 20) {
+            if (timeRemaining <= 15) {
               timerElement.style.background = 'linear-gradient(135deg, rgba(239, 68, 68, 0.9), rgba(220, 38, 38, 0.9))';
               timerElement.style.color = 'white';
               timerElement.style.borderColor = 'rgba(239, 68, 68, 0.5)';
-            } else if (timeRemaining <= 40) {
+            } else if (timeRemaining <= 35) {
               timerElement.style.background = 'linear-gradient(135deg, rgba(245, 158, 11, 0.9), rgba(217, 119, 6, 0.9))';
               timerElement.style.color = 'white';
               timerElement.style.borderColor = 'rgba(245, 158, 11, 0.5)';
@@ -284,8 +286,8 @@ export async function GET(request, { params }) {
           /* Calculate dimensions based on viewport */
           @media (min-width: 768px) {
             #escape-game-container {
-              height: min(75vh, 85vw);
-              width: min(75vh, 85vw);
+              height: min(85vh, 85vw);
+              width: min(85vh, 85vw);
             }
           }
 
@@ -316,7 +318,7 @@ export async function GET(request, { params }) {
             align-items: center;
             padding: 20px;
             position: relative;
-            z-index: 10;
+            z-index: 99999;
           }
 
           .game-timer {
@@ -539,7 +541,7 @@ export async function GET(request, { params }) {
           }
 
           /* Return spot for background 4 */
-          .return-spot {
+          .return-spot, .return-spot-fridge {
             position: absolute;
             top: 20px;
             left: 20px;
@@ -558,19 +560,28 @@ export async function GET(request, { params }) {
             z-index: 15;
           }
 
-          .return-spot:hover {
+          .return-spot:hove, .return-spot-fridge:hover {
             background: rgba(220, 38, 38, 1);
             transform: scale(1.1);
             box-shadow: 0 4px 8px rgba(239, 68, 68, 0.4);
           }
 
-          /* Transparent clickable area for background 3 */
           .secret-area {
             position: absolute;
             top: 64%;
             left: 73.5%;
             width: 40px;
             height: 35px;
+            background: transparent;
+            cursor: pointer;
+          }
+
+          .secret-area-fridge {
+            position: absolute;
+            top: 38.2%;
+            left: 83%;
+            width: 42px;
+            height: 42px;
             background: transparent;
             cursor: pointer;
           }
@@ -605,34 +616,40 @@ export async function GET(request, { params }) {
 
           .navigation-arrows {
             position: absolute;
-            top: 50%;
-            transform: translateY(-50%);
-            background: linear-gradient(135deg, rgba(79, 70, 229, 0.9), rgba(99, 102, 241, 0.9));
-            border: none;
-            color: white;
-            font-size: 24px;
-            font-weight: bold;
-            cursor: pointer;
+            top: 70%;
             width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 10;
+            cursor: pointer;
             transition: all 0.3s ease;
-            box-shadow: 0 4px 8px rgba(79, 70, 229, 0.3);
-            border: 1px solid rgba(255, 255, 255, 0.2);
           }
 
           .navigation-arrows:hover {
-            background: linear-gradient(135deg, rgba(99, 102, 241, 1), rgba(79, 70, 229, 1));
             transform: translateY(-50%) scale(1.15);
-            box-shadow: 0 6px 12px rgba(79, 70, 229, 0.5);
           }
 
           .navigation-arrows:active {
             transform: translateY(-50%) scale(1.05);
+          }
+
+          .navigation-arrows {
+            opacity: 0.95;
+            transition: opacity 0.3s ease, transform 0.2s ease;
+          }
+
+          .nav-left:hover {
+            transform: scale(1.1) rotateY(0deg) !important;
+          }
+
+          .nav-right:hover {
+            transform: scale(1.1) rotateY(180deg) !important; /* No rotation on the right arrow */
+          }
+
+          .nav-left, .nav-right {
+            position: absolute;
+            z-index: 5;
+            cursor: pointer;
+            width: 70px;
+            object-fit: contain;
+            transition: transform 0.2s ease;
           }
 
           .nav-left {
@@ -641,6 +658,14 @@ export async function GET(request, { params }) {
 
           .nav-right {
             right: 20px;
+          }
+
+          .nav-left:hover, .nav-right:hover {
+            transform: scale(1.1);
+          }
+
+          .nav-left:active, .nav-right:active {
+            transform: scale(0.95);
           }
 
           @media (max-width: 767px) {
@@ -659,70 +684,73 @@ export async function GET(request, { params }) {
             }
           }
 
+          .intro-message-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 99998;
+          }
+
           .intro-message {
             position: absolute;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            background: rgba(255, 255, 255, 0.98);
-            backdrop-filter: blur(10px);
-            padding: 40px;
-            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.95); /* Subtle background */
+            backdrop-filter: blur(8px); /* Lighter blur effect */
+            padding: 20px 24px;
+            border-radius: 16px;
             text-align: center;
-            border: 1px solid rgba(79, 70, 229, 0.2);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
-            z-index: 20;
-            max-width: 85%;
-            color: #1a1a1b;
+            border: 1px solid rgba(79, 70, 229, 0.1); 
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+            z-index: 99999;
+            width: 60%;
+            color: #333;
           }
 
           .intro-message h3 {
-            margin-top: 0;
-            color: #4F46E5;
-            font-size: 24px;
+            margin: 0;
+            color: #363636;
+            font-size: 20px;
             font-weight: 700;
-            margin-bottom: 15px;
+            margin-bottom: 10px;
           }
 
-          .intro-message p {
-            margin: 15px 0;
-            color: #374151;
-            font-size: 16px;
-            line-height: 1.5;
-          }
-
-          .intro-message .discount-info {
-            background: linear-gradient(135deg, rgba(79, 70, 229, 0.1), rgba(99, 102, 241, 0.1));
-            color: #4F46E5;
+          .discount-info {
+            font-size: 20px;
             font-weight: 600;
-            padding: 12px 20px;
-            border-radius: 12px;
-            margin: 20px 0;
-            border: 1px solid rgba(79, 70, 229, 0.2);
+            color: black;
+          }
+
+          .discount-info p {
+            margin-top: 0px;
           }
 
           .start-game-button {
-            background: linear-gradient(135deg, #4F46E5, #7C3AED);
-            border: none;
+            background: #F59E0B;
             color: white;
-            padding: 15px 30px;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: 600;
+            font-size: 18px;
+            font-weight: 800;
+            width: 100%;
+            padding: 10px 0;
+            border: none;
+            border-radius: 6px;
+            box-shadow: 0 6px #cd8500;
+            transition: all 0.2s ease;
             cursor: pointer;
-            transition: all 0.3s ease;
-            margin-top: 20px;
-            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
           }
 
           .start-game-button:hover {
-            background: linear-gradient(135deg, #7C3AED, #6366F1);
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.4);
+            transform: translateY(4px);
+            box-shadow: 0 2px #cd8500;
           }
 
           .start-game-button:active {
-            transform: translateY(0);
+            transform: translateY(6px);
+            box-shadow: 0 0 #cd8500;
           }
 
           @media (max-width: 767px) {
@@ -783,14 +811,20 @@ export async function GET(request, { params }) {
           
           // Show/hide elements based on current background
           const secretArea = document.querySelector('.secret-area');
+          const secretAreaFridge = document.querySelector('.secret-area-fridge');
           const backgroundGrid = document.querySelector('.background-grid');
           const returnSpot = document.querySelector('.return-spot');
           const navButtons = document.querySelectorAll('.navigation-arrows');
           const keyImage = document.querySelector('.key-image');
           const specialSpot = document.querySelector('.special-spot');
+          const returnSpotFridge = document.querySelector('.return-spot-fridge');
           
           if (secretArea) {
             secretArea.style.display = currentBackground === 3 ? 'block' : 'none';
+          }
+
+          if (secretAreaFridge) {
+            secretAreaFridge.style.display = currentBackground === 2 ? 'block' : 'none';
           }
           
           if (backgroundGrid) {
@@ -799,6 +833,10 @@ export async function GET(request, { params }) {
           
           if (returnSpot) {
             returnSpot.style.display = currentBackground === 4 ? 'flex' : 'none';
+          }
+
+          if (returnSpotFridge) {
+            returnSpotFridge.style.display = currentBackground === 5 ? 'flex' : 'none';
           }
           
           // Show key image only in completed background 3
@@ -811,9 +849,9 @@ export async function GET(request, { params }) {
             specialSpot.style.display = currentBackground === 1 ? 'block' : 'none';
           }
           
-          // Hide navigation arrows in background 4
+          // Hide navigation arrows in background 4 and 5
           navButtons.forEach(btn => {
-            if (currentBackground === 4) {
+            if (currentBackground === 4 || currentBackground === 5) {
               btn.style.display = 'none';
             } else {
               btn.style.display = 'flex';
@@ -855,8 +893,10 @@ export async function GET(request, { params }) {
           
           // Remove intro message
           const introMessage = document.querySelector('.intro-message');
+          const introMessageOverlay = document.querySelector('.intro-message-overlay')
           if (introMessage) {
             introMessage.remove();
+            introMessageOverlay.remove();
           }
           
           // Enable navigation arrows
@@ -880,30 +920,36 @@ export async function GET(request, { params }) {
             <div class="background-layer" id="background-3"></div>
             <div class="background-layer" id="background-3-completed"></div>
             <div class="background-layer" id="background-4"></div>
+            <div class="background-layer" id="background-5"></div>
             
             <div class="game-header">
-              <div class="game-timer" id="game-timer">1:00</div>
+              <div class="game-timer" id="game-timer">0:55</div>
               <button class="close-button">&times;</button>
             </div>
             
-            <button class="navigation-arrows nav-left" style="opacity: 0.3; pointer-events: none;">‹</button>
-            <button class="navigation-arrows nav-right" style="opacity: 0.3; pointer-events: none;">›</button>
+            <button class="navigation-arrows nav-left"></button>
+            <button class="navigation-arrows nav-right"></button>
             
+            <div class="intro-message-overlay"></div>
             <div class="intro-message">
-              <h3>🏠 Escape the House Challenge</h3>
-              <p>You forgot where you put your key, but luckily you have a reserve one inside the safe.</p>
+              <h3>You’re locked in the house!</h3>
               <div class="discount-info">
-                Win a \${discountValue}\${discountType === "fixed" ? "$" : "%"} discount!
+                Escape within <span style="display: inline-block; margin-left: 0.3em; padding: 0.1em 0.2em; background-color: #F59E0B; color: white; font-weight: 700; font-size: 19px; border-radius: 4px;">0:55</span>
+                <p>to unlock 
+                  <span style="font-weight: 700; color: #16A34A; text-decoration: underline wavy #16A34A;">
+                    \${discountValue}\${discountType === "fixed" ? "$" : "%"}</span> discount.
+                </p>
               </div>
-              <p style="color: #6B7280; font-size: 14px;">What was the code again? You have 60 seconds to escape...</p>
-              <button class="start-game-button" onclick="window.startEscapeGame()">🎮 Start Your Escape</button>
+              <button class="start-game-button" onclick="window.startEscapeGame()">Start Game</button>
             </div>
             
             <div class="game-content">
               <div class="game-area" id="game-area">
                 <div class="special-spot"></div>
                 <div class="secret-area" style="display: none;"></div>
+                <div class="secret-area-fridge" style="display: none;"></div>
                 <div class="return-spot" style="display: none;">←</div>
+                <div class="return-spot-fridge" style="display: none;">←</div>
                 <div class="background-grid" style="display: none;">
                   <div class="grid-cell" data-cell="1">1</div>
                   <div class="grid-cell" data-cell="2">2</div>
@@ -979,6 +1025,7 @@ export async function GET(request, { params }) {
           const bg3 = document.getElementById('background-3');
           const bg3Completed = document.getElementById('background-3-completed');
           const bg4 = document.getElementById('background-4');
+          const bg5 = document.getElementById('background-5');
           
           // Append the preloaded images directly as background
           bg1.appendChild(preloadedImages.background1.cloneNode());
@@ -986,9 +1033,10 @@ export async function GET(request, { params }) {
           bg3.appendChild(preloadedImages.background3.cloneNode());
           bg3Completed.appendChild(preloadedImages.background3Completed.cloneNode());
           bg4.appendChild(preloadedImages.background4.cloneNode());
+          bg5.appendChild(preloadedImages.background5.cloneNode());
           
           // Style the images to cover the full background
-          [bg1, bg2, bg3, bg3Completed, bg4].forEach(bgDiv => {
+          [bg1, bg2, bg3, bg3Completed, bg4, bg5].forEach(bgDiv => {
             const img = bgDiv.querySelector('img');
             if (img) {
               img.style.width = '100%';
@@ -1022,6 +1070,31 @@ export async function GET(request, { params }) {
             // Replace the div with the img
             keyImageDiv.parentNode.replaceChild(keyImg, keyImageDiv);
           }
+
+          const leftArrowButton = document.querySelector('.nav-left');
+          const rightArrowButton = document.querySelector('.nav-right');
+
+          if (leftArrowButton && rightArrowButton && preloadedImages.arrow) {
+            // Create the arrow image and clone the preloaded image
+            const arrowImg = preloadedImages.arrow.cloneNode();
+            arrowImg.className = 'navigation-arrows';
+
+            // Replace the left arrow button with the left arrow image
+            const leftArrowImg = arrowImg.cloneNode();
+            leftArrowImg.classList.add('nav-left');
+            leftArrowImg.style.left = '20px'; // Position to the left
+            leftArrowButton.parentNode.replaceChild(leftArrowImg, leftArrowButton);
+            
+            // Replace the right arrow button with the right arrow image and flip it
+            const rightArrowImg = arrowImg.cloneNode();
+            rightArrowImg.classList.add('nav-right');
+            rightArrowImg.style.right = '20px'; // Position to the right
+            
+            // Apply rotation and flip using CSS transformations
+            rightArrowImg.style.transform = 'rotateY(-180deg)';
+            
+            rightArrowButton.parentNode.replaceChild(rightArrowImg, rightArrowButton);
+          }
           
           // Now initialize the game
           initializeGame();
@@ -1048,14 +1121,13 @@ export async function GET(request, { params }) {
         let keyCollected = false; // Track if key is collected
 
         function generateSafeCode() {
-          const firstDigit = Math.floor(Math.random() * 10).toString(); // Random 0-9
-          const secondDigit = '4'; // Number of plants
+          const firstDigit = '3';
+          const secondDigit = '5'; // Number of plants
           const clockSum = 1 + 7 + 5 + 4; // Sum of clock digits = 17
           const thirdDigit = '1'; // First digit of 17
           const fourthDigit = '7'; // Second digit of 17
           
           correctSequence = [firstDigit, secondDigit, thirdDigit, fourthDigit];
-          console.log('Safe code generated:', correctSequence.join(''));
         }
 
         // Add event listeners
@@ -1065,11 +1137,13 @@ export async function GET(request, { params }) {
           const slots = document.querySelectorAll('.inventory-slot');
           const specialSpot = document.querySelector('.special-spot');
           const secretArea = document.querySelector('.secret-area');
+          const secretAreaFridge = document.querySelector('.secret-area-fridge');
           const returnSpot = document.querySelector('.return-spot');
           const gridCells = document.querySelectorAll('.grid-cell');
           const navLeft = gameContainer.querySelector('.nav-left');
           const navRight = gameContainer.querySelector('.nav-right');
           const keyImage = document.querySelector('.key-image');
+          const returnSpotFridge = document.querySelector('.return-spot-fridge');
 
           // Grid interaction state
           let gridSequence = [];
@@ -1118,6 +1192,15 @@ export async function GET(request, { params }) {
             }
           };
 
+          secretAreaFridge.onclick = (e) => {
+            e.stopPropagation();
+            if (!gameActive) return;      
+            if (currentBackground === 2) {
+              currentBackground = 5;
+              updateBackground();
+            }
+          };
+
           // Return spot click listener (background 4 to background 3)
           returnSpot.onclick = (e) => {
             e.stopPropagation();
@@ -1131,6 +1214,15 @@ export async function GET(request, { params }) {
               gridCells.forEach(cell => {
                 cell.classList.remove('activated');
               });
+            }
+          };
+
+          returnSpotFridge.onclick = (e) => {
+            e.stopPropagation();
+            if (!gameActive) return;
+            if (currentBackground === 5) {
+              currentBackground = 2;
+              updateBackground();
             }
           };
 
@@ -1276,34 +1368,124 @@ export async function GET(request, { params }) {
                   // Send batched data after successful completion
                   sendBatchedData();
 
-                  // Show success message
+                  // Create overlay
+                  const successMessageOverlay = document.createElement('div');
+                  successMessageOverlay.style.position = 'fixed';
+                  successMessageOverlay.style.top = '0';
+                  successMessageOverlay.style.left = '0';
+                  successMessageOverlay.style.width = '100%';
+                  successMessageOverlay.style.height = '100%';
+                  successMessageOverlay.style.background = 'rgba(0, 0, 0, 0.4)';
+                  successMessageOverlay.style.zIndex = '99998';
+
+                  // Create success message
                   const successMessage = document.createElement('div');
                   successMessage.style.position = 'absolute';
                   successMessage.style.top = '50%';
                   successMessage.style.left = '50%';
                   successMessage.style.transform = 'translate(-50%, -50%)';
-                  successMessage.style.background = 'linear-gradient(135deg, rgba(16, 185, 129, 0.95), rgba(5, 150, 105, 0.95))';
-                  successMessage.style.backdropFilter = 'blur(10px)';
-                  successMessage.style.padding = '40px';
-                  successMessage.style.borderRadius = '20px';
+                  successMessage.style.background = 'rgba(255, 255, 255, 0.95)';
+                  successMessage.style.backdropFilter = 'blur(8px)';
+                  successMessage.style.padding = '20px 24px';
+                  successMessage.style.borderRadius = '16px';
                   successMessage.style.textAlign = 'center';
-                  successMessage.style.border = '2px solid rgba(255, 255, 255, 0.3)';
-                  successMessage.style.boxShadow = '0 25px 50px rgba(0, 0, 0, 0.4)';
-                  successMessage.style.zIndex = '20';
-                  successMessage.style.color = 'white';
-                  successMessage.style.animation = 'fadeInScale 0.5s ease-out';
+                  successMessage.style.border = '1px solid rgba(79, 70, 229, 0.1)';
+                  successMessage.style.boxShadow = '0 12px 24px rgba(0, 0, 0, 0.1)';
+                  successMessage.style.zIndex = '99999';
+                  successMessage.style.width = '60%';
+                  successMessage.style.color = '#333';
+                  successMessage.style.cursor = 'pointer';
+                  successMessage.style.userSelect = 'none';
+
+                  // Initial message content
                   successMessage.innerHTML = \`
-                    <div style="font-size: 60px; margin-bottom: 20px;">🎉</div>
-                    <h3 style="margin: 0 0 15px 0; color: white; font-size: 28px; font-weight: 700;">Congratulations!</h3>
-                    <p style="margin: 15px 0; color: rgba(255, 255, 255, 0.9); font-size: 18px;">You've successfully escaped!</p>
-                    <div style="background: rgba(255, 255, 255, 0.2); padding: 20px; border-radius: 12px; margin: 25px 0;">
-                      <p style="margin: 0 0 10px 0; color: white; font-weight: 600;">Your discount code:</p>
-                      <div style="background: rgba(255, 255, 255, 0.9); color: #1F2937; padding: 15px; border-radius: 8px; margin: 10px 0;">
-                        <strong style="font-size: 28px; font-family: monospace;">\${data.coupon.code}</strong>
+                    <h3 style="margin: 0; color: #363636; font-size: 20px; font-weight: 700; margin-bottom: 10px;">Nice work!</h3>
+                    <div style="font-size: 20px; font-weight: 600; color: black;">
+                      You cracked the code and made it out!
+                      <div id="code-container" style="background: rgba(245, 158, 11, 0.1); color: #333; padding: 15px; border-radius: 8px; margin: 15px 0; min-height: 50px; display: flex; align-items: center; justify-content: center; font-family: 'Courier New', monospace; border: 1px solid rgba(245, 158, 11, 0.3);">
+                        <span style="font-size: 16px; color: #666;">SUCCESS!</span>
                       </div>
-                      <small style="color: rgba(255, 255, 255, 0.8); font-size: 16px;">\${data.coupon.discountValue}\${data.coupon.discountType === "fixed" ? "$" : "%"} off your next purchase!</small>
+                      <div id="discount-info" style="margin-top: 0px;">
+                        You unlocked <span style="font-weight: 700; color: #16A34A; text-decoration: underline wavy #16A34A;">\${data.coupon.discountValue}\${data.coupon.discountType === "fixed" ? "$" : "%"} discount!</span>
+                      </div>
                     </div>
                   \`;
+
+                  let codeGenerated = false;
+
+                  // Click handler for code generation
+                  successMessage.onclick = (e) => {
+                    e.stopPropagation();
+                    if (codeGenerated) return;
+                    
+                    const codeContainer = successMessage.querySelector('#code-container');
+                    
+                    // Change to generating state
+                    codeContainer.style.background = 'rgba(245, 158, 11, 0.2)';
+                    codeContainer.style.border = '1px solid rgba(245, 158, 11, 0.5)';
+                    
+                    // Generating animation
+                    let dots = '';
+                    const generatingInterval = setInterval(() => {
+                      dots = dots.length >= 3 ? '' : dots + '.';
+                      codeContainer.innerHTML = \`
+                        <span style="font-size: 16px; color: #333;">
+                          Generating your code\${dots}
+                        </span>
+                      \`;
+                    }, 300);
+                    
+                    // Show random characters first (hacker effect)
+                    setTimeout(() => {
+                      clearInterval(generatingInterval);
+                      
+                      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+                      const finalCode = data.coupon.code;
+                      let currentCode = '';
+                      let iterations = 0;
+                      const maxIterations = 20;
+                      
+                      const scrambleInterval = setInterval(() => {
+                        currentCode = '';
+                        for (let i = 0; i < finalCode.length; i++) {
+                          if (iterations > i * 2) {
+                            currentCode += finalCode[i];
+                          } else {
+                            currentCode += chars[Math.floor(Math.random() * chars.length)];
+                          }
+                        }
+                        
+                        codeContainer.innerHTML = \`
+                          <strong style="font-size: 24px; color: #333; font-family: 'Courier New', monospace;">
+                            \${currentCode}
+                          </strong>
+                        \`;
+                        
+                        iterations++;
+                        
+                        if (iterations > maxIterations) {
+                          clearInterval(scrambleInterval);
+                          
+                          // Final reveal
+                          codeContainer.style.background = 'rgba(245, 158, 11, 0.3)';
+                          codeContainer.style.border = '2px solid #F59E0B';
+                          codeContainer.innerHTML = \`
+                            <div>
+                              <div style="font-size: 12px; color: #F59E0B; margin-bottom: 5px; font-weight: 600;">YOUR DISCOUNT CODE</div>
+                              <strong style="font-size: 24px; color: #333; font-family: 'Courier New', monospace; font-weight: 800;">
+                                \${finalCode}
+                              </strong>
+                            </div>
+                          \`;
+                          
+                          codeGenerated = true;
+                        }
+                      }, 100);
+                    }, 1500);
+                  };
+
+                  // Add both elements to the game
+                  document.getElementById('escape-game').appendChild(successMessageOverlay);
                   document.getElementById('escape-game').appendChild(successMessage);
                 }
               } catch (error) {
