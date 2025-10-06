@@ -90,6 +90,8 @@
   --signout-border-hover: rgb(248 113 113);
 
   --logout-icon: #dc2626;
+
+  --secondary-bg-hero: #f9fafb;
 }
 
 /* Dark theme variables */
@@ -172,6 +174,8 @@
   --signout-border-hover: rgba(239 68 68 / 0.4);
 
   --logout-icon: #ef4444;
+
+  --secondary-bg-hero: rgb(30, 41, 57);
 }
 
 .checkboxButton:checked {

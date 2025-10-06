@@ -94,16 +94,17 @@ export async function GET(request, { params }) {
         let dataSent = false;
         let currentBackground = 1; // Current background page (1, 2, 3, or 4)
         let gameActive = false; // Game timer active
-        let timeRemaining = 55; // 1 minute
+        let timeRemaining = 55000; // 55 seconds
         let gameTimer = null;
         let timerExpired = false;
+        let keyTaken = false;
 
         // Batch tracking data
         const trackingData = {
-          pageView: false,
+          pageView: true,
           gameView: false,
           timeSpent: 0,
-          noInteraction: false
+          noInteraction: true,
         };
 
         // Track statistics function for immediate events (like coupon generation)
@@ -132,35 +133,45 @@ export async function GET(request, { params }) {
         }
 
         // Batch track statistics function
-        async function sendBatchedData() {
+        function sendBatchedData(useBeacon = false) {
           if (dataSent) return;
           dataSent = true;
 
-          try {
-            const response = await fetch(\`\${serverOrigin}/api/projects/\${projectId}/statistics/track\`, {
+          const payload = {
+            eventType: 'batch',
+            batchData: trackingData,
+          };
+
+          console.log('Sending batch data:', payload);
+
+          // Always use fetch with keepalive instead of beacon
+            if (useBeacon && navigator.sendBeacon) {
+              fetch(\`\${serverOrigin}/api/projects/\${projectId}/statistics/track\`, {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(payload),
+                keepalive: true,
+              }).then(response => {
+                console.log('Batch data sent successfully:', response.status);
+              }).catch((error) => {
+                console.error('Error sending batched data:', error);
+              });
+            
+          } else {
+            fetch(\`\${serverOrigin}/api/projects/\${projectId}/statistics/track\`, {
               method: 'POST',
               headers: {
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
               },
-              body: JSON.stringify({
-                eventType: 'batch',
-                batchData: trackingData
-              }),
-              keepalive: true
+              body: JSON.stringify(payload),
+              keepalive: true,
+            }).catch((error) => {
+              console.error('Error sending batched data:', error);
             });
-
-            if (!response.ok) {
-              throw new Error(\`HTTP error! status: \${response.status}\`);
-            }
-
-            return response.json();
-          } catch (error) {
-            console.error('Error sending batched data:', error);
           }
         }
-
-        // Track page view (batched)
-        trackingData.pageView = true;
 
         // Format time display
         function formatTime(seconds) {
@@ -197,14 +208,6 @@ export async function GET(request, { params }) {
               clearInterval(gameTimer);
               gameActive = false;
               timerExpired = true;
-
-              // Disable grid cells in background 4
-              const gridCells = document.querySelectorAll('.grid-cell');
-              gridCells.forEach(cell => {
-                cell.style.opacity = '0.3';
-                cell.style.cursor = 'not-allowed';
-                cell.style.animation = 'none';
-              });
               
               // Show time up message
               showTimeUpMessage();
@@ -215,29 +218,45 @@ export async function GET(request, { params }) {
         // Show redesigned time up message
         function showTimeUpMessage() {
           const timeUpMessage = document.createElement('div');
-          timeUpMessage.style.position = 'absolute';
-          timeUpMessage.style.top = '50%';
-          timeUpMessage.style.left = '50%';
-          timeUpMessage.style.transform = 'translate(-50%, -50%)';
-          timeUpMessage.style.background = 'linear-gradient(135deg, rgba(239, 68, 68, 0.95), rgba(185, 28, 28, 0.95))';
-          timeUpMessage.style.backdropFilter = 'blur(10px)';
-          timeUpMessage.style.padding = '40px';
-          timeUpMessage.style.borderRadius = '20px';
-          timeUpMessage.style.textAlign = 'center';
-          timeUpMessage.style.border = '2px solid rgba(255, 255, 255, 0.3)';
-          timeUpMessage.style.boxShadow = '0 25px 50px rgba(0, 0, 0, 0.4)';
-          timeUpMessage.style.zIndex = '20';
-          timeUpMessage.style.color = 'white';
-          timeUpMessage.style.animation = 'fadeInScale 0.5s ease-out';
+          timeUpMessage.classList.add('time-up-message');
+
+          const timeMessageOverlay = document.querySelector('.message-overlay');
+          timeMessageOverlay.classList.remove('hidden');
+
           timeUpMessage.innerHTML = \`
-            <div style="font-size: 60px; margin-bottom: 20px;">⏰</div>
-            <h3 style="margin: 0 0 15px 0; color: white; font-size: 28px; font-weight: 700;">Time's Up!</h3>
-            <p style="margin: 15px 0; color: rgba(255, 255, 255, 0.9); font-size: 18px;">The house remains locked...</p>
-            <div style="background: rgba(255, 255, 255, 0.2); padding: 15px; border-radius: 12px; margin: 25px 0;">
-              <p style="margin: 0; color: white; font-weight: 600; font-size: 16px;">Don't worry! You can try again anytime.</p>
+            <div class="time-up-content">
+              <h3>Time's Up!</h3>
+              <p>You almost made it! Are you ready to test your skills in a <i>real</i> escape room?</p>
+              <button id="go-back" class="go-back">
+                <span class="arrow">
+                  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path fill-rule="evenodd" clip-rule="evenodd" d="M11.7071 4.29289C12.0976 4.68342 12.0976 5.31658 11.7071 5.70711L6.41421 11H20C20.5523 11 21 11.4477 21 12C21 12.5523 20.5523 13 20 13H6.41421L11.7071 18.2929C12.0976 18.6834 12.0976 19.3166 11.7071 19.7071C11.3166 20.0976 10.6834 20.0976 10.2929 19.7071L3.29289 12.7071C3.10536 12.5196 3 12.2652 3 12C3 11.7348 3.10536 11.4804 3.29289 11.2929L10.2929 4.29289C10.6834 3.90237 11.3166 3.90237 11.7071 4.29289Z" fill="#000000"></path>
+                  </svg>
+                </span>
+                Back to website!
+              </button>
             </div>
           \`;
+
           document.getElementById('escape-game').appendChild(timeUpMessage);
+
+          document.getElementById('go-back').onclick = () => {
+            gameContainer = document.getElementById('escape-game-container');
+            gameContainer.style.display = 'none';
+            
+            // Track final time if game was started but not completed
+            if (gameStartTime && !gameCompleted) {
+              const finalTime = Math.floor((Date.now() - gameStartTime) / 1000);
+              if (finalTime > 0) {
+                trackingData.timeSpent = finalTime;
+              }
+
+              trackingData.noInteraction = false;
+            }
+            
+            // Send batched data when closing
+            sendBatchedData(false);
+          };
         }
 
         // Create and inject CSS
@@ -283,22 +302,6 @@ export async function GET(request, { params }) {
             box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
           }
 
-          /* Calculate dimensions based on viewport */
-          @media (min-width: 768px) {
-            #escape-game-container {
-              height: min(85vh, 85vw);
-              width: min(85vh, 85vw);
-            }
-          }
-
-          @media (max-width: 767px) {
-            #escape-game-container {
-              height: min(70vh, 85vw);
-              width: 95vw;
-              max-width: 500px;
-            }
-          }
-
           #escape-game {
             width: 100%;
             height: 100%;
@@ -310,6 +313,7 @@ export async function GET(request, { params }) {
             background-position: center;
             background-repeat: no-repeat;
             transition: background-image 0.3s ease;
+            user-select: none;
           }
 
           .game-header {
@@ -347,7 +351,7 @@ export async function GET(request, { params }) {
             width: 36px;
             height: 36px;
             border-radius: 50%;
-            padding-top: 2px;
+            padding-top: 4px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -361,24 +365,6 @@ export async function GET(request, { params }) {
             box-shadow: 0 4px 8px rgba(239, 68, 68, 0.4);
           }
 
-          @media (max-width: 767px) {
-            .game-header {
-              padding: 15px;
-            }
-            
-            .close-button {
-              width: 40px;
-              height: 40px;
-              font-size: 20px;
-            }
-
-            .game-timer {
-              font-size: 14px;
-              padding: 6px 12px;
-              min-width: 60px;
-            }
-          }
-
           .game-content {
             flex: 1;
             position: relative;
@@ -386,13 +372,6 @@ export async function GET(request, { params }) {
             flex-direction: column;
             padding: 0 20px;
             gap: 20px;
-          }
-
-          @media (max-width: 767px) {
-            .game-content {
-              padding: 0 15px;
-              gap: 15px;
-            }
           }
 
           .game-area {
@@ -412,12 +391,6 @@ export async function GET(request, { params }) {
             justify-content: center;
             margin-bottom: 20px;
             flex-shrink: 0;
-          }
-
-          @media (max-width: 767px) {
-            .inventory {
-              margin-bottom: 15px;
-            }
           }
 
           .inventory-slot {
@@ -449,32 +422,12 @@ export async function GET(request, { params }) {
             box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
           }
 
-          .grid-exit {
-            background: rgba(239, 68, 68, 0.3) !important;
-            border-color: rgba(239, 68, 68, 0.5) !important;
-          }
-
-          .grid-exit:hover {
-            background: rgba(239, 68, 68, 0.5) !important;
-            border-color: #EF4444 !important;
-          }
-
-          .grid-check {
-            background: rgba(16, 185, 129, 0.3) !important;
-            border-color: rgba(16, 185, 129, 0.5) !important;
-          }
-
-          .grid-check:hover {
-            background: rgba(16, 185, 129, 0.5) !important;
-            border-color: #10B981 !important;
-          }
-
           .special-spot {
             position: absolute;
-            width: 135px;
-            height: 234px;
-            bottom: 42px;
-            right: 397px;
+            width: 165px;
+            height: 272px;
+            bottom: 66px;
+            right: 447px;
             opacity: 0;
             cursor: pointer;
           }
@@ -482,10 +435,10 @@ export async function GET(request, { params }) {
           /* 3x4 Grid for background 4 */
           .background-grid {
             position: absolute;
-            top: 37.2%;
-            left: 54%;
-            width: 105px;
-            height: 125px;
+            top: 37%;
+            left: 53.4%;
+            width: 121px;
+            height: 144px;
             display: none;
             grid-template-columns: repeat(3, 1fr);
             grid-template-rows: repeat(4, 1fr);
@@ -493,125 +446,78 @@ export async function GET(request, { params }) {
           }
 
           .grid-cell {
-            background: rgba(255, 255, 255, 0.1);
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            border-radius: 8px;
+            background: transparent;
+            border: 0;
             cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            color: white;
+            color: transparent;
             position: relative;
             cursor: pointer
           }
 
-          .grid-cell:hover {
-            background: rgba(79, 70, 229, 0.3);
-            border-color: #4F46E5;
-            transform: scale(1.05);
-            box-shadow: 0 4px 8px rgba(79, 70, 229, 0.3);
-          }
-
-          .grid-cell.activated {
-            background: rgba(79, 70, 229, 0.7);
-            border-color: #4F46E5;
-            box-shadow: 0 6px 12px rgba(79, 70, 229, 0.5);
-          }
-
-          .grid-exit {
-            background: rgba(239, 68, 68, 0.3) !important;
-            border-color: rgba(239, 68, 68, 0.5) !important;
-          }
-
-          .grid-exit:hover {
-            background: rgba(239, 68, 68, 0.5) !important;
-            border-color: #EF4444 !important;
-          }
-
-          .grid-check {
-            background: rgba(16, 185, 129, 0.3) !important;
-            border-color: rgba(16, 185, 129, 0.5) !important;
-          }
-
-          .grid-check:hover {
-            background: rgba(16, 185, 129, 0.5) !important;
-            border-color: #10B981 !important;
+          .safe-code {
+            position: absolute;
+            align-items: center;
+            justify-content: center;
+            top: 152px;
+            right: 338px;
+            width: 166px;
+            font-size: 26px;
+            font-weight: 800;
+            overflow: hidden;
+            font-family: 'Courier New', Courier, monospace;
           }
 
           /* Return spot for background 4 */
           .return-spot, .return-spot-fridge {
             position: absolute;
-            top: 20px;
-            left: 20px;
-            width: 50px;
-            height: 50px;
-            background: rgba(239, 68, 68, 0.8);
-            border: 2px solid rgba(255, 255, 255, 0.8);
+            top: 22px;
+            left: 22px;
+            width: 46px;
+            height: 46px;
+            background: rgba(239, 68, 68, 0.85); /* Slightly more opaque */
+            border: 2px solid rgba(255, 255, 255, 0.9);
             border-radius: 50%;
             cursor: pointer;
             display: none;
             align-items: center;
             justify-content: center;
             font-size: 24px;
+            font-weight: bold;
             color: white;
-            transition: all 0.3s ease;
-            z-index: 15;
+            font-family: system-ui, sans-serif;
+            transition: all 0.25s ease-in-out;
+            z-index: 99997;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
           }
 
-          .return-spot:hove, .return-spot-fridge:hover {
+          .return-spot:hover, .return-spot-fridge:hover {
             background: rgba(220, 38, 38, 1);
             transform: scale(1.1);
-            box-shadow: 0 4px 8px rgba(239, 68, 68, 0.4);
+            box-shadow: 0 6px 12px rgba(239, 68, 68, 0.5);
+          }
+
+          .arrow-icon {
+            transform: translateX(-1px);
           }
 
           .secret-area {
             position: absolute;
-            top: 64%;
-            left: 73.5%;
-            width: 40px;
-            height: 35px;
+            top: 62.5%;
+            left: 72.8%;
+            width: 54px;
+            height: 42px;
             background: transparent;
             cursor: pointer;
           }
 
           .secret-area-fridge {
             position: absolute;
-            top: 38.2%;
+            top: 39%;
             left: 83%;
-            width: 42px;
-            height: 42px;
+            width: 44px;
+            height: 44px;
             background: transparent;
             cursor: pointer;
-          }
-
-          @media (max-width: 767px) {
-            .special-spot {
-              width: 50px;
-              height: 50px;
-              bottom: 20px;
-              right: 20px;
-            }
-
-            .return-spot {
-              width: 40px;
-              height: 40px;
-              font-size: 20px;
-            }
-
-            .background-grid {
-              top: 10%;
-              left: 10%;
-              width: 80%;
-              height: 70%;
-              gap: 6px;
-              padding: 10px;
-            }
-
-            .grid-cell {
-              font-size: 20px;
-            }
           }
 
           .navigation-arrows {
@@ -620,6 +526,7 @@ export async function GET(request, { params }) {
             width: 50px;
             cursor: pointer;
             transition: all 0.3s ease;
+            -webkit-user-drag: none;
           }
 
           .navigation-arrows:hover {
@@ -645,7 +552,7 @@ export async function GET(request, { params }) {
 
           .nav-left, .nav-right {
             position: absolute;
-            z-index: 5;
+            z-index: 99997;
             cursor: pointer;
             width: 70px;
             object-fit: contain;
@@ -668,23 +575,59 @@ export async function GET(request, { params }) {
             transform: scale(0.95);
           }
 
-          @media (max-width: 767px) {
-            .navigation-arrows {
-              width: 40px;
-              height: 40px;
-              font-size: 20px;
-            }
+          .time-up-message {
+            position: absolute;
+            top: 48%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            padding: 30px 24px;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid rgba(79, 70, 229, 0.1);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+            z-index: 99999;
+            width: 60%;
+            color: #333;
+          }
 
-            .nav-left {
-              left: 10px;
-            }
+          .time-up-message h3 {
+            margin: 0;
+            color: #2f2f2f;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 10px;
+          }
 
-            .nav-right {
-              right: 10px;
+          .time-up-message {
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 25px 0;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+          }
+
+          .time-up-message p {
+            margin: 12px 0;
+            color: #333;
+            font-weight: 600;
+            font-size: 18px;
+          }
+
+          /* Add a simple fade-in effect */
+          @keyframes fadeInScale {
+            0% {
+              opacity: 0;
+              transform: scale(0.9);
+            }
+            100% {
+              opacity: 1;
+              transform: scale(1);
             }
           }
 
-          .intro-message-overlay {
+          .message-overlay {
             position: fixed;
             top: 0;
             left: 0;
@@ -696,7 +639,7 @@ export async function GET(request, { params }) {
 
           .intro-message {
             position: absolute;
-            top: 50%;
+            top: 48%;
             left: 50%;
             transform: translate(-50%, -50%);
             background: rgba(255, 255, 255, 0.95); /* Subtle background */
@@ -707,16 +650,16 @@ export async function GET(request, { params }) {
             border: 1px solid rgba(79, 70, 229, 0.1); 
             box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
             z-index: 99999;
-            width: 60%;
+            width: 63%;
             color: #333;
           }
 
           .intro-message h3 {
             margin: 0;
-            color: #363636;
-            font-size: 20px;
+            color: #000000;
+            font-size: 24px;
             font-weight: 700;
-            margin-bottom: 10px;
+            margin-bottom: 12px;
           }
 
           .discount-info {
@@ -727,9 +670,43 @@ export async function GET(request, { params }) {
 
           .discount-info p {
             margin-top: 0px;
+            margin-bottom: 18px;
+          }
+
+          .how-to-esacpe p {
+            margin-bottom: 10px;
+          }
+
+          .escape-timer {
+            display: inline-block;
+            margin-left: 0.3em;
+            padding: 0.1em 0.2em;
+            background-color: #F59E0B;
+            color: white;
+            font-weight: 700;
+            font-size: 19px;
+            border-radius: 4px;
           }
 
           .start-game-button {
+              background: #F59E0B;
+              color: white;
+              font-size: 18px;
+              font-weight: 800;
+              width: 100%;
+              padding: 10px 0;
+              border: none;
+              border-radius: 6px;
+              box-shadow: 0 6px #cd8500;
+              transition: all 0.2s ease;
+              cursor: pointer;
+              position: relative;
+              display: flex;
+              justify-content: center;
+              align-items: center;
+          }
+
+          .go-back {
             background: #F59E0B;
             color: white;
             font-size: 18px;
@@ -741,31 +718,151 @@ export async function GET(request, { params }) {
             box-shadow: 0 6px #cd8500;
             transition: all 0.2s ease;
             cursor: pointer;
+            position: relative; /* To position the arrow absolutely */
+            display: flex;
+            justify-content: center;
+            align-items: center;
           }
 
-          .start-game-button:hover {
+          .start-game-button:hover, .go-back:hover {
             transform: translateY(4px);
             box-shadow: 0 2px #cd8500;
           }
 
-          .start-game-button:active {
+          .start-game-button:active, .go-back:active {
             transform: translateY(6px);
             box-shadow: 0 0 #cd8500;
           }
 
-          @media (max-width: 767px) {
-            .intro-message {
-              padding: 30px 25px;
-              max-width: 90%;
-            }
+          .go-back .arrow {
+            position: absolute;
+            left: 23.2%;
+            width: 22px;
+            height: 22px;
+            transition: transform 200ms ease-in-out;
+            filter: brightness(0) invert(1);
+            stroke: white;
+          }
 
-            .intro-message h3 {
-              font-size: 20px;
-            }
+          .go-back:hover .arrow {
+            transform: translateX(-5px);
+          }
 
-            .intro-message p {
-              font-size: 14px;
-            }
+          .skip-intro {
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 12px;
+            padding: 0;
+            border: 0;
+            color: #63676A;
+            background: transparent;
+            border-bottom: 1px solid #63676A;
+            cursor: pointer;
+            transition: all 0.2s ease;
+          }
+
+          .skip-intro:hover {
+            color: #3f4244;
+            border-bottom: 1px solid #3f4244;
+          }
+
+          .success-message-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 99998;
+          }
+
+          .success-message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            padding: 20px 24px;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid rgba(79, 70, 229, 0.1);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+            z-index: 99999;
+            width: 60%;
+            color: #333;
+            user-select: none;
+          }
+
+          .success-title {
+            margin: 0;
+            color: #2f2f2f;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 10px;
+          }
+
+          .success-content {
+            font-size: 20px;
+            font-weight: 600;
+            color: black;
+          }
+
+          .code-container {
+            background: linear-gradient(145deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 0.1));
+            color: #333;
+            padding: 20px 0;
+            border-radius: 12px;
+            margin: 12px 0;
+            margin-bottom: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Courier New', monospace;
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            cursor: pointer;
+            user-select
+          }
+
+          .code-container:hover {
+            transform: translateY(-4px);  /* Slight lift on hover */
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);  /* Stronger shadow on hover */
+          }
+
+          .code-text {
+            text-transform: uppercase;
+            font-size: 26px;
+            color: #F59E0B;
+            font-weight: bold;
+            letter-spacing: 1px;
+            text-shadow: #000 0px 0px 1px, #000 0px 0px 1px, #000 0px 0px 1px, #000 0px 0px 1px, #000 0px 0px 1px, #000 0px 0px 1px;
+          }
+
+          .discount-info {
+            margin-top: 0px;
+          }
+
+          .discount-value {
+            font-weight: 700;
+            color: #16A34A;
+            text-decoration: underline wavy #16A34A;
+          }
+
+          .copy-button {
+            background-color: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            position: absolute;
+            top: 15%;
+            left: 90%;
+          }
+
+          .copy-button svg {
+            width: 24px;
+            height: 24px;
           }
 
           .key-image {
@@ -775,10 +872,26 @@ export async function GET(request, { params }) {
             width: 22px;
             height: 22px;
             display: none;
+            z-index: 99997;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            animation: bounce 2s infinite;
+            user-select: none;
+            -webkit-user-drag: none;
+          }
+
+          .key-shown {
+            position: absolute;
+            bottom: 29.7%;
+            right: 20.7%;
+            width: 22px;
+            height: 22px;
+            display: none;
             z-index: 5;
             cursor: pointer;
             transition: all 0.3s ease;
             animation: bounce 2s infinite;
+            object-fit: contain;
           }
 
           @keyframes bounce {
@@ -792,30 +905,753 @@ export async function GET(request, { params }) {
             50% { transform: scale(1.1); }
             100% { transform: scale(1); }
           }
+
+          .hidden {
+            display: none !important;
+          }
+
+          @media (max-width: 480px) {
+            #escape-game-container {
+              width: 320px;
+              height: 400px;
+            }
+
+            .game-header {
+              padding: 8px;
+            }
+
+            .game-timer {
+              font-size: 12px;
+              padding: 6px 12px;
+            }
+
+            .close-button {
+              width: 32px;
+              height: 32px;
+              font-size: 18px;
+            }
+
+            .game-content {
+              padding: 0 8px;
+              gap: 8px;
+            }
+
+            .inventory {
+              padding: 8px;
+              margin-bottom: 8px;
+              gap: 6px;
+            }
+
+            .inventory-slot {
+              width: 32px;
+              height: 32px;
+            }
+
+            .special-spot {
+              width: 50px;
+              height: 80px;
+              bottom: 20px;
+              right: 140px;
+            }
+
+            .background-grid {
+              top: 30%;
+              left: 45%;
+              width: 80px;
+              height: 100px;
+              gap: 4px;
+            }
+
+            .safe-code {
+              top: 100px;
+              right: 100px;
+              width: 100px;
+              font-size: 16px;
+            }
+
+            .return-spot, .return-spot-fridge {
+              width: 32px;
+              height: 32px;
+              font-size: 16px;
+              top: 8px;
+              left: 8px;
+            }
+
+            .secret-area {
+              top: 60%;
+              left: 70%;
+              width: 28px;
+              height: 24px;
+            }
+
+            .secret-area-fridge {
+              top: 35%;
+              left: 75%;
+              width: 24px;
+              height: 24px;
+            }
+
+            .nav-left, .nav-right {
+              width: 40px;
+            }
+
+            .nav-left {
+              left: 8px;
+            }
+
+            .nav-right {
+              right: 8px;
+            }
+
+            .intro-message, .time-up-message, .success-message {
+              width: 85%;
+              padding: 15px 18px;
+            }
+
+            .intro-message h3, .success-title, .time-up-message h3 {
+              font-size: 16px;
+            }
+
+            .discount-info, .success-content {
+              font-size: 14px;
+            }
+
+            .time-up-message p {
+              font-size: 14px;
+            }
+
+            .start-game-button, .go-back {
+              font-size: 14px;
+              padding: 8px 0;
+            }
+
+            .code-text {
+              font-size: 18px;
+            }
+
+            .key-image, .key-shown {
+              width: 16px;
+              height: 16px;
+              bottom: 25%;
+              right: 18%;
+            }
+
+            .copy-button svg {
+              width: 18px;
+              height: 18px;
+            }
+
+            .skip-intro {
+              font-size: 11px;
+            }
+
+            .go-back .arrow {
+              width: 16px;
+              height: 16px;
+            }
+          }
+
+          /* Tablets - 481px to 768px */
+          @media (min-width: 481px) and (max-width: 768px) {
+            #escape-game-container {
+              width: 620px;
+              height: 620px;
+            }
+
+            .game-header {
+              padding: 12px;
+            }
+
+            .game-timer {
+              font-size: 14px;
+              padding: 8px 16px;
+            }
+
+            .game-content {
+              padding: 0 12px;
+              gap: 12px;
+            }
+
+            .inventory {
+              padding: 10px;
+              margin-bottom: 12px;
+              gap: 8px;
+            }
+
+            .inventory-slot {
+              width: 40px;
+              height: 40px;
+            }
+
+            .special-spot {
+              width: 80px;
+              height: 130px;
+              bottom: 32px;
+              right: 215px;
+            }
+
+            .background-grid {
+              top: 35%;
+              left: 50%;
+              width: 90px;
+              height: 110px;
+              gap: 6px;
+            }
+
+            .safe-code {
+              top: 115px;
+              right: 162px;
+              width: 125px;
+              font-size: 20px;
+            }
+
+            .return-spot, .return-spot-fridge {
+              width: 38px;
+              height: 38px;
+              font-size: 18px;
+              top: 12px;
+              left: 12px;
+            }
+
+            .secret-area {
+              top: 61%;
+              left: 71%;
+              width: 35px;
+              height: 28px;
+            }
+
+            .secret-area-fridge {
+              top: 37%;
+              left: 79%;
+              width: 30px;
+              height: 30px;
+            }
+
+            .nav-left, .nav-right {
+              width: 50px;
+            }
+
+            .nav-left {
+              left: 12px;
+            }
+
+            .nav-right {
+              right: 12px;
+            }
+
+            .intro-message, .time-up-message, .success-message {
+              width: 75%;
+              padding: 18px 20px;
+            }
+
+            .intro-message h3, .success-title, .time-up-message h3 {
+              font-size: 20px;
+            }
+
+            .discount-info, .success-content {
+              font-size: 16px;
+            }
+
+            .time-up-message p {
+              font-size: 16px;
+            }
+
+            .start-game-button, .go-back {
+              font-size: 16px;
+              padding: 9px 0;
+            }
+
+            .code-text {
+              font-size: 22px;
+            }
+
+            .key-image, .key-shown {
+              width: 18px;
+              height: 18px;
+              bottom: 26%;
+              right: 19%;
+            }
+
+            .copy-button svg {
+              width: 20px;
+              height: 20px;
+            }
+
+            .skip-intro {
+              font-size: 12px;
+            }
+
+            .go-back .arrow {
+              width: 18px;
+              height: 18px;
+            }
+          }
+
+          /* Small Desktops/Laptops - 769px to 1024px */
+          @media (min-width: 769px) and (max-width: 1024px) {
+            #escape-game-container {
+              width: 720px;
+              height: 720px;
+            }
+
+            .game-header {
+              padding: 16px;
+            }
+
+            .game-timer {
+              font-size: 16px;
+              padding: 9px 18px;
+            }
+
+            .close-button {
+              width: 34px;
+              height: 34px;
+              font-size: 20px;
+            }
+
+            .game-content {
+              padding: 0 16px;
+              gap: 16px;
+            }
+
+            .inventory {
+              padding: 12px;
+              margin-bottom: 16px;
+            }
+
+            .inventory-slot {
+              width: 45px;
+              height: 45px;
+            }
+
+            .special-spot {
+              width: 125px;
+              height: 205px;
+              bottom: 50px;
+              right: 338px;
+            }
+
+            .background-grid {
+              top: 36%;
+              left: 52%;
+              width: 105px;
+              height: 125px;
+              gap: 7px;
+            }
+
+            .safe-code {
+              top: 130px;
+              right: 255px;
+              width: 140px;
+              font-size: 22px;
+            }
+
+            .return-spot, .return-spot-fridge {
+              width: 42px;
+              height: 42px;
+              font-size: 20px;
+              top: 16px;
+              left: 16px;
+            }
+
+            .secret-area {
+              top: 62%;
+              left: 72%;
+              width: 42px;
+              height: 32px;
+            }
+
+            .secret-area-fridge {
+              top: 38%;
+              left: 81%;
+              width: 35px;
+              height: 35px;
+            }
+
+            .nav-left, .nav-right {
+              width: 60px;
+            }
+
+            .nav-left {
+              left: 16px;
+            }
+
+            .nav-right {
+              right: 16px;
+            }
+
+            .intro-message, .time-up-message, .success-message {
+              width: 70%;
+              padding: 19px 22px;
+            }
+
+            .intro-message h3, .success-title, .time-up-message h3 {
+              font-size: 22px;
+            }
+
+            .discount-info, .success-content {
+              font-size: 18px;
+            }
+
+            .time-up-message p {
+              font-size: 17px;
+            }
+
+            .start-game-button, .go-back {
+              font-size: 17px;
+              padding: 9px 0;
+            }
+
+            .code-text {
+              font-size: 24px;
+            }
+
+            .key-image, .key-shown {
+              width: 20px;
+              height: 20px;
+              bottom: 27%;
+              right: 20%;
+            }
+
+            .copy-button svg {
+              width: 22px;
+              height: 22px;
+            }
+
+            .skip-intro {
+              font-size: 12px;
+            }
+
+            .go-back .arrow {
+              width: 20px;
+              height: 20px;
+            }
+          }
+
+          /* Large Desktops - 1025px to 1500px */
+          @media (min-width: 1025px) and (max-width: 1500px) {
+            #escape-game-container {
+              width: 700px;
+              height: 700px;
+            }
+
+            .game-header {
+              padding: 20px;
+            }
+
+            .game-timer {
+              font-size: 18px;
+              padding: 10px 20px;
+            }
+
+            .close-button {
+              width: 36px;
+              height: 36px;
+              font-size: 24px;
+            }
+
+            .game-content {
+              padding: 0 20px;
+              gap: 20px;
+            }
+
+            .inventory {
+              padding: 15px;
+              margin-bottom: 20px;
+              gap: 10px;
+            }
+
+            .inventory-slot {
+              width: 50px;
+              height: 50px;
+            }
+
+            .special-spot {
+              width: 165px;
+              height: 272px;
+              bottom: 66px;
+              right: 447px;
+            }
+
+            .background-grid {
+              top: 37%;
+              left: 53.4%;
+              width: 121px;
+              height: 144px;
+              gap: 8px;
+            }
+
+            .safe-code {
+              top: 152px;
+              right: 338px;
+              width: 166px;
+              font-size: 26px;
+            }
+
+            .return-spot, .return-spot-fridge {
+              width: 46px;
+              height: 46px;
+              font-size: 24px;
+              top: 22px;
+              left: 22px;
+            }
+
+            .secret-area {
+              top: 62.5%;
+              left: 72.8%;
+              width: 54px;
+              height: 42px;
+            }
+
+            .secret-area-fridge {
+              top: 39%;
+              left: 83%;
+              width: 44px;
+              height: 44px;
+            }
+
+            .nav-left, .nav-right {
+              width: 70px;
+            }
+
+            .nav-left {
+              left: 20px;
+            }
+
+            .nav-right {
+              right: 20px;
+            }
+
+            .intro-message, .time-up-message, .success-message {
+              width: 63%;
+              padding: 20px 24px;
+            }
+
+            .intro-message h3, .success-title {
+              font-size: 24px;
+            }
+
+            .time-up-message h3 {
+              font-size: 28px;
+            }
+
+            .discount-info, .success-content {
+              font-size: 20px;
+            }
+
+            .time-up-message p {
+              font-size: 18px;
+            }
+
+            .start-game-button, .go-back {
+              font-size: 18px;
+              padding: 10px 0;
+            }
+
+            .code-text {
+              font-size: 26px;
+            }
+
+            .key-image, .key-shown {
+              width: 22px;
+              height: 22px;
+              bottom: 27.5%;
+              right: 20.3%;
+            }
+
+            .copy-button svg {
+              width: 24px;
+              height: 24px;
+            }
+
+            .skip-intro {
+              font-size: 13px;
+            }
+
+            .go-back .arrow {
+              width: 22px;
+              height: 22px;
+            }
+          }
+
+          /* Extra Large Screens - 1601px and above */
+          @media (min-width: 1601px) {
+            #escape-game-container {
+              width: 830px;
+              height: 830px;
+            }
+
+            .game-header {
+              padding: 24px;
+            }
+
+            .game-timer {
+              font-size: 24px;
+              padding: 12px 24px;
+              border-radius: 36px;  
+            }
+
+            .close-button {
+              width: 48px;
+              height: 48px;
+              font-size: 38px;
+            }
+
+            .game-content {
+              padding: 0 24px;
+              gap: 24px;
+            }
+
+            .inventory {
+              padding: 18px;
+              margin-bottom: 24px;
+              gap: 12px;
+            }
+
+            .inventory-slot {
+              width: 55px;
+              height: 55px;
+            }
+
+            .special-spot {
+              width: 190px;
+              height: 310px;
+              bottom: 75px;
+              right: 510px;
+            }
+
+            .background-grid {
+              top: 37%;
+              left: 53.5%;
+              width: 138px;
+              height: 165px;
+              gap: 10px;
+            }
+
+            .safe-code {
+              top: 175px;
+              right: 385px;
+              width: 190px;
+              font-size: 30px;
+            }
+
+            .return-spot, .return-spot-fridge {
+              width: 52px;
+              height: 52px;
+              font-size: 28px;
+              top: 24px;
+              left: 24px;
+            }
+
+            .secret-area {
+              top: 63%;
+              left: 73%;
+              width: 62px;
+              height: 48px;
+            }
+
+            .secret-area-fridge {
+              top: 39%;
+              left: 84%;
+              width: 50px;
+              height: 50px;
+            }
+
+            .nav-left, .nav-right {
+              width: 80px;
+            }
+
+            .nav-left {
+              left: 24px;
+            }
+
+            .nav-right {
+              right: 24px;
+            }
+
+            .intro-message, .time-up-message, .success-message {
+              width: 65%;
+              padding: 28px;
+            }
+
+            .intro-message h3, .success-title {
+              font-size: 32px;
+            }
+
+            .time-up-message h3 {
+              font-size: 32px;
+            }
+
+            .discount-info, .success-content {
+              font-size: 24px;
+            }
+
+            .time-up-message p {
+              font-size: 20px;
+            }
+
+            .escape-timer {
+              padding: 0.1em 0.25em;
+              font-size: 24px;
+            }
+
+            .start-game-button, .go-back {
+              font-size: 24px;
+              padding: 12px 0;
+            }
+
+            .code-text {
+              font-size: 30px;
+            }
+
+            .key-image, .key-shown {
+              width: 25px;
+              height: 25px;
+              bottom: 28%;
+              right: 21%;
+            }
+
+            .copy-button svg {
+              width: 28px;
+              height: 28px;
+            }
+
+            .skip-intro {
+              font-size: 16px;
+            }
+
+            .go-back .arrow {
+              width: 26px;
+              height: 26px;
+            }
+          }
         \`;
         document.head.appendChild(style);
 
-        
-        // Function to update background and show/hide elements
         function updateBackground() {
           // Hide all background layers
           const allBackgrounds = document.querySelectorAll('.background-layer');
           allBackgrounds.forEach(bg => bg.classList.remove('active'));
+          const keyImage = document.querySelector('.key-image');
+          const secretArea = document.querySelector('.secret-area');
           
           // Show the appropriate background
           if (currentBackground === 3 && background3Completed) {
             document.getElementById('background-3-completed').classList.add('active');
+            secretArea.classList.add('hidden');
+            if(!keyTaken) {
+              keyImage.style.display = 'block';
+            }
           } else {
             document.getElementById(\`background-\${currentBackground}\`).classList.add('active');
           }
           
           // Show/hide elements based on current background
-          const secretArea = document.querySelector('.secret-area');
           const secretAreaFridge = document.querySelector('.secret-area-fridge');
           const backgroundGrid = document.querySelector('.background-grid');
+          const safeCode = document.querySelector('.safe-code');
           const returnSpot = document.querySelector('.return-spot');
           const navButtons = document.querySelectorAll('.navigation-arrows');
-          const keyImage = document.querySelector('.key-image');
           const specialSpot = document.querySelector('.special-spot');
           const returnSpotFridge = document.querySelector('.return-spot-fridge');
           
@@ -829,6 +1665,7 @@ export async function GET(request, { params }) {
           
           if (backgroundGrid) {
             backgroundGrid.style.display = currentBackground === 4 ? 'grid' : 'none';
+            safeCode.style.display = currentBackground === 4 ? 'flex' : 'none';
           }
           
           if (returnSpot) {
@@ -893,10 +1730,10 @@ export async function GET(request, { params }) {
           
           // Remove intro message
           const introMessage = document.querySelector('.intro-message');
-          const introMessageOverlay = document.querySelector('.intro-message-overlay')
+          const introMessageOverlay = document.querySelector('.message-overlay')
           if (introMessage) {
             introMessage.remove();
-            introMessageOverlay.remove();
+            introMessageOverlay.classList.add('hidden');
           }
           
           // Enable navigation arrows
@@ -905,6 +1742,8 @@ export async function GET(request, { params }) {
             btn.style.opacity = '1';
             btn.style.pointerEvents = 'auto';
           });
+
+          trackingData.noInteraction = false;
         }
 
         // Create game container
@@ -930,26 +1769,31 @@ export async function GET(request, { params }) {
             <button class="navigation-arrows nav-left"></button>
             <button class="navigation-arrows nav-right"></button>
             
-            <div class="intro-message-overlay"></div>
+            <div class="message-overlay"></div>
+
             <div class="intro-message">
               <h3>You’re locked in the house!</h3>
               <div class="discount-info">
-                Escape within <span style="display: inline-block; margin-left: 0.3em; padding: 0.1em 0.2em; background-color: #F59E0B; color: white; font-weight: 700; font-size: 19px; border-radius: 4px;">0:55</span>
-                <p>to unlock 
+                Escape within <span class="escape-timer">0:55</span> seconds
+                <p> to unlock 
                   <span style="font-weight: 700; color: #16A34A; text-decoration: underline wavy #16A34A;">
-                    \${discountValue}\${discountType === "fixed" ? "$" : "%"}</span> discount.
+                  \${discountValue}\${discountType === "fixed" ? "$" : "%"}</span> discount.
                 </p>
               </div>
-              <button class="start-game-button" onclick="window.startEscapeGame()">Start Game</button>
+              <button class="start-game-button" onclick="showEscapeInstructions()">How do I escape?</button>
+              <button class="skip-intro" onclick="window.startEscapeGame()">Skip Intro</button>
             </div>
             
             <div class="game-content">
               <div class="game-area" id="game-area">
                 <div class="special-spot"></div>
-                <div class="secret-area" style="display: none;"></div>
+                <div id="secret-area" class="secret-area" style="display: none;"></div>
                 <div class="secret-area-fridge" style="display: none;"></div>
-                <div class="return-spot" style="display: none;">←</div>
-                <div class="return-spot-fridge" style="display: none;">←</div>
+                <div class="return-spot" style="display: none;">&#x276E;</div>
+                <div class="return-spot-fridge" style="display: none;">
+                  <span class="arrow-icon">❮</span>
+                </div>
+                <div class="safe-code"></div>
                 <div class="background-grid" style="display: none;">
                   <div class="grid-cell" data-cell="1">1</div>
                   <div class="grid-cell" data-cell="2">2</div>
@@ -960,9 +1804,9 @@ export async function GET(request, { params }) {
                   <div class="grid-cell" data-cell="7">7</div>
                   <div class="grid-cell" data-cell="8">8</div>
                   <div class="grid-cell" data-cell="9">9</div>
-                  <div class="grid-cell grid-exit" data-cell="X">X</div>
+                  <div class="grid-cell" data-cell="X">X</div>
                   <div class="grid-cell" data-cell="0">0</div>
-                  <div class="grid-cell grid-check" data-cell="✓">✓</div>
+                  <div class="grid-cell" data-cell="✓">✓</div>
                 </div>
 
                 <div class="key-image" style="display: none;"></div>
@@ -980,13 +1824,8 @@ export async function GET(request, { params }) {
         // Make start function globally accessible
         window.startEscapeGame = startActualGame;
 
-        // Track user interaction
-        function trackInteraction() {
-          if (!hasInteracted) {
-            hasInteracted = true;
-            document.removeEventListener('click', trackInteraction);
-          }
-        }
+        // Make instruction function globally accessible
+        window.showEscapeInstructions = showEscapeInstructions;
 
         // Track time spent when user leaves page
         window.addEventListener('beforeunload', () => {
@@ -995,25 +1834,50 @@ export async function GET(request, { params }) {
             if (finalTime > 0) {
               trackingData.timeSpent = finalTime;
             }
-            sendBatchedData();
           }
+                        sendBatchedData(true);
         });
 
         // Show game function
         function showGame() {
           if (gameStarted) return;
-          
+
           gameStarted = true;
           gameStartTime = Date.now();
           
           // Track game view (batched)
           trackingData.gameView = true;
+          console.log('fdasf');
           
           container.style.display = 'flex';
           updateBackground(); // Set initial background
+        }
+
+        function showEscapeInstructions() {
+          const introMessage = document.querySelector('.intro-message');
           
-          // Add interaction listeners after game is shown
-          document.addEventListener('click', trackInteraction);
+          // Fade out current message
+          introMessage.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+          introMessage.style.opacity = '0';
+          
+          // After fade out, replace content
+          setTimeout(() => {
+            introMessage.innerHTML = \`
+            <h3>How to Escape:</h3>
+            <div class="discount-info how-to-esacpe">
+              <p>🔍 <strong>Search</strong> for hidden clues</p>
+              <p>🎒 <strong>Collect items</strong> in your inventory</p>
+              <p>🚪 <strong>Use the key</strong> to unlock the door and escape!</p>
+              <p style="margin: 18px 0;">You have <span style="display: inline-block; margin-left: 0.3em; padding: 0.1em 0.2em; background-color: #F59E0B; color: white; font-weight: 700; font-size: 19px; border-radius: 4px;">0:55</span> seconds to escape!</p>
+            </div>
+            <button class="start-game-button" onclick="window.startEscapeGame()">Start Game!</button>
+            \`;
+            
+            // Fade in new content
+            introMessage.style.opacity = '1';
+          }, 200);
+
+          trackingData.noInteraction = false;
         }
 
         // Initialize game after preloading images
@@ -1049,24 +1913,11 @@ export async function GET(request, { params }) {
             }
           });
 
-          // Set up the key image - replace the div with img element
           const keyImageDiv = document.querySelector('.key-image');
           if (keyImageDiv && preloadedImages.key) {
-            // Replace the div with the actual img element
             const keyImg = preloadedImages.key.cloneNode();
-            keyImg.className = 'key-image';
-            keyImg.style.position = 'absolute';
-            keyImg.style.bottom = '27.5%';
-            keyImg.style.right = '20.3%';
-            keyImg.style.width = '22px';
-            keyImg.style.height = '22px';
-            keyImg.style.display = 'none';
-            keyImg.style.zIndex = '5';
-            keyImg.style.cursor = 'pointer';
-            keyImg.style.transition = 'all 0.3s ease';
-            keyImg.style.animation = 'bounce 2s infinite';
-            keyImg.style.objectFit = 'contain';
-            
+            keyImg.classList.add('key-image', 'key-shown');
+
             // Replace the div with the img
             keyImageDiv.parentNode.replaceChild(keyImg, keyImageDiv);
           }
@@ -1157,15 +2008,10 @@ export async function GET(request, { params }) {
               if (finalTime > 0) {
                 trackingData.timeSpent = finalTime;
               }
-              
-              // Track no interaction if user didn't interact with game
-              if (!hasInteracted) {
-                trackingData.noInteraction = true;
-              }
             }
             
             // Send batched data when closing
-            sendBatchedData();
+            sendBatchedData(false);
           };
 
           // Navigation event listeners
@@ -1209,11 +2055,6 @@ export async function GET(request, { params }) {
             if (currentBackground === 4) {
               currentBackground = 3;
               updateBackground();
-              // Reset grid sequence when returning
-              gridSequence = [];
-              gridCells.forEach(cell => {
-                cell.classList.remove('activated');
-              });
             }
           };
 
@@ -1234,36 +2075,30 @@ export async function GET(request, { params }) {
               
               hasInteracted = true;
               const cellValue = cell.getAttribute('data-cell');
+
+              const safeCodeContainer = document.querySelector('.safe-code');
               
               if (cellValue === 'X') {
-                // Reset sequence
-                gridSequence = [];
-                gridCells.forEach(c => c.classList.remove('activated'));
-                console.log('Grid sequence reset');
+                gridSequence.pop();
               } else if (cellValue === '✓') {
-                // Check if sequence is correct
                 const isCorrect = JSON.stringify(gridSequence) === JSON.stringify(correctSequence);
                 if (isCorrect && gridSequence.length === correctSequence.length) {
                   background3Completed = true;
                   
-                  // Visual feedback for success
-                  cell.style.background = 'rgba(16, 185, 129, 0.8)';
                   setTimeout(() => {
                     currentBackground = 3;
                     updateBackground();
-                  }, 1000);
+                  }, 100);
                 } else {
                   gridSequence = [];
-                  gridCells.forEach(c => c.classList.remove('activated'));
                 }
               } else {
-                // Add digit to sequence
                 if (gridSequence.length < 4) {
                   gridSequence.push(cellValue);
-                  cell.classList.add('activated');
-                  console.log('Grid sequence:', gridSequence);
                 }
               }
+
+              safeCodeContainer.textContent = gridSequence.join(' ');
             };
           });
 
@@ -1304,11 +2139,13 @@ export async function GET(request, { params }) {
                 keyImg.style.width = '90%';
                 keyImg.style.height = '90%';
                 keyImg.style.objectFit = 'contain';
+                keyImg.style.webkitUserDrag = 'none';
                 emptySlot.appendChild(keyImg);
               }
 
               // Mark the key as collected
               keyCollected = true;
+              keyTaken = true;
               collectedItems.push('key');
             }
           };
@@ -1366,59 +2203,69 @@ export async function GET(request, { params }) {
                   });
                   
                   // Send batched data after successful completion
-                  sendBatchedData();
+                  sendBatchedData(false);
 
                   // Create overlay
                   const successMessageOverlay = document.createElement('div');
-                  successMessageOverlay.style.position = 'fixed';
-                  successMessageOverlay.style.top = '0';
-                  successMessageOverlay.style.left = '0';
-                  successMessageOverlay.style.width = '100%';
-                  successMessageOverlay.style.height = '100%';
-                  successMessageOverlay.style.background = 'rgba(0, 0, 0, 0.4)';
-                  successMessageOverlay.style.zIndex = '99998';
+                  successMessageOverlay.classList.add('message-overlay');
 
-                  // Create success message
+                  // Create success message container
                   const successMessage = document.createElement('div');
-                  successMessage.style.position = 'absolute';
-                  successMessage.style.top = '50%';
-                  successMessage.style.left = '50%';
-                  successMessage.style.transform = 'translate(-50%, -50%)';
-                  successMessage.style.background = 'rgba(255, 255, 255, 0.95)';
-                  successMessage.style.backdropFilter = 'blur(8px)';
-                  successMessage.style.padding = '20px 24px';
-                  successMessage.style.borderRadius = '16px';
-                  successMessage.style.textAlign = 'center';
-                  successMessage.style.border = '1px solid rgba(79, 70, 229, 0.1)';
-                  successMessage.style.boxShadow = '0 12px 24px rgba(0, 0, 0, 0.1)';
-                  successMessage.style.zIndex = '99999';
-                  successMessage.style.width = '60%';
-                  successMessage.style.color = '#333';
-                  successMessage.style.cursor = 'pointer';
-                  successMessage.style.userSelect = 'none';
+                  successMessage.classList.add('success-message');
 
                   // Initial message content
                   successMessage.innerHTML = \`
-                    <h3 style="margin: 0; color: #363636; font-size: 20px; font-weight: 700; margin-bottom: 10px;">Nice work!</h3>
-                    <div style="font-size: 20px; font-weight: 600; color: black;">
-                      You cracked the code and made it out!
-                      <div id="code-container" style="background: rgba(245, 158, 11, 0.1); color: #333; padding: 15px; border-radius: 8px; margin: 15px 0; min-height: 50px; display: flex; align-items: center; justify-content: center; font-family: 'Courier New', monospace; border: 1px solid rgba(245, 158, 11, 0.3);">
-                        <span style="font-size: 16px; color: #666;">SUCCESS!</span>
+                    <h3 class="success-title">Nice work!</h3>
+                    <div class="success-content">
+                      You've earned your discount! Ready to conquer a <i>real</i> escape room?
+                      <div id="code-container" class="code-container">
+                        <span class="code-text">GENERATE DISCOUNT CODE!</span>
                       </div>
-                      <div id="discount-info" style="margin-top: 0px;">
-                        You unlocked <span style="font-weight: 700; color: #16A34A; text-decoration: underline wavy #16A34A;">\${data.coupon.discountValue}\${data.coupon.discountType === "fixed" ? "$" : "%"} discount!</span>
+                      <div class="discount-info" style="font-size: 17px"> 
+                        Your reward: <span class="discount-value">\${data.coupon.discountValue}\${data.coupon.discountType === "fixed" ? "$" : "%"} discount!</span> 
                       </div>
+
+                      <button id="go-back-success" class="go-back" style="margin-top: 20px;">
+                        <span class="arrow">
+                          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path fill-rule="evenodd" clip-rule="evenodd" d="M11.7071 4.29289C12.0976 4.68342 12.0976 5.31658 11.7071 5.70711L6.41421 11H20C20.5523 11 21 11.4477 21 12C21 12.5523 20.5523 13 20 13H6.41421L11.7071 18.2929C12.0976 18.6834 12.0976 19.3166 11.7071 19.7071C11.3166 20.0976 10.6834 20.0976 10.2929 19.7071L3.29289 12.7071C3.10536 12.5196 3 12.2652 3 12C3 11.7348 3.10536 11.4804 3.29289 11.2929L10.2929 4.29289C10.6834 3.90237 11.3166 3.90237 11.7071 4.29289Z" fill="#000000"></path>
+                          </svg>
+                        </span>
+                        Back to website!
+                      </button>
                     </div>
                   \`;
+
+                  successMessageOverlay.appendChild(successMessage);
+
+                  document.body.appendChild(successMessageOverlay);
+
+                  document.getElementById('go-back-success').onclick = () => {
+                    const gameContainer = document.getElementById('escape-game-container');
+                    gameContainer.style.display = 'none';
+                    
+                    // Track final time if game was started but not completed
+                    if (gameStartTime && !gameCompleted) {
+                      const finalTime = Math.floor((Date.now() - gameStartTime) / 1000);
+                      if (finalTime > 0) {
+                        trackingData.timeSpent = finalTime;
+                      }
+
+                      trackingData.noInteraction = false;
+                    }
+                    
+                    // Send batched data when closing
+                    sendBatchedData(false);
+                  };
 
                   let codeGenerated = false;
 
                   // Click handler for code generation
-                  successMessage.onclick = (e) => {
+                  document.getElementById('code-container').onclick = (e) => {
                     e.stopPropagation();
                     if (codeGenerated) return;
                     
-                    const codeContainer = successMessage.querySelector('#code-container');
+                    const codeContainer = document.getElementById('code-container');
                     
                     // Change to generating state
                     codeContainer.style.background = 'rgba(245, 158, 11, 0.2)';
@@ -1429,7 +2276,7 @@ export async function GET(request, { params }) {
                     const generatingInterval = setInterval(() => {
                       dots = dots.length >= 3 ? '' : dots + '.';
                       codeContainer.innerHTML = \`
-                        <span style="font-size: 16px; color: #333;">
+                        <span style="font-size: 24px; color: #333;">
                           Generating your code\${dots}
                         </span>
                       \`;
@@ -1469,16 +2316,45 @@ export async function GET(request, { params }) {
                           // Final reveal
                           codeContainer.style.background = 'rgba(245, 158, 11, 0.3)';
                           codeContainer.style.border = '2px solid #F59E0B';
+                          codeContainer.style.cursor = 'unset';
+                          codeContainer.style.position = 'relative';
                           codeContainer.innerHTML = \`
                             <div>
-                              <div style="font-size: 12px; color: #F59E0B; margin-bottom: 5px; font-weight: 600;">YOUR DISCOUNT CODE</div>
-                              <strong style="font-size: 24px; color: #333; font-family: 'Courier New', monospace; font-weight: 800;">
+                              <div style="font-size: 14px; color: #F59E0B; margin-bottom: 5px; font-weight: 600;">YOUR DISCOUNT CODE</div>
+                              <strong id="code-text" style="font-size: 24px; color: #333; font-family: 'Courier New', monospace; font-weight: 800; user-select: text;">
                                 \${finalCode}
                               </strong>
                             </div>
+                            <button id="copy-button" class="copy-button" aria-label="Copy to clipboard">
+                              <svg id="clipboard-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M14.3498 2H9.64977C8.60977 2 7.75977 2.84 7.75977 3.88V4.82C7.75977 5.86 8.59977 6.7 9.63977 6.7H14.3498C15.3898 6.7 16.2298 5.86 16.2298 4.82V3.88C16.2398 2.84 15.3898 2 14.3498 2Z" fill="#292D32"></path> <path d="M17.2391 4.81949C17.2391 6.40949 15.9391 7.70949 14.3491 7.70949H9.64906C8.05906 7.70949 6.75906 6.40949 6.75906 4.81949C6.75906 4.25949 6.15906 3.90949 5.65906 4.16949C4.24906 4.91949 3.28906 6.40949 3.28906 8.11949V17.5295C3.28906 19.9895 5.29906 21.9995 7.75906 21.9995H16.2391C18.6991 21.9995 20.7091 19.9895 20.7091 17.5295V8.11949C20.7091 6.40949 19.7491 4.91949 18.3391 4.16949C17.8391 3.90949 17.2391 4.25949 17.2391 4.81949ZM12.3791 16.9495H7.99906C7.58906 16.9495 7.24906 16.6095 7.24906 16.1995C7.24906 15.7895 7.58906 15.4495 7.99906 15.4495H12.3791C12.7891 15.4495 13.1291 15.7895 13.1291 16.1995C13.1291 16.6095 12.7891 16.9495 12.3791 16.9495ZM14.9991 12.9495H7.99906C7.58906 12.9495 7.24906 12.6095 7.24906 12.1995C7.24906 11.7895 7.58906 11.4495 7.99906 11.4495H14.9991C15.4091 11.4495 15.7491 11.7895 15.7491 12.1995C15.7491 12.6095 15.4091 12.9495 14.9991 12.9495Z" fill="#292D32"></path> </g></svg>
+                              <svg id="copied-icon" class="hidden" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M14.3498 2H9.64977C8.60977 2 7.75977 2.84 7.75977 3.88V4.82C7.75977 5.86 8.59977 6.7 9.63977 6.7H14.3498C15.3898 6.7 16.2298 5.86 16.2298 4.82V3.88C16.2398 2.84 15.3898 2 14.3498 2Z" fill="#292D32"></path> <path d="M17.2391 4.81949C17.2391 6.40949 15.9391 7.70949 14.3491 7.70949H9.64906C8.05906 7.70949 6.75906 6.40949 6.75906 4.81949C6.75906 4.25949 6.15906 3.90949 5.65906 4.16949C4.24906 4.91949 3.28906 6.40949 3.28906 8.11949V17.5295C3.28906 19.9895 5.29906 21.9995 7.75906 21.9995H16.2391C18.6991 21.9995 20.7091 19.9895 20.7091 17.5295V8.11949C20.7091 6.40949 19.7491 4.91949 18.3391 4.16949C17.8391 3.90949 17.2391 4.25949 17.2391 4.81949ZM15.3391 12.7295L11.3391 16.7295C11.1891 16.8795 10.9991 16.9495 10.8091 16.9495C10.6191 16.9495 10.4291 16.8795 10.2791 16.7295L8.77906 15.2295C8.48906 14.9395 8.48906 14.4595 8.77906 14.1695C9.06906 13.8795 9.54906 13.8795 9.83906 14.1695L10.8091 15.1395L14.2791 11.6695C14.5691 11.3795 15.0491 11.3795 15.3391 11.6695C15.6291 11.9595 15.6291 12.4395 15.3391 12.7295Z" fill="#292D32"></path> </g></svg>
+                            </button>
                           \`;
                           
                           codeGenerated = true;
+
+                          const copyButton = document.getElementById('copy-button');
+                          const clipboardIcon = document.getElementById('clipboard-icon');
+                          const copiedIcon = document.getElementById('copied-icon');
+                          const codeText = document.getElementById('code-text');
+
+                          copyButton.addEventListener('click', async () => {
+                            try {
+                              await navigator.clipboard.writeText(codeText.textContent);
+
+                              clipboardIcon.classList.add('hidden');
+                              copiedIcon.classList.remove('hidden');
+
+                              setTimeout(() => {
+                                clipboardIcon.classList.remove('hidden');
+                                copiedIcon.classList.add('hidden');
+                              }, 2000);
+
+                            } catch (err) {
+                              console.error('Failed to copy: ', err);
+                              alert('Failed to copy code. Please select and copy manually.');
+                            }
+                          });
                         }
                       }, 100);
                     }, 1500);

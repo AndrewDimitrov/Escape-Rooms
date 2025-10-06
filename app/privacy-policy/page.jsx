@@ -20,14 +20,10 @@ export default function PrivacyPolicy() {
   }, []);
 
   const handleBack = () => {
-    if (referrerIsExternal) {
-      if (lastPage) {
-        router.push(lastPage);
-      } else {
-        router.push("/");
-      }
-    } else {
+    if (window.history.length > 2) {
       router.back();
+    } else {
+      router.push("/");
     }
   };
 
@@ -60,8 +56,8 @@ export default function PrivacyPolicy() {
           <div className="prose prose-gray max-w-none">
             <div className="text-[var(--components-main-color)] leading-relaxed space-y-6 text-base">
               <p>
-                Your privacy is important to us. It is EscapeBoost's policy
-                to respect your privacy regarding any information we may collect
+                Your privacy is important to us. It is EscapeBoost's policy to
+                respect your privacy regarding any information we may collect
                 from you across our application, website, and other services we
                 own and operate.
               </p>
@@ -100,7 +96,7 @@ export default function PrivacyPolicy() {
                 paramount to us, and we maintain strict policies to protect your
                 personal data from unauthorized disclosure.
               </p>
-              
+
               <p>
                 Our website or application may contain links to external sites
                 that are not operated by us. Please note that we have no control
@@ -130,7 +126,7 @@ export default function PrivacyPolicy() {
               </p>
 
               <p className="text-sm text-[var(--contrast-color)] font-medium mt-4">
-                Last Updated: January 15, 2025
+                Last Updated: October 11, 2025
               </p>
             </div>
           </div>

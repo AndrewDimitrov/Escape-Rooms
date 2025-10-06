@@ -8,7 +8,6 @@ import {
   User,
   Save,
   X,
-  Settings,
   LogOut,
   Palette,
 } from "lucide-react";
