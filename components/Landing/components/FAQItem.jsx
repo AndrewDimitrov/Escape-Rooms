@@ -1,66 +1,68 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
+import { useRef, useEffect, useState } from "react";
 
-const FAQItem = ({ faqData }) => {
-  const { activeFaq, id, handleFaqToggle, quest, ans } = faqData;
-  const isOpen = activeFaq === id;
+const FAQItem = ({ faq, isActive, onToggle }) => {
+  const contentRef = useRef(null);
+  const [height, setHeight] = useState(0);
+
+  useEffect(() => {
+    if (contentRef.current) {
+      setHeight(contentRef.current.scrollHeight);
+    }
+  }, [faq.answer]);
 
   return (
-    <div className="flex flex-col border-b border-stroke last-of-type:border-none overflow-hidden">
-      {/* Question Button */}
+    <div className="border-b border-[var(--primary-border-color)] last:border-b-0">
       <button
-        onClick={() => handleFaqToggle(id)}
-        className="flex cursor-pointer items-center justify-between px-6 py-5 text-metatitle3 font-medium text-black lg:px-9 lg:py-7.5"
+        onClick={() => onToggle(faq.id)}
+        className="w-full px-6 py-5 text-left transition-all duration-300 hover:bg-[var(--secondary-bg)] focus:outline-none group cursor-pointer"
       >
-        {quest}
-
-        {isOpen ? (
-          // Minus icon
-          <svg
-            width="18"
-            height="4"
-            viewBox="0 0 18 4"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
+        <div className="flex items-center justify-between gap-4">
+          <h3 className="text-base md:text-lg font-bold text-[var(--contrast-color)] group-hover:translate-x-1 transition-transform duration-300">
+            {faq.question}
+          </h3>
+          <div
+            className={`flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full border-2 border-[var(--contrast-color)] transition-all duration-300 ${
+              isActive
+                ? "rotate-45 bg-[var(--contrast-color)]"
+                : "bg-transparent"
+            }`}
           >
-            <path
-              d="M17.1666 0.833374H10.1666H7.83331H0.833313V3.16671H7.83331H10.1666H17.1666V0.833374Z"
-              fill="currentColor"
-            />
-          </svg>
-        ) : (
-          // Plus icon
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 18 18"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              d="M7.83331 7.83337V0.833374H10.1666V7.83337H17.1666V10.1667H10.1666V17.1667H7.83331V10.1667H0.833313V7.83337H7.83331Z"
-              fill="currentColor"
-            />
-          </svg>
-        )}
+            <svg
+              className={`w-4 h-4 transition-colors duration-300 ${
+                isActive
+                  ? "text-[var(--primary-bg)]"
+                  : "text-[var(--contrast-color)]"
+              }`}
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={3}
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M12 4v16m8-8H4"
+              />
+            </svg>
+          </div>
+        </div>
       </button>
 
-      {/* Animated Answer */}
-      <AnimatePresence initial={false}>
-        {isOpen && (
-          <motion.div
-            key="faq-answer"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.3, ease: "easeInOut" }}
-            className="overflow-hidden border-t border-stroke px-6 lg:px-9"
-          >
-            <div className="py-5 lg:py-7.5 text-slate-600">{ans}</div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <div
+        style={{
+          height: isActive ? `${height}px` : "0px",
+          transition: "height 300ms ease-in-out, opacity 300ms ease-in-out",
+        }}
+        className={`overflow-hidden ${isActive ? "opacity-100" : "opacity-0"}`}
+      >
+        <div ref={contentRef} className="px-6 pb-6 pt-2">
+          <p className="text-sm md:text-base text-[var(--coupons-text-secondary)] leading-relaxed border-l-4 border-[var(--contrast-color)] pl-4">
+            {faq.answer}
+          </p>
+        </div>
+      </div>
     </div>
   );
 };

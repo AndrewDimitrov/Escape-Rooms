@@ -62,7 +62,7 @@ const CustomSelect = ({ value, onChange, options = [] }) => {
       <button
         type="button"
         onClick={toggleDropdown}
-        className="w-full bg-[var(--modal-secondary-bg)] text-[var(--contrast-color)] px-4 py-2 rounded-lg border border-[var(--modal-border)] cursor-pointer focus:outline-none focus:ring-1 focus:ring-blue-500 flex items-center justify-between"
+        className="w-full bg-transparent hover:bg-transparent/10 text-[var(--contrast-color)] px-4 py-2 rounded-lg border border-[var(--modal-border)] cursor-pointer focus:outline-none focus:ring-0 flex items-center justify-between"
       >
         <span>{selectedLabel}</span>
         <ChevronDownIcon
@@ -74,7 +74,7 @@ const CustomSelect = ({ value, onChange, options = [] }) => {
 
       {/* Dropdown Options */}
       {isOpen && (
-        <div className="absolute top-full left-0 right-0 mt-1 bg-[var(--modal-secondary-bg)] border border-[var(--modal-border)] rounded-lg shadow-lg z-50 overflow-hidden">
+        <div className="absolute top-full left-0 right-0 mt-1 bg-[var(--modal-secondary-bg)] border border-[var(--modal-border)] hover:border-[var(--modal-option-hover)] rounded-lg shadow-lg z-50 overflow-hidden">
           {options.map((option) => (
             <button
               key={option.value}

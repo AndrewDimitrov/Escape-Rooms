@@ -21,10 +21,6 @@ const menuItems = [
 export default function Sidebar() {
   const [isLoading, setIsLoading] = useState(true);
   const [isExpanded, setIsExpanded] = useState(true);
-  const [showFeedbackModal, setShowFeedbackModal] = useState(false);
-  const [feedbackText, setFeedbackText] = useState("");
-  const [isSending, setIsSending] = useState(false);
-  const [feedbackType, setFeedbackType] = useState("bug");
   const pathname = usePathname();
   const { data: session, status } = useSession();
   const [displayName, setDisplayName] = useState(session?.user?.name || "");
@@ -81,57 +77,6 @@ export default function Sidebar() {
   }
 
   const sidebarWidth = isExpanded ? "w-64 max-sm:w-56" : "w-17 max-sm:w-12";
-
-  const handleFeedbackSubmit = async (e) => {
-    e.preventDefault();
-    if (!feedbackText.trim()) {
-      toast("error", "Please enter your feedback.", {
-        title: "Feedback Required",
-        duration: 7000,
-      });
-      return;
-    }
-
-    setIsSending(true);
-    try {
-      const response = await fetch("/api/feedback", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          message: feedbackText,
-          type: feedbackType,
-        }),
-      });
-
-      if (response.ok) {
-        toast("success", "Thank you for your feedback!", {
-          title: "Feedback Submitted",
-          duration: 5000,
-        });
-
-        setFeedbackText("");
-        setFeedbackType("bug");
-        setTimeout(() => {
-          setShowFeedbackModal(false);
-        }, 0);
-      } else {
-        throw new Error("Failed to send feedback");
-      }
-    } catch (error) {
-      toast("error", "Failed to send feedback. Please try again.", {
-        title: "Submission Failed",
-        duration: 7000,
-      });
-    } finally {
-      setIsSending(false);
-    }
-  };
-
-  const handleModalClick = (e) => {
-    if (e.target === e.currentTarget) {
-      setShowFeedbackModal(false);
-    }
-  };
 
   return (
     <>
@@ -270,11 +215,12 @@ export default function Sidebar() {
                 )}
               </Link>
 
-              <button
-                onClick={() => setShowFeedbackModal(true)}
-                className={`w-full flex items-center p-2 rounded-lg hover:bg-[var(--sidebar-hover)] cursor-pointer ${
-                  isExpanded ? "pl-4" : "justify-center"
-                }`}
+              <Link
+                href="/#support"
+                target="_blank"
+                className={`flex items-center p-2 rounded-lg hover:bg-[var(--sidebar-hover)] ${
+                  pathname === "/" ? "hover:bg-[var(--sidebar-hover)]" : ""
+                } ${isExpanded ? "pl-4" : "justify-center"}`}
               >
                 <div className="w-6 h-6 relative flex-shrink-0">
                   <Image
@@ -294,7 +240,7 @@ export default function Sidebar() {
                 {isExpanded && (
                   <span className="ml-2 whitespace-nowrap">Feedback</span>
                 )}
-              </button>
+              </Link>
             </div>
           </div>
 
@@ -328,60 +274,6 @@ export default function Sidebar() {
           </div>
         </div>
       </aside>
-      {/* Feedback Modal */}
-      {showFeedbackModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
-          onClick={handleModalClick}
-        >
-          <div
-            className="bg-[var(--modal-bg)] rounded-lg p-6 max-w-md w-full mx-4 border border-[var(--modal-border)]"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h2 className="text-xl font-semibold text-[var(--contrast-color)]">
-              Send Feedback
-            </h2>
-            <form onSubmit={handleFeedbackSubmit}>
-              <div className="mb-4">
-                <label className="block text-sm font-medium text-[var(--secondary-text)] mb-5">
-                  Feedback Type
-                </label>
-                <div>
-                  <CustomSelect
-                    value={feedbackType}
-                    onChange={setFeedbackType}
-                    options={options}
-                  />
-                </div>
-              </div>
-              <textarea
-                value={feedbackText}
-                onChange={(e) => setFeedbackText(e.target.value)}
-                placeholder="Tell us what you think..."
-                className="w-full h-32 p-3 bg-[var(--modal-secondary-bg)] text-[var(--contrast-color)] border border-[var(--modal-border)] rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 mb-4"
-                disabled={isSending}
-              />
-              <div className="flex justify-end space-x-3">
-                <button
-                  type="button"
-                  onClick={() => setShowFeedbackModal(false)}
-                  className="px-4 py-2 text-[var(--secondary-text)] hover:text-[var(--contrast-color)] hover:bg-[var(--modal-secondary-bg)] rounded-lg transition-colors cursor-pointer"
-                  disabled={isSending}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors cursor-pointer"
-                  disabled={isSending}
-                >
-                  {isSending ? "Sending..." : "Send Feedback"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
       {/* Spacer div - always takes collapsed space, expanded space only on desktop */}
       <div
         className={`transition-all duration-300 w-17 max-sm:w-12 ${

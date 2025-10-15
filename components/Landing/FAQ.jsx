@@ -1,129 +1,111 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import Image from "next/image";
-import { useRouter } from "next/navigation";
 import FAQItem from "./components/FAQItem";
 import faqData from "./components/faqData";
+import { useSmoothScroll } from "../Landing/components/ScrollContext";
 
-const FAQ = () => {
+export default function FAQ() {
   const [activeFaq, setActiveFaq] = useState(1);
-  const [isExiting, setIsExiting] = useState(false);
-  const router = useRouter();
+  const scrollTo = useSmoothScroll();
 
   const handleFaqToggle = (id) => {
     setActiveFaq(activeFaq === id ? 0 : id);
   };
 
-  const handleLinkClick = (e) => {
-    e.preventDefault();
-    setIsExiting(true);
-    setTimeout(() => {
-      router.push("/"); // Change to your actual target path
-    }, 300); // Duration of exit animation
-  };
-
   return (
-    <>
-      <AnimatePresence>
-        {!isExiting && (
-          <motion.section
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.3 } }}
-            className="overflow-hidden pb-20 lg:pb-25 xl:pb-30"
-          >
-            <div className="relative mx-auto max-w-c-1235 px-4 md:px-8 xl:px-0">
-              <div className="absolute -bottom-16 -z-1 h-full w-full">
-                <Image
-                  fill
-                  src="/images/shape/shape-dotted-light.svg"
-                  alt="Dotted"
-                  className="dark:hidden"
-                />
-                <Image
-                  fill
-                  src="/images/shape/shape-dotted-light.svg"
-                  alt="Dotted"
-                  className="hidden dark:block"
-                />
+    <div className="bg-[var(--primary-bg)] py-24 md:py-20 px-4 border-b border-[var(--contrast-color)]/15 transition-opacity duration-300">
+      <div className="max-w-6xl mx-auto">
+        {/* Decorative dots pattern */}
+        <div className="absolute inset-0 opacity-5 pointer-events-none">
+          <div
+            className="w-full h-full"
+            style={{
+              backgroundImage:
+                "radial-gradient(circle, var(--contrast-color) 1px, transparent 1px)",
+              backgroundSize: "30px 30px",
+            }}
+          />
+        </div>
+
+        <div className="relative grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-start">
+          {/* Left Column - Header */}
+          <div className="lg:sticky lg:top-8">
+            <div className="space-y-6">
+              {/* Retro badge */}
+              <div className="inline-block">
+                <span className="inline-block px-4 py-2 text-xs md:text-sm font-bold tracking-widest uppercase bg-[var(--contrast-color)] text-[var(--primary-bg)] transform -skew-x-6 shadow-[4px_4px_0px_0px_var(--secondary-bg)]">
+                  Our FAQs
+                </span>
               </div>
 
-              <div className="flex flex-wrap gap-8 md:flex-nowrap md:items-center xl:gap-32.5">
-                <motion.div
-                  variants={{
-                    hidden: { opacity: 0, x: -20 },
-                    visible: { opacity: 1, x: 0 },
-                  }}
-                  initial="hidden"
-                  whileInView="visible"
-                  transition={{ duration: 1, delay: 0.1 }}
-                  viewport={{ once: true }}
-                  className="animate_left md:w-2/5 lg:w-1/2"
-                >
-                  <span className="font-medium uppercase text-black">
-                    OUR FAQS
+              {/* Title with retro effect */}
+              <div>
+                <h2 className="text-4xl md:text-5xl lg:text-6xl font-black text-[var(--contrast-color)] leading-tight">
+                  Frequently
+                  <br />
+                  <span className="relative inline-block">
+                    Asked
+                    <div className="absolute -bottom-2 left-0 w-full h-4 bg-[var(--contrast-color)] opacity-20 -z-10" />
                   </span>
-                  <h2 className="relative mb-6 text-3xl font-bold text-black xl:text-hero">
-                    Frequently Asked{" "}
-                    <span className="relative inline-block before:absolute before:bottom-2.5 before:left-0 before:-z-1 before:h-3 before:w-full before:bg-titlebg">
-                      Questions
-                    </span>
-                  </h2>
+                  <br />
+                  Questions
+                </h2>
 
-                  <a
-                    href="/"
-                    onClick={handleLinkClick}
-                    className="group mt-7.5 inline-flex items-center gap-2.5 text-black hover:text-primary"
-                  >
-                    <span className="duration-300 group-hover:pr-2">
-                      Know More
-                    </span>
-                    <svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 14 14"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path
-                        d="M10.4767 6.16701L6.00668 1.69701L7.18501 0.518677L13.6667 7.00034L7.18501 13.482L6.00668 12.3037L10.4767 7.83368H0.333344V6.16701H10.4767Z"
-                        fill="currentColor"
-                      />
-                    </svg>
-                  </a>
-                </motion.div>
-
-                <motion.div
-                  variants={{
-                    hidden: { opacity: 0, x: 20 },
-                    visible: { opacity: 1, x: 0 },
-                  }}
-                  initial="hidden"
-                  whileInView="visible"
-                  transition={{ duration: 1, delay: 0.1 }}
-                  viewport={{ once: true }}
-                  className="animate_right md:w-3/5 lg:w-1/2"
-                >
-                  <div className="rounded-lg bg-white shadow-solid-8">
-                    {faqData.map((faq, key) => (
-                      <FAQItem
-                        key={key}
-                        faqData={{
-                          ...faq,
-                          activeFaq,
-                          handleFaqToggle,
-                        }}
-                      />
-                    ))}
-                  </div>
-                </motion.div>
+                {/* Decorative retro lines */}
+                <div className="mt-6 space-y-2">
+                  <div className="w-24 h-1 bg-[var(--contrast-color)]" />
+                  <div className="w-16 h-1 bg-[var(--contrast-color)]" />
+                  <div className="w-12 h-1 bg-[var(--contrast-color)]" />
+                </div>
               </div>
-            </div>
-          </motion.section>
-        )}
-      </AnimatePresence>
-    </>
-  );
-};
 
-export default FAQ;
+              {/* CTA Link */}
+              <a
+                onClick={() => scrollTo("support")}
+                className="inline-flex items-center gap-3 mt-8 px-6 py-3 text-base md:text-lg font-bold text-[var(--contrast-color)] border-2 border-[var(--contrast-color)] hover:bg-[var(--contrast-color)] hover:text-[var(--primary-bg)] transition-all duration-300 transform hover:translate-x-2 hover:shadow-[6px_6px_0px_0px_var(--secondary-bg)] shadow-[4px_4px_0px_0px_var(--secondary-bg)] group cursor-pointer"
+              >
+                <span>Other Questions?</span>
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 14 14"
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="transition-transform duration-300 group-hover:translate-x-1"
+                >
+                  <path
+                    d="M10.4767 6.16701L6.00668 1.69701L7.18501 0.518677L13.6667 7.00034L7.18501 13.482L6.00668 12.3037L10.4767 7.83368H0.333344V6.16701H10.4767Z"
+                    fill="currentColor"
+                  />
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          {/* Right Column - FAQ Items */}
+          <div className="relative">
+            {/* Retro frame effect */}
+            <div className="absolute -inset-4 border-4 border-[var(--contrast-color)] opacity-10 pointer-events-none hidden md:block" />
+
+            <div className="relative bg-[var(--component-bg)] border-4 border-[var(--contrast-color)] shadow-[8px_8px_0px_0px_var(--secondary-bg)]">
+              {/* Decorative corner pieces */}
+              <div className="absolute -top-2 -left-2 w-4 h-4 bg-[var(--contrast-color)]" />
+              <div className="absolute -top-2 -right-2 w-4 h-4 bg-[var(--contrast-color)]" />
+              <div className="absolute -bottom-2 -left-2 w-4 h-4 bg-[var(--contrast-color)]" />
+              <div className="absolute -bottom-2 -right-2 w-4 h-4 bg-[var(--contrast-color)]" />
+
+              {faqData.map((faq) => (
+                <FAQItem
+                  key={faq.id}
+                  faq={faq}
+                  isActive={activeFaq === faq.id}
+                  onToggle={handleFaqToggle}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

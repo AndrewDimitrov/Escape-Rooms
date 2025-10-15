@@ -1,9 +1,7 @@
-import Link from "next/link";
 import { auth } from "@/lib/auth";
 import Header from "@/components/Landing/Header";
 import LandingHero from "@/components/Landing/LandingHero";
 import Features from "@/components/Landing/Features";
-import ComponentsGlitch from "@/components/Landing/ComponentsGlitch";
 import Integration from "@/components/Landing/Integration";
 import FAQ from "@/components/Landing/FAQ";
 import CallBookingForm from "@/components/Landing/BookingForm";
@@ -27,10 +25,10 @@ export default async function Home() {
       <div className="relative">
         <Header isLoggedIn={isLoggedIn} isLoading={status === "loading"} />
         <LandingHero />
-        <ComponentsGlitch />
+        <Features />
         <Integration />
         <FAQ />
-        <PricingComponent />
+        <PricingComponent isLoggedIn={isLoggedIn} />
         <CallBookingForm />
         <Footer />
       </div>

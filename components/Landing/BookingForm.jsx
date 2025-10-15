@@ -1,34 +1,74 @@
 "use client";
 
-import { useState } from "react";
-import { Phone, Mail, ChevronDown, Sparkles } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
+import { Send, ChevronDown, MessageSquare } from "lucide-react";
 
-export default function CallBookingForm() {
-  const [contactMethod, setContactMethod] = useState("");
+export default function RetroContactForm() {
   const [selectedTopic, setSelectedTopic] = useState("");
-  const [city, setCity] = useState("");
-  const [platform, setPlatform] = useState("");
+  const [message, setMessage] = useState("");
+  const [isOpen, setIsOpen] = useState(false);
+  const dropdownRef = useRef(null);
 
   const topics = [
-    { value: "general", label: "General Questions" },
     { value: "pricing", label: "Pricing & Plans" },
     { value: "technical", label: "Technical Support" },
     { value: "demo", label: "Product Demo" },
-    { value: "consultation", label: "Custom Consultation" },
     { value: "other", label: "Other" },
   ];
 
-  const platforms = [
-    { value: "zoom", label: "Zoom" },
-    { value: "meet", label: "Google Meet" },
-    { value: "teams", label: "Microsoft Teams" },
-    { value: "phone", label: "Phone Call" },
-    { value: "other", label: "Other" },
-  ];
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  // Update message when topic changes
+  useEffect(() => {
+    if (!selectedTopic) return;
+
+    // Generate the default message for a given topic
+    const getDefaultMessage = (topic) => {
+      switch (topic) {
+        case "pricing":
+          return `Hello,\n\nI'm looking for more information about your pricing and plans, particularly `;
+        case "technical":
+          return `Hello,\n\nI'm having a technical issue with `;
+        case "demo":
+          return `Hello,\n\nI'm interested in scheduling a product demo to better understand `;
+        case "other":
+          return `Hello,\n\nI have a question about `;
+        default:
+          return `Hello,\n\nI have a question regarding `;
+      }
+    };
+
+    const newDefaultMessage = getDefaultMessage(selectedTopic);
+
+    // Build a list of all known default message starts
+    const knownDefaultStarts = topics
+      .map((t) => getDefaultMessage(t.value))
+      .filter(Boolean); // ensures no nulls/undefined
+
+    // Check if current message is untouched or starts with a known default
+    const isDefaultMessage =
+      message.trim() === "" ||
+      knownDefaultStarts.some((defaultStart) =>
+        message.startsWith(defaultStart)
+      );
+
+    if (isDefaultMessage) {
+      setMessage(newDefaultMessage);
+    }
+  }, [selectedTopic, message, topics]);
 
   const getEmailSubject = (topic) => {
     const subjectMap = {
-      general: "General Questions",
       pricing: "Pricing & Plans Discussion",
       technical: "Technical Support Request",
       demo: "Product Demo Request",
@@ -38,290 +78,151 @@ export default function CallBookingForm() {
     return `${subjectMap[topic] || "Inquiry"} - Contact Request`;
   };
 
-  const getEmailBody = (topic, method, city, platform) => {
-    if (method === "call") {
-      return `Hello,
-
-I would like to schedule a call to discuss: ${
-        topics.find((t) => t.value === topic)?.label || "my inquiry"
-      }
-
-Location (City): ${city}
-Preferred Platform: ${
-        platforms.find((p) => p.value === platform)?.label || platform
-      }
-
-Please suggest available times based on my timezone.
-
-Additional details:
-[Please add any specific questions or requirements]
-
-Best regards`;
-    } else {
-      return `Hello,
-
-I have a question regarding: ${
-        topics.find((t) => t.value === topic)?.label || "your services"
-      }
-
-  Details:
-  [Please describe your question or inquiry]
-
-  Best regards`;
-    }
-  };
-
   const handleSubmit = () => {
-    if (!contactMethod || !selectedTopic) {
-      alert("Please select a contact method and topic");
+    if (!selectedTopic) {
+      alert("Please select a topic");
       return;
     }
 
-    if (contactMethod === "call" && (!city || !platform)) {
-      alert("Please fill in your city and preferred platform");
+    if (!message.trim()) {
+      alert("Please enter a message");
       return;
     }
 
     const subject = encodeURIComponent(getEmailSubject(selectedTopic));
-    const body = encodeURIComponent(
-      getEmailBody(selectedTopic, contactMethod, city, platform)
-    );
+    const body = encodeURIComponent(message);
     const mailtoLink = `mailto:support@yourcompany.com?subject=${subject}&body=${body}`;
 
     window.location.href = mailtoLink;
   };
 
+  const selectedLabel =
+    topics.find((t) => t.value === selectedTopic)?.label || "Select a topic...";
+
   return (
     <div
       id="support"
-      className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center p-4"
+      className="w-full bg-[var(--primary-bg)] md:py-24 !pb-16 px-4 md:px-8 border-b border-[var(--contrast-color)]/15"
     >
-      <div className="w-full max-w-2xl">
-        {/* Header Section */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl mb-4 shadow-lg">
-            <Sparkles className="w-8 h-8 text-white" />
+      <div className="max-w-3xl mx-auto">
+        {/* Support Indicator */}
+        <div className="flex items-center justify-center gap-2 mb-6">
+          <div className="border-2 border-[var(--contrast-color)] bg-[var(--primary-bg)] px-4 py-2 flex items-center gap-2">
+            <MessageSquare className="w-5 h-5 text-[var(--contrast-color)]" />
+            <span className="font-black text-[var(--contrast-color)] uppercase tracking-wider text-sm">
+              Support
+            </span>
           </div>
-          <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-3">
-            Have any other questions?
+        </div>
+
+        {/* Header */}
+        <div className="text-center mb-8">
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[var(--contrast-color)] mb-3 tracking-tight">
+            Have Questions? Send Us an Email
           </h2>
-          <p className="text-lg text-gray-600 max-w-md mx-auto">
-            We're here to help. Choose how you'd like to reach out.
+          <p className="text-sm sm:text-base text-[var(--components-main-color)] font-medium">
+            Choose a topic and we'll get back to you within ~24 hours
           </p>
         </div>
 
         {/* Form Card */}
-        <div className="bg-white/80 backdrop-blur-sm rounded-3xl shadow-2xl border border-gray-100 p-8 md:p-10">
-          <div className="space-y-6">
-            {/* Contact Method Selection */}
-            <div>
-              <label className="block text-base font-semibold text-gray-800 mb-4">
-                How would you like to coomunicate?
-              </label>
-              <div className="grid grid-cols-2 gap-4">
-                <button
-                  type="button"
-                  onClick={() => setContactMethod("call")}
-                  className={`
-                    group relative flex flex-col items-center justify-center p-6 rounded-2xl border-2 transition-all duration-300
-                    ${
-                      contactMethod === "call"
-                        ? "border-blue-500 bg-gradient-to-br from-blue-50 to-blue-100 shadow-lg scale-105"
-                        : "border-gray-200 bg-white hover:border-blue-300 hover:shadow-md hover:scale-102"
-                    }
-                  `}
-                >
-                  <div
-                    className={`
-                    w-12 h-12 rounded-full flex items-center justify-center mb-3 transition-all duration-300
-                    ${
-                      contactMethod === "call"
-                        ? "bg-blue-500 shadow-md"
-                        : "bg-gray-100 group-hover:bg-blue-100"
-                    }
-                  `}
-                  >
-                    <Phone
-                      className={`w-6 h-6 transition-colors ${
-                        contactMethod === "call"
-                          ? "text-white"
-                          : "text-gray-600 group-hover:text-blue-600"
-                      }`}
-                    />
-                  </div>
-                  <span
-                    className={`text-base font-semibold transition-colors ${
-                      contactMethod === "call"
-                        ? "text-blue-700"
-                        : "text-gray-700"
-                    }`}
-                  >
-                    Schedule a Call
-                  </span>
-                  <span className="text-xs text-gray-500 mt-1">
-                    Live conversation
-                  </span>
-                </button>
+        <div className="relative">
+          <div className="absolute inset-0 bg-[var(--contrast-color)] transform translate-x-2 translate-y-2"></div>
 
-                <button
-                  type="button"
-                  onClick={() => setContactMethod("email")}
-                  className={`
-                    group relative flex flex-col items-center justify-center p-6 rounded-2xl border-2 transition-all duration-300
-                    ${
-                      contactMethod === "email"
-                        ? "border-purple-500 bg-gradient-to-br from-purple-50 to-purple-100 shadow-lg scale-105"
-                        : "border-gray-200 bg-white hover:border-purple-300 hover:shadow-md hover:scale-102"
-                    }
-                  `}
+          <div className="relative bg-[var(--primary-bg)] border-3 border-[var(--contrast-color)] p-6 sm:p-8">
+            <div className="space-y-6">
+              {/* Topic Selection */}
+              <div>
+                <label
+                  htmlFor="topic"
+                  className="block text-sm sm:text-base font-bold text-[var(--contrast-color)] mb-3 uppercase tracking-wide"
                 >
-                  <div
-                    className={`
-                    w-12 h-12 rounded-full flex items-center justify-center mb-3 transition-all duration-300
-                    ${
-                      contactMethod === "email"
-                        ? "bg-purple-500 shadow-md"
-                        : "bg-gray-100 group-hover:bg-purple-100"
-                    }
-                  `}
-                  >
-                    <Mail
-                      className={`w-6 h-6 transition-colors ${
-                        contactMethod === "email"
-                          ? "text-white"
-                          : "text-gray-600 group-hover:text-purple-600"
-                      }`}
-                    />
-                  </div>
-                  <span
-                    className={`text-base font-semibold transition-colors ${
-                      contactMethod === "email"
-                        ? "text-purple-700"
-                        : "text-gray-700"
-                    }`}
-                  >
-                    Send an Email
-                  </span>
-                  <span className="text-xs text-gray-500 mt-1">
-                    Written message
-                  </span>
-                </button>
-              </div>
-            </div>
+                  What can we help you with?
+                </label>
 
-            {/* Animated Content */}
-            {contactMethod && (
-              <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-                {/* Topic Selection */}
-                <div>
-                  <label
-                    htmlFor="topic"
-                    className="block text-base font-semibold text-gray-800 mb-3"
+                {/* Custom Select */}
+                <div className="relative" ref={dropdownRef}>
+                  <button
+                    type="button"
+                    onClick={() => setIsOpen(!isOpen)}
+                    className="w-full px-4 py-3 border-3 border-[var(--contrast-color)] bg-[var(--component-bg)] text-[var(--contrast-color)] font-bold text-sm sm:text-base text-left flex items-center justify-between transition-all hover:translate-x-0.5 hover:translate-y-0.5 focus:outline-none focus:ring-1 focus:ring-[var(--contrast-color)] focus:ring-offset-1 cursor-pointer"
                   >
-                    What can we help you with?
-                  </label>
-                  <div className="relative">
-                    <select
-                      id="topic"
-                      value={selectedTopic}
-                      onChange={(e) => setSelectedTopic(e.target.value)}
-                      className="w-full px-5 py-4 pr-12 border-2 border-gray-200 rounded-xl appearance-none bg-white text-gray-900 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all hover:border-gray-300"
+                    <span
+                      className={
+                        selectedTopic ? "" : "text-[var(--secondary-text)]"
+                      }
                     >
-                      <option value="">Choose a topic...</option>
+                      {selectedLabel}
+                    </span>
+                    <ChevronDown
+                      className={`w-5 h-5 transition-transform ${
+                        isOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {/* Dropdown */}
+                  {isOpen && (
+                    <div className="absolute z-50 w-full mt-2 border-3 border-[var(--contrast-color)] bg-[var(--contrast-color)] text-[var(--primary-bg)] shadow-[0px_2px_20px_2px_var(--secondary-bg)]">
                       {topics.map((topic) => (
-                        <option key={topic.value} value={topic.value}>
+                        <button
+                          key={topic.value}
+                          type="button"
+                          onClick={() => {
+                            setSelectedTopic(topic.value);
+                            setIsOpen(false);
+                          }}
+                          className={`w-full px-4 py-3 text-left font-bold text-sm sm:text-base transition-colors border-b-2 border-[var(--contrast-color)] last:border-b-0 cursor-pointer ${
+                            selectedTopic === topic.value
+                              ? "!bg-[var(--primary-bg)] !text-[var(--contrast-color)]"
+                              : "!bg-[var(--contrast-color])] !text-[var(--primary-bg)] hover:!bg-[var(--components-main-color)]"
+                          }`}
+                        >
                           {topic.label}
-                        </option>
+                        </button>
                       ))}
-                    </select>
-                    <ChevronDown className="absolute right-4 top-1/2 transform -translate-y-1/2 w-6 h-6 text-gray-400 pointer-events-none" />
-                  </div>
-                </div>
-
-                {/* Call-specific fields */}
-                {contactMethod === "call" && (
-                  <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-                    <div className="grid md:grid-cols-2 gap-6">
-                      <div>
-                        <label
-                          htmlFor="city"
-                          className="block text-base font-semibold text-gray-800 mb-3"
-                        >
-                          Your City
-                        </label>
-                        <input
-                          id="city"
-                          type="text"
-                          value={city}
-                          onChange={(e) => setCity(e.target.value)}
-                          placeholder="New York, London, Tokyo..."
-                          className="w-full px-5 py-4 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all hover:border-gray-300 font-medium"
-                        />
-                      </div>
-
-                      <div>
-                        <label
-                          htmlFor="platform"
-                          className="block text-base font-semibold text-gray-800 mb-3"
-                        >
-                          Preferred Platform
-                        </label>
-                        <div className="relative">
-                          <select
-                            id="platform"
-                            value={platform}
-                            onChange={(e) => setPlatform(e.target.value)}
-                            className="w-full px-5 py-4 pr-12 border-2 border-gray-200 rounded-xl appearance-none bg-white text-gray-900 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all hover:border-gray-300"
-                          >
-                            <option value="">Select...</option>
-                            {platforms.map((p) => (
-                              <option key={p.value} value={p.value}>
-                                {p.label}
-                              </option>
-                            ))}
-                          </select>
-                          <ChevronDown className="absolute right-4 top-1/2 transform -translate-y-1/2 w-6 h-6 text-gray-400 pointer-events-none" />
-                        </div>
-                      </div>
                     </div>
-
-                    <div className="relative overflow-hidden p-5 bg-gradient-to-r from-blue-50 to-purple-50 border-2 border-blue-100 rounded-xl">
-                      <div className="flex items-start space-x-3">
-                        <div className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-500 flex items-center justify-center mt-0.5">
-                          <span className="text-white text-xs font-bold">
-                            i
-                          </span>
-                        </div>
-                        <p className="text-sm text-gray-700 leading-relaxed">
-                          We'll coordinate the perfect time based on your
-                          timezone and send you a calendar invite with all the
-                          details.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Submit Button */}
-                {selectedTopic &&
-                  (contactMethod === "email" ||
-                    (contactMethod === "call" && city && platform)) && (
-                    <button
-                      type="button"
-                      onClick={handleSubmit}
-                      className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold py-5 px-6 rounded-xl transition-all shadow-lg hover:shadow-xl transform hover:scale-105 flex items-center justify-center space-x-3 animate-in fade-in slide-in-from-bottom-4 duration-500"
-                    >
-                      <Mail className="w-5 h-5" />
-                      <span className="text-lg">Get in Touch</span>
-                    </button>
                   )}
+                </div>
               </div>
-            )}
+
+              {/* Message Textarea */}
+              {selectedTopic && (
+                <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+                  <label
+                    htmlFor="message"
+                    className="block text-sm sm:text-base font-bold text-[var(--contrast-color)] mb-3 uppercase tracking-wide"
+                  >
+                    Your Message
+                  </label>
+                  <textarea
+                    id="message"
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    rows={8}
+                    className="block w-[97%] mx-auto px-4 py-3 border-3 border-[var(--contrast-color)] bg-[var(--component-bg)] text-[var(--contrast-color)] font-medium text-sm sm:text-base resize-none focus:outline-none focus:ring-1 focus:ring-[var(--contrast-color)] focus:ring-offset-1"
+                    placeholder="Enter your message here..."
+                  />
+                </div>
+              )}
+
+              {/* Submit Button */}
+              {selectedTopic && (
+                <button
+                  type="button"
+                  onClick={handleSubmit}
+                  className="w-full bg-[var(--contrast-color)] text-[var(--primary-bg)] font-bold py-4 px-6 border-3 border-[var(--contrast-color)] transition-all hover:translate-x-1 hover:translate-y-1 active:translate-x-0 active:translate-y-0 flex items-center justify-center gap-2 uppercase tracking-wide text-sm sm:text-base animate-in fade-in slide-in-from-bottom-4 duration-500 cursor-pointer"
+                >
+                  <Send className="w-5 h-5" />
+                  <span>Send Email</span>
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
-        {/* Footer Text */}
-        <p className="text-center text-sm text-gray-500 mt-6">
+        {/* Footer note */}
+        <p className="text-center text-sm text-[var(--secondary-text)] mt-4 font-medium">
           We typically respond within 24 hours
         </p>
       </div>

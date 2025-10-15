@@ -236,6 +236,30 @@ html.loading * {
   }
 }
 
+.landingPageDots {
+  position: relative;
+}
+
+.landingPageDots::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: url(/shape-dotted-light.svg);
+  background-size: cover;
+  background-position: center;
+  margin: 20px 12px;
+  width: auto;
+  height: 95%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+[data-theme="dark"] .landingPageDots::before {
+  background-image: url(/shape-dotted-dark.svg);
+}
 /* Gradient Classes */
 .profile-gradient {
   background: linear-gradient(to right, rgb(239 246 255), rgb(238 242 255));

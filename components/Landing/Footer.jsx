@@ -1,8 +1,8 @@
 "use client";
 
 import React from "react";
-import { Twitter, Github } from "lucide-react";
 import { motion } from "framer-motion";
+import { useSmoothScroll } from "../Landing/components/ScrollContext";
 
 const fadeUpVariants = {
   hidden: { opacity: 0, y: 20 },
@@ -10,6 +10,8 @@ const fadeUpVariants = {
 };
 
 export default function Footer() {
+  const scrollTo = useSmoothScroll();
+
   return (
     <footer className="bg-black text-gray-400 px-8 py-12">
       <div className="max-w-7xl mx-auto">
@@ -25,33 +27,39 @@ export default function Footer() {
           {/* Brand Section */}
           <motion.div variants={fadeUpVariants}>
             <h3 className="text-white text-xl font-semibold mb-4">
-              CryptoTrade
+              Escape Name Brand
             </h3>
             <p className="text-gray-400 mb-6">
-              Empowering traders with advanced crypto trading solutions.
+              We turn curious players into loyal escape room customers.
             </p>
-            <div className="flex gap-4">
-              <a href="#" className="hover:text-white transition-colors">
-                <Twitter size={20} />
-              </a>
-              <a href="#" className="hover:text-white transition-colors">
-                <Github size={20} />
-              </a>
-            </div>
           </motion.div>
 
           {/* Trading Section */}
           <motion.div variants={fadeUpVariants}>
-            <h4 className="text-white text-lg font-medium mb-4">Trading</h4>
+            <h4 className="text-white text-lg font-medium mb-4">Navigation</h4>
             <ul className="space-y-3">
               <li>
-                <a href="#" className="hover:text-white transition-colors">
-                  Markets
+                <a
+                  onClick={() => scrollTo("home")}
+                  className="hover:text-white transition-colors cursor-pointer"
+                >
+                  Home
                 </a>
               </li>
               <li>
-                <a href="#" className="hover:text-white transition-colors">
-                  Trading Fees
+                <a
+                  onClick={() => scrollTo("features")}
+                  className="hover:text-white transition-colors cursor-pointer"
+                >
+                  Features
+                </a>
+              </li>
+              <li>
+                <a
+                  onClick={() => scrollTo("pricing")}
+                  className="hover:text-white transition-colors cursor-pointer"
+                >
+                  Pricing
                 </a>
               </li>
             </ul>
@@ -59,16 +67,13 @@ export default function Footer() {
 
           {/* Resources Section */}
           <motion.div variants={fadeUpVariants}>
-            <h4 className="text-white text-lg font-medium mb-4">Resources</h4>
+            <h4 className="text-white text-lg font-medium mb-4">
+              Contact Info
+            </h4>
             <ul className="space-y-3">
               <li>
-                <a href="#" className="hover:text-white transition-colors">
-                  Trading Guide
-                </a>
-              </li>
-              <li>
-                <a href="#" className="hover:text-white transition-colors">
-                  Market Analysis
+                <a className="hover:text-white transition-colors">
+                  EscapeName@business.com
                 </a>
               </li>
             </ul>
@@ -79,7 +84,10 @@ export default function Footer() {
             <h4 className="text-white text-lg font-medium mb-4">Legal</h4>
             <ul className="space-y-3">
               <li>
-                <a href="/privacy-policy" className="hover:text-white transition-colors">
+                <a
+                  href="/privacy-policy"
+                  className="hover:text-white transition-colors"
+                >
                   Privacy Policy
                 </a>
               </li>

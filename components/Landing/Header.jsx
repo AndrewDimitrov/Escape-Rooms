@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
+import { useSmoothScroll } from "../Landing/components/ScrollContext";
 
 const STORAGE_KEYS = {
   THEME: "theme",
@@ -45,6 +46,7 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
   const [currentTheme, setCurrentTheme] = useState("light");
   const timeoutRef = useRef(null);
   const dropdownRef = useRef(null);
+  const scrollTo = useSmoothScroll();
 
   useEffect(() => {
     const theme = getInitialTheme();
@@ -95,18 +97,6 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
       document.body.style.overflow = "unset";
     };
   }, [isMobileMenuOpen]);
-
-  const handleSmoothScroll = (e, targetId) => {
-    e.preventDefault();
-    const element = document.getElementById(targetId);
-    if (element) {
-      const yOffset = -60; // Adjust based on your fixed header height
-      const y =
-        element.getBoundingClientRect().top + window.pageYOffset + yOffset;
-
-      window.scrollTo({ top: y, behavior: "smooth" });
-    }
-  };
 
   const handleDocsMouseEnter = () => {
     if (timeoutRef.current) {
@@ -161,31 +151,27 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
             aria-label="Main navigation"
           >
             <a
-              href="#home"
-              onClick={(e) => handleSmoothScroll(e, "home")}
-              className="relative text-[var(--contrast-color)] px-4 py-2 rounded-lg transition-all duration-200 hover:bg-[var(--secondary-bg)] font-medium border-2 border-transparent hover:border-[var(--contrast-color)]"
+              onClick={() => scrollTo("home")}
+              className="relative text-[var(--contrast-color)] px-4 py-2 rounded-lg transition-all duration-200 hover:bg-[var(--secondary-bg)] font-medium border-2 border-transparent hover:border-[var(--contrast-color)] cursor-pointer"
             >
               Home
             </a>
             <a
-              href="#features"
-              onClick={(e) => handleSmoothScroll(e, "features")}
-              className="relative text-[var(--contrast-color)] px-4 py-2 rounded-lg transition-all duration-200 hover:bg-[var(--secondary-bg)] font-medium border-2 border-transparent hover:border-[var(--contrast-color)]"
+              onClick={() => scrollTo("features")}
+              className="relative text-[var(--contrast-color)] px-4 py-2 rounded-lg transition-all duration-200 hover:bg-[var(--secondary-bg)] font-medium border-2 border-transparent hover:border-[var(--contrast-color)] cursor-pointer"
             >
               Features
             </a>
             <a
-              href="#pricing"
-              onClick={(e) => handleSmoothScroll(e, "pricing")}
-              className="relative text-[var(--contrast-color)] px-4 py-2 rounded-lg transition-all duration-200 hover:bg-[var(--secondary-bg)] font-medium border-2 border-transparent hover:border-[var(--contrast-color)]"
+              onClick={() => scrollTo("pricing")}
+              className="relative text-[var(--contrast-color)] px-4 py-2 rounded-lg transition-all duration-200 hover:bg-[var(--secondary-bg)] font-medium border-2 border-transparent hover:border-[var(--contrast-color)] cursor-pointer"
             >
               Pricing
             </a>
 
             <a
-              href="#support"
-              onClick={(e) => handleSmoothScroll(e, "support")}
-              className="relative text-[var(--contrast-color)] px-4 py-2 rounded-lg transition-all duration-200 hover:bg-[var(--secondary-bg)] font-medium border-2 border-transparent hover:border-[var(--contrast-color)]"
+              onClick={() => scrollTo("support")}
+              className="relative text-[var(--contrast-color)] px-4 py-2 rounded-lg transition-all duration-200 hover:bg-[var(--secondary-bg)] font-medium border-2 border-transparent hover:border-[var(--contrast-color)] cursor-pointer"
             >
               Support
             </a>
@@ -413,12 +399,17 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
 
         {/* Mobile Menu */}
         <div
-          className={`lg:hidden absolute top-full left-0 right-0 mt-2 mx-4 bg-[var(--primary-bg)] rounded-lg border-2 border-[var(--contrast-color)] overflow-hidden transition-all duration-300 ${
+          className={`lg:hidden absolute top-full left-0 right-0 mt-2 mx-4 bg-[var(--primary-bg)] rounded-lg border-2 border-[var(--contrast-color)] 
+          overflow-y-auto transition-all duration-300 ${
             isMobileMenuOpen
               ? "opacity-100 visible translate-y-0"
               : "opacity-0 invisible -translate-y-4 max-h-0"
           }`}
-          style={{ boxShadow: "1px 1px 0px var(--contrast-color)" }}
+          style={{
+            boxShadow: "1px 1px 0px var(--contrast-color)",
+            maxHeight: isMobileMenuOpen ? "calc(100vh - 130px)" : "0", // Adjust max height to be viewport height minus margin
+            marginBottom: isMobileMenuOpen ? "20px" : "0",
+          }}
         >
           <nav className="py-1" aria-label="Mobile navigation">
             <a

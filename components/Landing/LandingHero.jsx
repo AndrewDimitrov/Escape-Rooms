@@ -231,7 +231,7 @@ const AnimatedBackground = () => {
       });
 
       // Draw moving grid - vanishing point at top, expanding downward
-      ctx.strokeStyle = "rgba(200, 200, 200, 0.3)";
+      ctx.strokeStyle = "#C8C8C84D";
       ctx.lineWidth = 1;
 
       const vanishingPointY = -1000; // Above the screen

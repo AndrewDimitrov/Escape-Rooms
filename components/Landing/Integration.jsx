@@ -4,12 +4,15 @@ import { motion } from "framer-motion";
 
 const Integration = () => {
   return (
-    <section className="py-20 md:py-32 !pb-24 bg-[var(--primary-bg)] overflow-hidden relative">
-      <div className="mx-auto max-w-7xl px-4 md:px-8">
+    <section className="relative md:py-32 !pb-16 overflow-hidden landingPageDots bg-[var(--primary-bg)] border-b border-[var(--contrast-color)]/15">
+      <div className="relative z-10 mx-auto max-w-7xl px-4 md:px-8 bg-[var(--primary-bg)]">
+        {/* Your content here */}
+      </div>
+      <div className="mx-auto max-w-7xl px-4 md:px-8 bg-[var(--primary-bg)]">
         {/* Integration Display */}
         <div className="relative">
           {/* Section Header - Positioned at top border */}
-          <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 z-10">
+          <div className="absolute -top-14 lg:-top-8 left-1/2 transform -translate-x-1/2 z-10">
             <motion.div
               initial={{ opacity: 0, y: -20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -17,7 +20,7 @@ const Integration = () => {
               viewport={{ once: true }}
               className="text-center"
             >
-              <div className="inline-block bg-[var(--primary-bg)] px-8 py-4 border-4 border-[var(--primary-border-color)] rounded-2xl shadow-[6px_6px_0px_0px_var(--primary-border-color)]">
+              <div className="inline-block bg-[var(--primary-bg)] px-7.5 py-4 border-4 border-[var(--primary-border-color)] rounded-2xl shadow-[6px_6px_0px_0px_var(--primary-border-color)]">
                 <h3 className="text-xs md:text-sm font-bold tracking-[0.3em] mb-2 text-[var(--coupons-text-secondary)] uppercase">
                   Integrations
                 </h3>
@@ -30,24 +33,8 @@ const Integration = () => {
 
           {/* Main Content Container */}
           <div
-            className="relative bg-[var(--secondary-bg)] border-4 border-[var(--primary-border-color)] rounded-3xl pt-24 pb-12 px-12 md:pt-40 md:pb-8 md:px-20 shadow-[12px_12px_0px_0px_var(--primary-border-color)]"
-            style={{
-              backgroundImage: "url(/images/shape/shape-dotted-light.svg)",
-              backgroundSize: "cover",
-              backgroundPosition: "center",
-            }}
+            className="relative bg-[var(--primary-bg)] border-4 border-[var(--primary-border-color)] rounded-3xl pt-24 pb-12 px-12 md:pt-40 md:pb-8 md:px-10 lg:px-20 shadow-[12px_12px_0px_0px_var(--primary-border-color)]"
           >
-            {/* Dark mode background */}
-            <div
-              className="absolute inset-0 rounded-3xl hidden dark:block pointer-events-none"
-              style={{
-                backgroundImage: "url(/shape-dotted-dark.svg)",
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-                opacity: 0.4,
-              }}
-            ></div>
-
             <div className="flex flex-col md:flex-row items-center justify-center gap-12 md:gap-20 relative z-10">
               {/* Left Side - Hand Drawn Arrow */}
               <motion.div
@@ -55,7 +42,7 @@ const Integration = () => {
                 whileInView={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.8, delay: 0.2 }}
                 viewport={{ once: true }}
-                className="flex-1 flex justify-center items-center"
+                className="flex-1 flex justify-center items-center self-end"
               >
                 <div className="relative w-full max-w-md">
                   {/* Hand-drawn curved arrow SVG */}
@@ -115,7 +102,7 @@ const Integration = () => {
                   </svg>
 
                   {/* Text Label */}
-                  <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 md:top-13 md:left-1/2 md:-translate-y-20">
+                  <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 md:top-12 md:left-1/2 md:-translate-y-20">
                     <motion.span
                       initial={{ opacity: 0, y: 10 }}
                       whileInView={{ opacity: 1, y: 0 }}
@@ -169,7 +156,7 @@ const Integration = () => {
               className="text-center mt-20 pt-4 border-t-4 border-dashed border-[var(--primary-border-color)]"
             >
               <p className="text-base md:text-lg text-[var(--contrast-color)] font-bold">
-                  Specialized exclusively with{" "}
+                Specialized exclusively with{" "}
                 <span className="font-black underline decoration-4 decoration-[var(--primary-border-color)]">
                   Resova
                 </span>{" "}
