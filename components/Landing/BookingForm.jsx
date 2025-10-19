@@ -109,7 +109,7 @@ export default function RetroContactForm() {
         <div className="flex items-center justify-center gap-2 mb-6">
           <div className="border-2 border-[var(--contrast-color)] bg-[var(--primary-bg)] px-4 py-2 flex items-center gap-2">
             <MessageSquare className="w-5 h-5 text-[var(--contrast-color)]" />
-            <span className="font-black text-[var(--contrast-color)] uppercase tracking-wider text-sm">
+            <span className="font-black text-[var(--contrast-color)] uppercase tracking-wider text-sm min-[1700px]:!text-base">
               Support
             </span>
           </div>
@@ -120,7 +120,7 @@ export default function RetroContactForm() {
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[var(--contrast-color)] mb-3 tracking-tight">
             Have Questions? Send Us an Email
           </h2>
-          <p className="text-sm sm:text-base text-[var(--components-main-color)] font-medium">
+          <p className="text-sm sm:text-base min-[1700px]:!text-lg text-[var(--components-main-color)] font-medium">
             Choose a topic and we'll get back to you within ~24 hours
           </p>
         </div>
@@ -135,7 +135,7 @@ export default function RetroContactForm() {
               <div>
                 <label
                   htmlFor="topic"
-                  className="block text-sm sm:text-base font-bold text-[var(--contrast-color)] mb-3 uppercase tracking-wide"
+                  className="block text-sm sm:text-base min-[1700px]:!text-lg font-bold text-[var(--contrast-color)] mb-3 uppercase tracking-wide"
                 >
                   What can we help you with?
                 </label>
@@ -145,7 +145,7 @@ export default function RetroContactForm() {
                   <button
                     type="button"
                     onClick={() => setIsOpen(!isOpen)}
-                    className="w-full px-4 py-3 border-3 border-[var(--contrast-color)] bg-[var(--component-bg)] text-[var(--contrast-color)] font-bold text-sm sm:text-base text-left flex items-center justify-between transition-all hover:translate-x-0.5 hover:translate-y-0.5 focus:outline-none focus:ring-1 focus:ring-[var(--contrast-color)] focus:ring-offset-1 cursor-pointer"
+                    className="w-full px-4 py-3 border-3 border-[var(--contrast-color)] bg-[var(--component-bg)] text-[var(--contrast-color)] font-bold text-sm sm:text-base min-[1700px]:!text-lg text-left flex items-center justify-between transition-all hover:translate-x-0.5 hover:translate-y-0.5 focus:outline-none focus:ring-1 focus:ring-[var(--contrast-color)] focus:ring-offset-1 cursor-pointer"
                   >
                     <span
                       className={
@@ -172,7 +172,7 @@ export default function RetroContactForm() {
                             setSelectedTopic(topic.value);
                             setIsOpen(false);
                           }}
-                          className={`w-full px-4 py-3 text-left font-bold text-sm sm:text-base transition-colors border-b-2 border-[var(--contrast-color)] last:border-b-0 cursor-pointer ${
+                          className={`w-full px-4 py-3 text-left font-bold text-sm sm:text-base min-[1700px]:!text-lg transition-colors border-b-2 border-[var(--contrast-color)] last:border-b-0 cursor-pointer ${
                             selectedTopic === topic.value
                               ? "!bg-[var(--primary-bg)] !text-[var(--contrast-color)]"
                               : "!bg-[var(--contrast-color])] !text-[var(--primary-bg)] hover:!bg-[var(--components-main-color)]"
@@ -191,7 +191,7 @@ export default function RetroContactForm() {
                 <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
                   <label
                     htmlFor="message"
-                    className="block text-sm sm:text-base font-bold text-[var(--contrast-color)] mb-3 uppercase tracking-wide"
+                    className="block text-sm sm:text-base min-[1700px]:!text-lg font-bold text-[var(--contrast-color)] mb-3 uppercase tracking-wide"
                   >
                     Your Message
                   </label>
@@ -200,7 +200,7 @@ export default function RetroContactForm() {
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     rows={8}
-                    className="block w-[97%] mx-auto px-4 py-3 border-3 border-[var(--contrast-color)] bg-[var(--component-bg)] text-[var(--contrast-color)] font-medium text-sm sm:text-base resize-none focus:outline-none focus:ring-1 focus:ring-[var(--contrast-color)] focus:ring-offset-1"
+                    className="block w-[97%] mx-auto px-4 py-3 border-3 border-[var(--contrast-color)] bg-[var(--component-bg)] text-[var(--contrast-color)] font-medium text-sm sm:text-base min-[1700px]:!text-lg resize-none focus:outline-none focus:ring-1 focus:ring-[var(--contrast-color)] focus:ring-offset-1"
                     placeholder="Enter your message here..."
                   />
                 </div>
@@ -211,7 +211,7 @@ export default function RetroContactForm() {
                 <button
                   type="button"
                   onClick={handleSubmit}
-                  className="w-full bg-[var(--contrast-color)] text-[var(--primary-bg)] font-bold py-4 px-6 border-3 border-[var(--contrast-color)] transition-all hover:translate-x-1 hover:translate-y-1 active:translate-x-0 active:translate-y-0 flex items-center justify-center gap-2 uppercase tracking-wide text-sm sm:text-base animate-in fade-in slide-in-from-bottom-4 duration-500 cursor-pointer"
+                  className="w-full bg-[var(--contrast-color)] text-[var(--primary-bg)] min-[1700px]:!text-lg font-bold py-4 px-6 border-3 border-[var(--contrast-color)] transition-all hover:translate-x-1 hover:translate-y-1 active:translate-x-0 active:translate-y-0 flex items-center justify-center gap-2 uppercase tracking-wide text-sm sm:text-base animate-in fade-in slide-in-from-bottom-4 duration-500 cursor-pointer"
                 >
                   <Send className="w-5 h-5" />
                   <span>Send Email</span>
@@ -222,7 +222,7 @@ export default function RetroContactForm() {
         </div>
 
         {/* Footer note */}
-        <p className="text-center text-sm text-[var(--secondary-text)] mt-4 font-medium">
+        <p className="text-center text-sm min-[1700px]:!text-base text-[var(--secondary-text)] mt-4 font-medium">
           We typically respond within 24 hours
         </p>
       </div>

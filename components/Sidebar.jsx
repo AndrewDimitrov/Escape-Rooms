@@ -5,9 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { toast } from "@/lib/toast";
 import SidebarSkeleton from "@/app/components/skeletons/SidebarSkeleton";
-import CustomSelect from "./CustomSelect";
 import { initializeTheme, setTheme } from "@/utils/themeManager";
 
 const menuItems = [

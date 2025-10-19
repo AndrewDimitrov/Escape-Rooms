@@ -32,21 +32,28 @@ const AnimatedBackground = () => {
     // Cubes parameters
     const cubes = [];
     const numCubes = 6;
+    let size;
+    if (canvas.width < 600) {
+      size = Math.random() * (canvas.width / 10) + canvas.width / 20;
+    } else {
+      size = Math.random() * (canvas.width / 30) + canvas.width / 60;
+    }
 
     // Initialize cubes and other shapes
     for (let i = 0; i < numCubes; i++) {
       const shapeType = ["cube", "key", "lock", "puzzle"][
         Math.floor(Math.random() * 4)
       ];
+
       cubes.push({
         x: Math.random() * canvas.width,
         y: Math.random() * canvas.height - canvas.height,
-        size: Math.random() * 40 + 20,
+        size: size,
         speedY: Math.random() * 1 + 0.5,
         speedX: (Math.random() - 0.5) * 0.5,
         rotation: Math.random() * Math.PI * 2,
         rotationSpeed: (Math.random() - 0.5) * 0.02,
-        opacity: Math.random() * 0.3 + 0.15,
+        opacity: Math.random() * 0.15 + 0.3,
         type: shapeType,
       });
     }
@@ -326,47 +333,35 @@ const AnimatedBackground = () => {
 const HeroSection = () => {
   return (
     <div
-      className="min-h-screen flex flex-col items-center justify-center px-4 relative"
+      className="min-h-screen flex flex-col items-center justify-center px-4 min-[1700px]:px-6 relative"
       style={{ zIndex: 1 }}
     >
-      {/* Badge */}
-      <div className="mb-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[var(--secondary-bg)] border border-[var(--primary-border-color)] shadow-sm">
-        <span className="text-xl">🕹️</span>
-        <span className="text-[var(--contrast-color)] text-sm font-medium">
-          Introducing Retro Template
-        </span>
-        <span className="text-[var(--coupons-text-secondary)]">→</span>
-      </div>
-
       {/* Main Heading */}
-      <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold text-center mb-4 leading-tight px-4">
+      <h1 className="text-5xl md:text-6xl lg:text-7xl min-[1700px]:!text-8xl font-bold text-center mt-[6%] mb-4 min-[1700px]:mb-6 leading-tight px-4 min-[1700px]:px-6">
         <span className="text-[var(--contrast-color)]">
           Retro-inspired UI Template to feel
         </span>
         <br />
         <span
-          className="text-[var(--contrast-color)] underline decoration-4 decoration-green-400"
+          className="text-[var(--contrast-color)] underline decoration-4 min-[1700px]:decoration-[6px] decoration-green-400"
           style={{ textDecorationSkipInk: "none" }}
         >
           Nostalgia
         </span>
-        <span className="inline-block ml-2 text-4xl md:text-5xl lg:text-6xl">
-          🎮
-        </span>
       </h1>
 
       {/* Subtitle */}
-      <p className="text-lg md:text-xl text-[var(--coupons-text-secondary)] text-center max-w-3xl mb-10 leading-relaxed px-4">
+      <p className="text-lg md:text-xl min-[1700px]:!text-3xl text-[var(--coupons-text-secondary)] text-center max-w-3xl min-[1700px]:max-w-4xl mb-10 min-[1700px]:mb-12 leading-relaxed px-4 min-[1700px]:px-6">
         Step into a world of retro, where simplicity and nostalgia blend to
         create a timeless experience.
       </p>
 
       {/* Buttons */}
-      <div className="flex flex-wrap gap-3 justify-center">
-        <button className="px-6 py-3 bg-[var(--contrast-color)] text-[var(--primary-bg)] font-medium rounded-lg hover:opacity-90 transition-opacity duration-200">
+      <div className="flex flex-wrap gap-3 min-[1700px]:gap-4 justify-center">
+        <button className="px-6 py-3 min-[1700px]:px-8 min-[1700px]:py-4 min-[1700px]:text-xl bg-[var(--contrast-color)] text-[var(--primary-bg)] font-medium rounded-lg hover:opacity-90 transition-opacity duration-200">
           Documentation
         </button>
-        <button className="px-6 py-3 bg-[var(--primary-bg)] text-[var(--contrast-color)] font-medium rounded-lg border border-[var(--primary-border-color)] hover:bg-[var(--secondary-bg)] transition-colors duration-200">
+        <button className="px-6 py-3 min-[1700px]:px-8 min-[1700px]:py-4 min-[1700px]:text-xl bg-[var(--primary-bg)] text-[var(--contrast-color)] font-medium rounded-lg border border-[var(--primary-border-color)] hover:bg-[var(--secondary-bg)] transition-colors duration-200">
           GitHub
         </button>
       </div>

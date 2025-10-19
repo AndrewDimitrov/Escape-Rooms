@@ -19,7 +19,7 @@ const FAQItem = ({ faq, isActive, onToggle }) => {
         className="w-full px-6 py-5 text-left transition-all duration-300 hover:bg-[var(--secondary-bg)] focus:outline-none group cursor-pointer"
       >
         <div className="flex items-center justify-between gap-4">
-          <h3 className="text-base md:text-lg font-bold text-[var(--contrast-color)] group-hover:translate-x-1 transition-transform duration-300">
+          <h3 className="text-base md:text-lg min-[1700px]:!text-xl font-bold text-[var(--contrast-color)] group-hover:translate-x-1 transition-transform duration-300">
             {faq.question}
           </h3>
           <div

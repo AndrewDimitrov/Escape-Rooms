@@ -26,22 +26,22 @@ export default function Footer() {
         >
           {/* Brand Section */}
           <motion.div variants={fadeUpVariants}>
-            <h3 className="text-white text-xl font-semibold mb-4">
+            <h3 className="text-white text-xl min-[1700px]:!text-2xl font-semibold mb-4">
               Escape Name Brand
             </h3>
-            <p className="text-gray-400 mb-6">
+            <p className="text-gray-400 min-[1700px]:!text-lg mb-6">
               We turn curious players into loyal escape room customers.
             </p>
           </motion.div>
 
           {/* Trading Section */}
           <motion.div variants={fadeUpVariants}>
-            <h4 className="text-white text-lg font-medium mb-4">Navigation</h4>
+            <h4 className="text-white text-lg min-[1700px]:!text-xl font-medium mb-4">Navigation</h4>
             <ul className="space-y-3">
               <li>
                 <a
                   onClick={() => scrollTo("home")}
-                  className="hover:text-white transition-colors cursor-pointer"
+                  className="hover:text-white min-[1700px]:!text-lg transition-colors cursor-pointer"
                 >
                   Home
                 </a>
@@ -49,7 +49,7 @@ export default function Footer() {
               <li>
                 <a
                   onClick={() => scrollTo("features")}
-                  className="hover:text-white transition-colors cursor-pointer"
+                  className="hover:text-white min-[1700px]:!text-lg transition-colors cursor-pointer"
                 >
                   Features
                 </a>
@@ -57,7 +57,7 @@ export default function Footer() {
               <li>
                 <a
                   onClick={() => scrollTo("pricing")}
-                  className="hover:text-white transition-colors cursor-pointer"
+                  className="hover:text-white min-[1700px]:!text-lg transition-colors cursor-pointer"
                 >
                   Pricing
                 </a>
@@ -67,12 +67,12 @@ export default function Footer() {
 
           {/* Resources Section */}
           <motion.div variants={fadeUpVariants}>
-            <h4 className="text-white text-lg font-medium mb-4">
+            <h4 className="text-white text-lg min-[1700px]:!text-xl font-medium mb-4">
               Contact Info
             </h4>
             <ul className="space-y-3">
               <li>
-                <a className="hover:text-white transition-colors">
+                <a className="hover:text-white min-[1700px]:!text-lg transition-colors">
                   EscapeName@business.com
                 </a>
               </li>
@@ -81,18 +81,18 @@ export default function Footer() {
 
           {/* Legal Section */}
           <motion.div variants={fadeUpVariants}>
-            <h4 className="text-white text-lg font-medium mb-4">Legal</h4>
+            <h4 className="text-white text-lg min-[1700px]:!text-xl font-medium mb-4">Legal</h4>
             <ul className="space-y-3">
               <li>
                 <a
                   href="/privacy-policy"
-                  className="hover:text-white transition-colors"
+                  className="hover:text-white min-[1700px]:!text-lg transition-colors"
                 >
                   Privacy Policy
                 </a>
               </li>
               <li>
-                <a href="/tos" className="hover:text-white transition-colors">
+                <a href="/tos" className="hover:text-white min-[1700px]:!text-lg transition-colors">
                   Terms of Service
                 </a>
               </li>
@@ -109,8 +109,8 @@ export default function Footer() {
           viewport={{ once: true }}
           transition={{ duration: 0.8, delay: 0.5 }}
         >
-          <p className="text-gray-500">
-            © 2025 EscapeBoost. All rights reserved.
+          <p className="text-gray-500 min-[1700px]:!text-lg">
+            © 2025 Name Company. All rights reserved.
           </p>
         </motion.div>
       </div>

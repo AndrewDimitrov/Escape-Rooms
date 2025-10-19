@@ -34,7 +34,7 @@ export default function FAQ() {
             <div className="space-y-6">
               {/* Retro badge */}
               <div className="inline-block">
-                <span className="inline-block px-4 py-2 text-xs md:text-sm font-bold tracking-widest uppercase bg-[var(--contrast-color)] text-[var(--primary-bg)] transform -skew-x-6 shadow-[4px_4px_0px_0px_var(--secondary-bg)]">
+                <span className="inline-block px-4 py-2 text-xs md:text-sm min-[1700px]:!text-base font-bold tracking-widest uppercase bg-[var(--contrast-color)] text-[var(--primary-bg)] transform -skew-x-6 shadow-[4px_4px_0px_0px_var(--secondary-bg)]">
                   Our FAQs
                 </span>
               </div>
@@ -63,7 +63,7 @@ export default function FAQ() {
               {/* CTA Link */}
               <a
                 onClick={() => scrollTo("support")}
-                className="inline-flex items-center gap-3 mt-8 px-6 py-3 text-base md:text-lg font-bold text-[var(--contrast-color)] border-2 border-[var(--contrast-color)] hover:bg-[var(--contrast-color)] hover:text-[var(--primary-bg)] transition-all duration-300 transform hover:translate-x-2 hover:shadow-[6px_6px_0px_0px_var(--secondary-bg)] shadow-[4px_4px_0px_0px_var(--secondary-bg)] group cursor-pointer"
+                className="inline-flex items-center gap-3 mt-8 px-6 py-3 text-base md:text-lg min-[1700px]:!text-xl font-bold text-[var(--contrast-color)] border-2 border-[var(--contrast-color)] hover:bg-[var(--contrast-color)] hover:text-[var(--primary-bg)] transition-all duration-300 transform hover:translate-x-2 hover:shadow-[6px_6px_0px_0px_var(--secondary-bg)] shadow-[4px_4px_0px_0px_var(--secondary-bg)] group cursor-pointer"
               >
                 <span>Other Questions?</span>
                 <svg
@@ -83,7 +83,7 @@ export default function FAQ() {
           </div>
 
           {/* Right Column - FAQ Items */}
-          <div className="relative">
+          <div className="relative self-center">
             {/* Retro frame effect */}
             <div className="absolute -inset-4 border-4 border-[var(--contrast-color)] opacity-10 pointer-events-none hidden md:block" />
 

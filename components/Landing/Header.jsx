@@ -124,7 +124,7 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
   return (
     <>
       <header
-        className={`fixed z-95 top-5 left-1/2 -translate-x-1/2 w-[95%] max-w-7xl rounded-xl transition-all duration-500 bg-[var(--primary-bg)] border-2 ${
+        className={`fixed z-95 top-5 left-1/2 -translate-x-1/2 w-[95%] max-w-7xl min-[1600px]:max-w-[90rem] rounded-xl transition-all duration-500 bg-[var(--primary-bg)] ${
           isScrolled
             ? "border-[var(--contrast-color)] shadow-lg"
             : "border-[var(--contrast-color)]"
@@ -133,7 +133,8 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
           boxShadow: isScrolled ? "1px 1px 0px var(--contrast-color)" : "none",
         }}
       >
-        <div className="flex items-center justify-between py-4 px-6 max-w-7xl mx-auto">
+        <div className="relative flex items-center justify-between py-4 min-[1600px]:py-6 px-6 min-[1600px]:px-8 max-w-7xl min-[1600px]:max-w-[90rem] mx-auto shadow-[0px_-30px_50px_10px_var(--primary-bg)] rounded-xl">
+          <div className="absolute inset-0 border border-[var(--primarry-bg)] rounded-xl pointer-events-none"></div>
           {/* Logo */}
           <div className="flex items-center space-x-2 z-50 filter-[var(--checkmark-filter)]">
             <Image
@@ -141,37 +142,37 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
               alt="Company Logo"
               width={155}
               height={100}
+              className="min-[1600px]:w-[200px] min-[1600px]:h-auto"
               priority
             />
           </div>
 
           {/* Desktop Navigation */}
           <nav
-            className="hidden lg:flex items-center space-x-1 lg:space-x-2"
+            className="hidden lg:flex items-center space-x-1 lg:space-x-2 min-[1600px]:space-x-4"
             aria-label="Main navigation"
           >
             <a
               onClick={() => scrollTo("home")}
-              className="relative text-[var(--contrast-color)] px-4 py-2 rounded-lg transition-all duration-200 hover:bg-[var(--secondary-bg)] font-medium border-2 border-transparent hover:border-[var(--contrast-color)] cursor-pointer"
+              className="relative text-[var(--contrast-color)] px-4 py-2 min-[1600px]:px-6 min-[1600px]:py-3 min-[1600px]:text-xl rounded-lg duration-200 hover:bg-[var(--secondary-bg)] font-medium border-2 border-transparent hover:border-[var(--contrast-color)] cursor-pointer"
             >
               Home
             </a>
             <a
               onClick={() => scrollTo("features")}
-              className="relative text-[var(--contrast-color)] px-4 py-2 rounded-lg transition-all duration-200 hover:bg-[var(--secondary-bg)] font-medium border-2 border-transparent hover:border-[var(--contrast-color)] cursor-pointer"
+              className="relative text-[var(--contrast-color)] px-4 py-2 min-[1600px]:px-6 min-[1600px]:py-3 min-[1600px]:text-xl rounded-lg duration-200 hover:bg-[var(--secondary-bg)] font-medium border-2 border-transparent hover:border-[var(--contrast-color)] cursor-pointer"
             >
               Features
             </a>
             <a
               onClick={() => scrollTo("pricing")}
-              className="relative text-[var(--contrast-color)] px-4 py-2 rounded-lg transition-all duration-200 hover:bg-[var(--secondary-bg)] font-medium border-2 border-transparent hover:border-[var(--contrast-color)] cursor-pointer"
+              className="relative text-[var(--contrast-color)] px-4 py-2 min-[1600px]:px-6 min-[1600px]:py-3 min-[1600px]:text-xl rounded-lg duration-200 hover:bg-[var(--secondary-bg)] font-medium border-2 border-transparent hover:border-[var(--contrast-color)] cursor-pointer"
             >
               Pricing
             </a>
-
             <a
               onClick={() => scrollTo("support")}
-              className="relative text-[var(--contrast-color)] px-4 py-2 rounded-lg transition-all duration-200 hover:bg-[var(--secondary-bg)] font-medium border-2 border-transparent hover:border-[var(--contrast-color)] cursor-pointer"
+              className="relative text-[var(--contrast-color)] px-4 py-2 min-[1600px]:px-6 min-[1600px]:py-3 min-[1600px]:text-xl rounded-lg duration-200 hover:bg-[var(--secondary-bg)] font-medium border-2 border-transparent hover:border-[var(--contrast-color)] cursor-pointer"
             >
               Support
             </a>
@@ -183,14 +184,16 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
               onMouseLeave={handleDocsMouseLeave}
               ref={dropdownRef}
             >
-              <button
-                className="relative text-[var(--contrast-color)] px-4 py-2 rounded-lg transition-transform duration-200 hover:bg-[var(--secondary-bg)] flex items-center space-x-1 font-medium border-2 border-transparent hover:border-[var(--contrast-color)] cursor-pointer"
+              <a
+                className="relative text-[var(--contrast-color)] px-4 py-2 min-[1600px]:px-6 min-[1600px]:py-3 min-[1600px]:text-xl rounded-lg transition-transform duration-200 hover:bg-[var(--secondary-bg)] flex items-center space-x-1 font-medium border-2 border-transparent hover:border-[var(--contrast-color)] cursor-pointer"
                 aria-expanded={isDocsOpen}
                 aria-haspopup="true"
+                href="/docs"
+                onClick={console.log("geds")}
               >
                 <span>Docs</span>
                 <svg
-                  className={`w-4 h-4 ml-1 transition-transform duration-200 ${
+                  className={`w-4 h-4 min-[1600px]:w-5 min-[1600px]:h-5 ml-1 transition-transform duration-200 ${
                     isDocsOpen ? "rotate-180" : ""
                   }`}
                   fill="none"
@@ -205,11 +208,11 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
                     d="M19 9l-7 7-7-7"
                   />
                 </svg>
-              </button>
+              </a>
 
               {/* Dropdown Menu */}
               <div
-                className={`absolute top-full left-0 mt-2 w-72 bg-[var(--primary-bg)] rounded-lg border-2 border-[var(--contrast-color)] overflow-hidden transition-all duration-200 ${
+                className={`absolute top-full left-0 mt-2 w-72 min-[1600px]:w-96 bg-[var(--primary-bg)] rounded-lg border-2 border-[var(--contrast-color)] overflow-hidden transition-all duration-200 ${
                   isDocsOpen
                     ? "opacity-100 visible translate-y-0"
                     : "opacity-0 invisible -translate-y-2 pointer-events-none"
@@ -219,13 +222,13 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
               >
                 <a
                   href="/docs/core"
-                  className="flex items-start gap-3 p-4 text-[var(--contrast-color)] transition-all duration-200 hover:bg-[var(--secondary-bg)] border-b-2 border-[var(--primary-border-color)] group"
+                  className="flex items-start gap-3 p-4 min-[1600px]:p-6 text-[var(--contrast-color)] transition-all duration-200 hover:bg-[var(--secondary-bg)] border-b-2 border-[var(--primary-border-color)] group"
                   role="menuitem"
                 >
                   <div className="flex-shrink-0 mt-0.5">
-                    <div className="w-10 h-10 rounded-lg border-2 border-[var(--contrast-color)] flex items-center justify-center bg-[var(--secondary-bg)] transition-colors duration-200">
+                    <div className="w-10 h-10 min-[1600px]:w-12 min-[1600px]:h-12 rounded-lg border-2 border-[var(--contrast-color)] flex items-center justify-center bg-[var(--secondary-bg)] transition-colors duration-200">
                       <svg
-                        className="w-6 h-6"
+                        className="w-6 h-6 min-[1600px]:w-7 min-[1600px]:h-7"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -240,10 +243,10 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
                     </div>
                   </div>
                   <div className="flex-1">
-                    <div className="font-bold mb-1 text-[var(--contrast-color)]">
+                    <div className="font-bold mb-1 text-[var(--contrast-color)] min-[1600px]:text-xl">
                       Core Documentation
                     </div>
-                    <div className="text-sm text-[var(--secondary-text)] leading-relaxed">
+                    <div className="text-sm min-[1600px]:text-base text-[var(--secondary-text)] leading-relaxed">
                       Tokens, styles, and components
                     </div>
                   </div>
@@ -251,13 +254,13 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
 
                 <a
                   href="/docs/blocks"
-                  className="flex items-start gap-3 p-4 text-[var(--contrast-color)] transition-all duration-200 hover:bg-[var(--secondary-bg)] group"
+                  className="flex items-start gap-3 p-4 min-[1600px]:p-6 text-[var(--contrast-color)] transition-all duration-200 hover:bg-[var(--secondary-bg)] group"
                   role="menuitem"
                 >
                   <div className="flex-shrink-0 mt-0.5">
-                    <div className="w-10 h-10 rounded-lg border-2 border-[var(--contrast-color)] flex items-center justify-center bg-[var(--secondary-bg)] transition-colors duration-200">
+                    <div className="w-10 h-10 min-[1600px]:w-12 min-[1600px]:h-12 rounded-lg border-2 border-[var(--contrast-color)] flex items-center justify-center bg-[var(--secondary-bg)] transition-colors duration-200">
                       <svg
-                        className="w-5 h-5"
+                        className="w-5 h-5 min-[1600px]:w-6 min-[1600px]:h-6"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -272,8 +275,10 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
                     </div>
                   </div>
                   <div className="flex-1">
-                    <div className="font-bold mb-1">Blocks</div>
-                    <div className="text-sm text-[var(--secondary-text)] leading-relaxed">
+                    <div className="font-bold mb-1 min-[1600px]:text-xl">
+                      Blocks
+                    </div>
+                    <div className="text-sm min-[1600px]:text-base text-[var(--secondary-text)] leading-relaxed">
                       Ready-to-use copy-paste sections
                     </div>
                   </div>
@@ -283,17 +288,17 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
           </nav>
 
           {/* Right side - Theme Toggle and CTA */}
-          <div className="hidden lg:flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-3 min-[1600px]:gap-4">
             {/* Theme Toggle Button */}
             <button
               onClick={toggleTheme}
-              className="p-2.5 rounded-lg border-2 border-[var(--contrast-color)] bg-[var(--primary-bg)] hover:bg-[var(--secondary-bg)] hover:translate-x-[3px] hover:translate-y-[3px] hover:!shadow-none transition-all duration-200 cursor-pointer"
+              className="p-2.5 min-[1600px]:p-3.5 rounded-lg border-2 border-[var(--contrast-color)] bg-[var(--primary-bg)] hover:bg-[var(--secondary-bg)] hover:translate-x-[3px] hover:translate-y-[3px] hover:!shadow-none transition-all duration-200 cursor-pointer"
               style={{ boxShadow: "3px 3px 0px var(--contrast-color)" }}
               aria-label="Toggle theme"
             >
               {currentTheme === "light" ? (
                 <svg
-                  className="w-6 h-6"
+                  className="w-6 h-6 min-[1600px]:w-7 min-[1600px]:h-7"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -307,7 +312,7 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
                 </svg>
               ) : (
                 <svg
-                  className="w-6 h-6"
+                  className="w-6 h-6 min-[1600px]:w-7 min-[1600px]:h-7"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -325,7 +330,7 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
             {/* Call To Action Button */}
             <a
               href={isLoggedIn ? "/dashboard" : "/signup"}
-              className={`relative group flex justify-center items-center px-6 py-2.5 bg-[var(--contrast-color)] text-[var(--primary-bg)] font-bold rounded-lg transition-all duration-300 hover:translate-x-[3px] hover:translate-y-[3px] hover:!shadow-none border-2 border-[var(--contrast-color)] overflow-hidden ${
+              className={`relative group flex justify-center items-center px-6 py-2.5 min-[1600px]:px-8 min-[1600px]:py-3.5 min-[1600px]:text-xl bg-[var(--contrast-color)] text-[var(--primary-bg)] font-bold rounded-lg transition-all duration-300 hover:translate-x-[3px] hover:translate-y-[3px] hover:!shadow-none border-2 border-[var(--contrast-color)] overflow-hidden ${
                 isLoading ? "pointer-events-none" : ""
               }`}
               style={{ boxShadow: "3px 3px 0px var(--contrast-color)" }}
@@ -336,7 +341,7 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
               {isLoading && (
                 <div className="absolute inset-0 bg-[var(--contrast-color)] flex items-center justify-center">
                   <svg
-                    className="animate-spin h-5 w-5"
+                    className="animate-spin h-5 w-5 min-[1600px]:h-6 min-[1600px]:w-6"
                     xmlns="http://www.w3.org/2000/svg"
                     fill="none"
                     viewBox="0 0 24 24"
@@ -413,44 +418,40 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
         >
           <nav className="py-1" aria-label="Mobile navigation">
             <a
-              href="#home"
               className="block px-6 py-3 text-[var(--contrast-color)] hover:bg-[var(--secondary-bg)] transition-all duration-200 font-medium border-b border-[var(--primary-border-color)]"
               onClick={(e) => {
                 setIsMobileMenuOpen(false);
-                handleSmoothScroll(e, "home");
+                scrollTo("home");
               }}
             >
               Home
             </a>
 
             <a
-              href="#features"
               className="block px-6 py-3 text-[var(--contrast-color)] hover:bg-[var(--secondary-bg)] transition-all duration-200 font-medium border-b border-[var(--primary-border-color)]"
               onClick={(e) => {
                 setIsMobileMenuOpen(false);
-                handleSmoothScroll(e, "features");
+                scrollTo("features");
               }}
             >
               Features
             </a>
 
             <a
-              href="#pricing"
               className="block px-6 py-3 text-[var(--contrast-color)] hover:bg-[var(--secondary-bg)] transition-all duration-200 font-medium border-b border-[var(--primary-border-color)]"
               onClick={(e) => {
                 setIsMobileMenuOpen(false);
-                handleSmoothScroll(e, "pricing");
+                scrollTo("pricing");
               }}
             >
               Pricing
             </a>
 
             <a
-              href="#support"
               className="block px-6 py-3 text-[var(--contrast-color)] hover:bg-[var(--secondary-bg)] transition-all duration-200 font-medium border-b border-[var(--primary-border-color)]"
               onClick={(e) => {
                 setIsMobileMenuOpen(false);
-                handleSmoothScroll(e, "support");
+                scrollTo("support");
               }}
             >
               Support

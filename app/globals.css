@@ -9,7 +9,6 @@
   --secondary-bg: #f9fafb;
   --contrast-color: #000000;
   --coupons-text-secondary: #6b7280;
-  --hover-bg: 243 244 246;
   --active-bg: 229 231 235;
   --component-bg: #ffffff;
   --dropdown-bg: #ffffff;
@@ -26,12 +25,12 @@
   --coupon-modal-bg: #ffffff;
   --modal-shadow: 1px 2px 8px rgba(0, 0, 0, 0.1);
 
-  --sidebar-hover: #f3f4f6;
+  --sidebar-hover: #eff0f2;
   --secondary-text: #6b7280;
   --coupons-green-bg: #02d8512b;
 
   --components-main-bg: rgba(249, 250, 251, 0.8);
-  --components-main-color: #374151;
+  --components-main-color: #3C4257;
 
   --components-loading-bg: #d1d5dc;
   --color-dashboard-component: black;
@@ -101,7 +100,6 @@
   --secondary-bg: rgba(30, 41, 57, 0.15);
   --contrast-color: white;
   --coupons-text-secondary: #9ca3af;
-  --hover-bg: 55 65 81;
   --active-bg: 75 85 99;
   --component-bg: #2a2a2b;
 

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import RetroButton from "./components/RetroButton";
 
 export default function Features() {
   const [fillPercent, setFillPercent] = useState(0);
@@ -44,7 +45,7 @@ export default function Features() {
     };
   }, []);
 
-useEffect(() => {
+  useEffect(() => {
     let ticking = false;
     let lastScrollY = window.scrollY;
     let cachedRects = null;
@@ -83,12 +84,15 @@ useEffect(() => {
         cachedRects = {
           first: firstDot.getBoundingClientRect(),
           last: lastDot.getBoundingClientRect(),
-          dots: dotRefs.current.map(dot => dot ? dot.getBoundingClientRect() : null)
+          dots: dotRefs.current.map((dot) =>
+            dot ? dot.getBoundingClientRect() : null
+          ),
         };
         cacheTime = now;
       }
 
-      const firstDotCenter = cachedRects.first.top + cachedRects.first.height / 2;
+      const firstDotCenter =
+        cachedRects.first.top + cachedRects.first.height / 2;
       const lastDotCenter = cachedRects.last.top + cachedRects.last.height / 2;
       const timelineHeight = lastDotCenter - firstDotCenter;
 
@@ -116,7 +120,9 @@ useEffect(() => {
             0,
             Math.min(100, (activePosition / timelineHeight) * 100)
           );
-          setFillPercent((prev) => Math.abs(prev - percent) > 0.5 ? percent : prev);
+          setFillPercent((prev) =>
+            Math.abs(prev - percent) > 0.5 ? percent : prev
+          );
           setActiveIndex((prev) => (prev !== closestIdx ? closestIdx : prev));
         }
       } else {
@@ -125,7 +131,9 @@ useEffect(() => {
           0,
           Math.min(100, (scrolledPastFirst / timelineHeight) * 100)
         );
-        setFillPercent((prev) => Math.abs(prev - percent) > 0.5 ? percent : prev);
+        setFillPercent((prev) =>
+          Math.abs(prev - percent) > 0.5 ? percent : prev
+        );
         setActiveIndex(-1);
       }
     };
@@ -151,17 +159,16 @@ useEffect(() => {
       description:
         "Visualize complex data patterns with our advanced analytics engine. Get actionable insights through beautiful charts, real-time metrics, and predictive modeling.",
       icon: "📊",
-      accent: "var(--contrast-color)", // Lime Green
-      hasImage: true,
-      imageUrl: "background1.webp",
-    },
+      accent: "var(--contrast-color)",
+      hasImage: false,
+      },
     {
       side: "right",
       title: "Universal Integration Hub",
       description:
         "Seamlessly connect with over 1,000+ tools and services. Our integration platform syncs automatically with your existing workflow, eliminating data silos.",
       icon: "🔗",
-      accent: "var(--contrast-color)", // Hot Pink
+      accent: "var(--contrast-color)",
       hasImage: false,
     },
     {
@@ -170,9 +177,8 @@ useEffect(() => {
       description:
         "Your data deserves the highest level of protection. We employ end-to-end encryption, multi-factor authentication, and compliance with industry standards.",
       icon: "🔒",
-      accent: "var(--contrast-color)", // Dark Turquoise
-      hasImage: true,
-      imageUrl: "background2.webp",
+      accent: "var(--contrast-color)",
+      hasImage: false,
     },
     {
       side: "right",
@@ -180,7 +186,7 @@ useEffect(() => {
       description:
         "Break down communication barriers with integrated chat, video conferencing, and document collaboration. Work together as if you're in the same room.",
       icon: "👥",
-      accent: "var(--contrast-color)", // Orange
+      accent: "var(--contrast-color)",
       hasImage: false,
     },
   ];
@@ -205,13 +211,13 @@ useEffect(() => {
         />
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 md:px-6 relative z-10">
+      <div className="max-w-6xl min-[1700px]:max-w-[1400px] mx-auto px-4 md:px-6 relative z-10">
         {/* Header */}
-        <div className="text-center mb-16 md:mb-20 relative">
-          <h2 className="text-4xl md:text-6xl font-black text-[var(--contrast-color)] mb-3 tracking-tight font-mono uppercase">
+        <div className="text-center mb-16 md:mb-20 min-[1700px]:!mb-28 relative">
+          <h2 className="text-4xl md:text-6xl min-[1700px]:!text-7xl font-black text-[var(--contrast-color)] mb-3 tracking-tight font-mono uppercase">
             Powerful Features
           </h2>
-          <p className="text-[var(--secondary-text)] mt-6 text-base md:text-lg max-w-2xl mx-auto font-mono">
+          <p className="text-[var(--secondary-text)] mt-5 text-base md:text-lg min-[1700px]:!text-xl max-w-2xl min-[1700px]:max-w-4xl mx-auto font-mono">
             [ Built for the future, inspired by the past ]
           </p>
         </div>
@@ -219,7 +225,7 @@ useEffect(() => {
         <div ref={containerRef} className="relative">
           {/* Central Timeline - Desktop */}
           <div
-            className="hidden md:block absolute left-1/2 w-1 -ml-0.5"
+            className="hidden lg:block absolute left-1/2 w-1 -ml-0.5"
             style={{
               top: `${timelineStyle.top}px`,
               height: `${timelineStyle.height}px`,
@@ -236,28 +242,28 @@ useEffect(() => {
           </div>
 
           {/* Features */}
-          <div className="space-y-12 md:space-y-24">
+          <div className="space-y-12 lg:space-y-24">
             {features.map((feature, index) => (
               <div
                 key={index}
                 className={`flex items-center ${
                   feature.side === "left"
-                    ? "md:justify-start"
-                    : "md:justify-end"
+                    ? "lg:justify-start"
+                    : "lg:justify-end"
                 } justify-end relative`}
               >
                 {/* Desktop Layout */}
                 {!feature.hasImage ? (
                   // Layout WITHOUT image - original behavior
                   <div
-                    className={`hidden md:block w-5/12 ${
+                    className={`hidden lg:block w-5/12 ${
                       feature.side === "left"
                         ? "pr-12 text-right"
                         : "pl-12 text-left"
                     }`}
                   >
                     <div
-                      className={`group bg-[var(--component-bg)] p-6 md:p-8 relative transition-all duration-300 font-mono
+                      className={`group bg-[var(--component-bg)] p-6 lg:p-8 relative transition-all duration-300 font-mono
                         ${activeIndex === index ? "scale-105" : ""}`}
                       style={{
                         border: `3px solid ${
@@ -288,11 +294,11 @@ useEffect(() => {
                         style={{ borderColor: feature.accent }}
                       ></div>
 
-                      <div className="text-4xl md:text-5xl mb-4">
+                      <div className="text-4xl lg:text-5xl mb-4">
                         {feature.icon}
                       </div>
                       <h3
-                        className={`text-xl md:text-2xl font-black mb-3 tracking-tight transition-colors uppercase`}
+                        className={`text-xl lg:text-2xl min-[1700px]:!text-[28px] font-black mb-3 tracking-tight transition-colors uppercase`}
                         style={{
                           color:
                             activeIndex === index
@@ -302,11 +308,11 @@ useEffect(() => {
                       >
                         {feature.title}
                       </h3>
-                      <p className="text-[var(--secondary-text)] leading-relaxed text-sm md:text-base">
+                      <p className="text-[var(--secondary-text)] leading-relaxed text-sm lg:text-base min-[1700px]:!text-lg">
                         {feature.description}
                       </p>
                       <div
-                        className="mt-4 text-xs tracking-widest"
+                        className="mt-4 text-xs min-[1700px]:!text-[14px] tracking-widest"
                         style={{ color: feature.accent }}
                       >
                         [ {String(index + 1).padStart(2, "0")} ]
@@ -316,7 +322,7 @@ useEffect(() => {
                 ) : (
                   // Layout WITH image - wrapper containing card and image
                   <div
-                    className={`hidden md:flex w-5/12 flex-col relative ${
+                    className={`hidden lg:flex w-5/12 flex-col relative ${
                       feature.side === "left"
                         ? "pr-12 items-end"
                         : "pl-12 items-start"
@@ -324,7 +330,7 @@ useEffect(() => {
                   >
                     {/* Card */}
                     <div
-                      className={`group bg-[var(--component-bg)] p-6 md:p-8 relative transition-all duration-300 font-mono w-full
+                      className={`group bg-[var(--component-bg)] p-6 lg:p-8 relative transition-all duration-300 font-mono w-full
                         ${activeIndex === index ? "scale-105" : ""}`}
                       style={{
                         border: `3px solid ${
@@ -356,14 +362,14 @@ useEffect(() => {
                       ></div>
 
                       <div
-                        className={`text-4xl md:text-5xl mb-4 ${
+                        className={`text-4xl lg:text-5xl mb-4 ${
                           feature.side === "left" ? "text-right" : "text-left"
                         }`}
                       >
                         {feature.icon}
                       </div>
                       <h3
-                        className={`text-xl md:text-2xl font-black mb-3 tracking-tight transition-colors uppercase ${
+                        className={`text-xl lg:text-2xl font-black mb-3 tracking-tight transition-colors uppercase ${
                           feature.side === "left" ? "text-right" : "text-left"
                         }`}
                         style={{
@@ -376,7 +382,7 @@ useEffect(() => {
                         {feature.title}
                       </h3>
                       <p
-                        className={`text-[var(--secondary-text)] leading-relaxed text-sm md:text-base ${
+                        className={`text-[var(--secondary-text)] leading-relaxed text-sm lg:text-base ${
                           feature.side === "left" ? "text-right" : "text-left"
                         }`}
                       >
@@ -455,7 +461,7 @@ useEffect(() => {
                 )}
 
                 {/* Mobile Layout */}
-                <div className="md:hidden w-full px-8">
+                <div className="lg:hidden w-full px-8">
                   <div
                     className={`group bg-[var(--component-bg)] p-5 relative transition-all duration-300 font-mono`}
                     style={{
@@ -575,7 +581,7 @@ useEffect(() => {
                 {/* Dot on timeline - Desktop */}
                 <div
                   ref={(el) => (dotRefs.current[index] = el)}
-                  className={`hidden md:block absolute left-1/2 -ml-3 w-6 h-6 bg-gradient-to-br border-4 z-10 transition-all duration-300`}
+                  className={`hidden lg:block absolute left-1/2 -ml-3 w-6 h-6 bg-gradient-to-br border-4 z-10 transition-all duration-300`}
                   style={{
                     backgroundColor:
                       activeIndex === index
@@ -600,6 +606,7 @@ useEffect(() => {
           </div>
         </div>
       </div>
+      <RetroButton />
     </div>
   );
 }
