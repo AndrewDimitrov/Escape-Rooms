@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
+import { useSmoothScroll } from "../Landing/components/ScrollContext";
 
 const AnimatedBackground = () => {
   const canvasRef = useRef(null);
@@ -331,6 +332,19 @@ const AnimatedBackground = () => {
 };
 
 const HeroSection = () => {
+  const scrollTo = (targetId) => {
+    const element = document.getElementById(targetId);
+    if (element) {
+      const yOffset = -(window.innerHeight / 2);
+      const y = element.getBoundingClientRect().top + window.scrollY + yOffset + (window.innerHeight / 20);
+
+      window.scrollTo({
+        top: y,
+        behavior: "smooth",
+      });
+    }
+  };
+
   return (
     <div
       className="min-h-screen flex flex-col items-center justify-center px-4 min-[1700px]:px-6 relative"
@@ -351,18 +365,58 @@ const HeroSection = () => {
       </h1>
 
       {/* Subtitle */}
-      <p className="text-lg md:text-xl min-[1700px]:!text-3xl text-[var(--coupons-text-secondary)] text-center max-w-3xl min-[1700px]:max-w-4xl mb-10 min-[1700px]:mb-12 leading-relaxed px-4 min-[1700px]:px-6">
+      <p className="text-lg md:text-xl min-[1700px]:!text-3xl text-[var(--components-main-color)] text-center max-w-3xl min-[1700px]:max-w-4xl mb-10 min-[1700px]:mb-12 leading-relaxed px-4 min-[1700px]:px-6">
         Step into a world of retro, where simplicity and nostalgia blend to
         create a timeless experience.
       </p>
 
-      {/* Buttons */}
-      <div className="flex flex-wrap gap-3 min-[1700px]:gap-4 justify-center">
-        <button className="px-6 py-3 min-[1700px]:px-8 min-[1700px]:py-4 min-[1700px]:text-xl bg-[var(--contrast-color)] text-[var(--primary-bg)] font-medium rounded-lg hover:opacity-90 transition-opacity duration-200">
-          Documentation
+      <div className="flex flex-wrap max-lg:flex-col-reverse max-lg:items-center gap-3 min-[1700px]:gap-4 justify-center">
+        {/* Try It Button - Bold geometric style */}
+        <button
+          onClick={() => scrollTo("retro")}
+          className="group relative px-6 py-3 min-[1700px]:px-8 min-[1700px]:py-4 min-[1700px]:text-xl bg-[var(--contrast-color)] text-[var(--primary-bg)] font-bold uppercase tracking-wide border-3 border-[var(--contrast-color)] overflow-hidden transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer"
+          style={{
+            clipPath:
+              "polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px)",
+            boxShadow: "5px 5px 0px var(--contrast-color)",
+          }}
+        >
+          {/* Animated fill */}
+          <div className="absolute inset-0 bg-[var(--primary-bg)] transform translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-out pointer-events-none" />
+
+          <span className="relative z-10 inline-flex items-center gap-2 group-hover:text-[var(--contrast-color)] transition-colors duration-500">
+            <span className="text-xl leading-none transition-transform duration-300 group-hover:translate-x-2">
+              →
+            </span>
+            Try It
+          </span>
         </button>
-        <button className="px-6 py-3 min-[1700px]:px-8 min-[1700px]:py-4 min-[1700px]:text-xl bg-[var(--primary-bg)] text-[var(--contrast-color)] font-medium rounded-lg border border-[var(--primary-border-color)] hover:bg-[var(--secondary-bg)] transition-colors duration-200">
-          GitHub
+
+        {/* How Does It Work Button - Split reveal style */}
+        <button className="group relative px-6 py-3 min-[1700px]:px-8 min-[1700px]:py-4 min-[1700px]:text-xl bg-[var(--primary-bg)] text-[var(--contrast-color)] font-bold uppercase tracking-wide border-3 border-[var(--contrast-color)] overflow-hidden transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer">
+          {/* Split reveal effect - left half */}
+          <div className="absolute inset-y-0 left-0 w-1/2 bg-[var(--contrast-color)] transform -translate-x-full group-hover:translate-x-0 transition-transform duration-500 ease-out pointer-events-none" />
+
+          {/* Split reveal effect - right half */}
+          <div className="absolute inset-y-0 right-0 w-1/2 bg-[var(--contrast-color)] transform translate-x-full group-hover:translate-x-0 transition-transform duration-500 ease-out pointer-events-none" />
+
+          {/* Diagonal lines pattern */}
+          <div
+            className="absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity duration-500 pointer-events-none"
+            style={{
+              backgroundImage:
+                "repeating-linear-gradient(45deg, var(--primary-bg) 0px, var(--primary-bg) 2px, transparent 2px, transparent 8px)",
+            }}
+          />
+
+          <span className="relative z-10 inline-flex items-center gap-2 group-hover:text-[var(--primary-bg)] transition-colors duration-500">
+            <span className="text-base leading-none">?</span>
+            How Does It Work ?
+          </span>
+
+          {/* Corner brackets */}
+          <div className="absolute top-1 left-1 w-3 h-3 border-t-2 border-l-2 border-[var(--contrast-color)] group-hover:border-[var(--primary-bg)] transition-colors duration-500 pointer-events-none" />
+          <div className="absolute bottom-1 right-1 w-3 h-3 border-b-2 border-r-2 border-[var(--contrast-color)] group-hover:border-[var(--primary-bg)] transition-colors duration-500 pointer-events-none" />
         </button>
       </div>
     </div>

@@ -123,12 +123,12 @@ export default function SignUp() {
                 {isLoading ? (
                   <>
                     <Loader2 className="w-5 h-5 animate-spin" />
-                    <span>Sending magic link...</span>
+                    <span>Sending Link...</span>
                   </>
                 ) : (
                   <>
                     <Mail className="w-5 h-5 group-hover:scale-110 transition-transform" />
-                    <span>Send magic link</span>
+                    <span>Send Link</span>
                   </>
                 )}
               </button>

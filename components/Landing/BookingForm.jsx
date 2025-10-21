@@ -13,6 +13,7 @@ export default function RetroContactForm() {
     { value: "pricing", label: "Pricing & Plans" },
     { value: "technical", label: "Technical Support" },
     { value: "demo", label: "Product Demo" },
+    { value: "integration", label: "Request an Integration" },
     { value: "other", label: "Other" },
   ];
 
@@ -41,6 +42,8 @@ export default function RetroContactForm() {
           return `Hello,\n\nI'm having a technical issue with `;
         case "demo":
           return `Hello,\n\nI'm interested in scheduling a product demo to better understand `;
+        case "integration":
+          return `Hello,\n\nI would like to request the addition of a new integration with `;
         case "other":
           return `Hello,\n\nI have a question about `;
         default:

@@ -63,7 +63,7 @@ export default function RetroButton() {
         </div>
 
         {/* Retro Button */}
-        <button
+        <button id="retro"
           className="group relative px-8 py-4 -mt-6 bg-[var(--secondary-bg)] text-[var(--contrast-color)] font-bold text-xl min-[1700px]:!text-2xl uppercase tracking-wider border-4 border-[var(--contrast-color)] overflow-hidden transition-all duration-300 hover:bg-[var(--contrast-color)] hover:text-[var(--primary-bg)] hover:scale-105 active:scale-95 cursor-pointer"
           style={{
             boxShadow: "4px 4px 0px var(--contrast-color)",

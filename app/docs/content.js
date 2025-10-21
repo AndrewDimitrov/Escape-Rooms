@@ -30,128 +30,194 @@ export const setTheme = (theme) => {
 export const docsContent = {
   "Getting Started": {
     content: `# Getting Started
-Welcome to our documentation! This guide will help you get up and running quickly.
 
-## Installation
-To install our app, follow these simple steps:
+Get your account set up and start using the app in just a few steps.
 
-1. Download the installer
-2. Run the setup wizard
-3. Configure your preferences
+## Sign Up
+Create your account at the <link>http://localhost:3000/signup|signup page</link>.
 
-## Quick Start
-Here's a <b>quick example</b> to get you started:
+## Configure Settings
+After signing up, you'll be redirected to the <link>http://localhost:3000/onboarding|onboarding page</link> to configure your initial settings. You can always access and modify these settings later.
 
-- Create a new project
-- Add your first component
-- Run the development server
+## Add Team Members
+To invite team members to your workspace:
 
-<i>You're now ready to build amazing things!</i>
+1. Go to <link>http://localhost:3000/team|Team Management</link>
+2. Click "Generate Invite Link"
+3. Share the link with your team member
 
-## Need Help?
-Visit our <link>https://example.com/support|support page</link> for assistance.`,
+They'll be able to join your workspace using this link.
+
+---
+
+<b>Next:</b> <link>http://localhost:3000/docs/add-script|Add Script to Your Website</link>`,
     path: ["Getting Started"],
     slug: "getting-started",
   },
-  "API Reference": {
-    content: `# API Reference
-Complete reference for all API endpoints.
+  "Add Script": {
+    content: `# Add Script to Your Website
 
-## Authentication
-All API requests require authentication using an API key.
+Install the tracking script to start collecting data and enhance your users experience.
+## Installation
+Copy the script below and paste it into your <link>http://localhost:3000/settings/script|website's HTML</link>:
 
-## Rate Limits
-- Free tier: <b>100 requests/hour</b>
-- Pro tier: <b>1000 requests/hour</b>
-- Enterprise: <i>Unlimited</i>
+### JavaScript
+\`\`\`javascript
+<script src="https://yourapp.com/script.js"></script>
+\`\`\`
 
-## Example Image
-<img></img>`,
-    path: ["API Reference"],
-    slug: "api-reference",
+### HTML
+\`\`\`html
+<script src="https://yourapp.com/script.js"></script>
+\`\`\`
+
+### PHP
+\`\`\`php
+<script src="https://yourapp.com/script.js"></script>
+\`\`\`
+
+### Python (Django/Flask)
+\`\`\`python
+<script src="https://yourapp.com/script.js"></script>
+\`\`\`
+
+## Where to Add It
+<b>Add the script to your landing page only.</b> The script will automatically handle tracking across your site once loaded on the initial page.
+
+## Verification
+After adding the script, refresh your landing page and check the <link>http://localhost:3000/dashboard|dashboard</link>. You should see confirmation that the script is active.
+
+---
+
+<b>Next:</b> <link>http://localhost:3000/docs/integrations|Set Up Integrations</link>`,
+    path: ["Add Script"],
+    slug: "add-script",
   },
   Integrations: {
     isCategory: true,
     content: `# Integrations
-Connect our app with your favorite services.
 
-## Available Integrations
-Choose from our wide range of integrations to enhance your workflow.
+Connect with booking platforms to automatically sync your data and streamline your workflow.
 
-<img></img>`,
+<img></img>
+
+---
+
+<b>Available:</b> <link>http://localhost:3000/docs/integrations/resova|Resova</link> · <link>http://localhost:3000/docs/integrations/bookeo|Bookeo</link>`,
     path: ["Integrations"],
     slug: "integrations",
     children: {
       Resova: {
         content: `# Resova Integration
-Integrate with Resova booking system.
 
-## Setup Steps
-1. Get your Resova API key
-2. Add credentials to settings
-3. <b>Enable sync</b>
+Sync your bookings with Resova's booking platform in real-time.
 
-## Features
-- Real-time booking sync
-- Customer data integration
-- <i>Automatic updates</i>
+## Setup
+1. Log into your <link>https://resova.com|Resova account</link>
+2. Navigate to API Settings
+3. Copy your API key
+4. Paste it in our <link>http://localhost:3000/settings/integrations|Settings page</link> under Integrations
+5. Click "Enable Sync"
 
-## Learn More
-Check out the <link>https://resova.com/docs|official Resova documentation</link> for more details.
+## What Gets Synced
+- Real-time booking data
+- Customer information
+- Availability updates
 
-<img></img>`,
+<img></img>
+
+## Troubleshooting
+If you encounter any issues with the Resova integration, contact <link>https://resova.com/support|Resova support</link> directly as the issue may be on their end.
+
+For more details about Resova's API, see their <link>https://resova.com/docs|official documentation</link>.
+
+---
+
+<b>Next:</b> <link>http://localhost:3000/docs/integrations/bookeo|Bookeo Integration</link>`,
         path: ["Integrations", "Resova"],
         slug: "integrations/resova",
       },
-      Stripe: {
-        content: `# Stripe Integration
-Accept payments with Stripe.
+      Bookeo: {
+        content: `# Bookeo Integration
 
-## Configuration
-Add your Stripe keys in the settings panel.
+Sync your bookings with Bookeo's booking platform automatically.
 
-## Supported Features
-- One-time payments
-- Subscriptions
-- <b>Webhooks</b> for real-time updates
+## Setup
+1. Log into your <link>https://bookeo.com|Bookeo account</link>
+2. Go to Settings > API Access
+3. Generate your API key
+4. Add it in our <link>http://localhost:3000/settings/integrations|Settings page</link> under Integrations
+5. Click "Enable Sync"
 
-Visit <link>https://stripe.com|Stripe's website</link> to get started.`,
-        path: ["Integrations", "Stripe"],
-        slug: "integrations/stripe",
-      },
-      Zapier: {
-        content: `# Zapier Integration
-Automate workflows with Zapier.
+## What Gets Synced
+- Booking data in real-time
+- Customer details
+- Calendar availability
 
-## Connect Your Account
-1. Visit Zapier dashboard
-2. Search for our app
-3. Authorize connection
+<img></img>
 
-<i>Create powerful automations with 5000+ apps!</i>
+## Troubleshooting
+If you run into problems with the Bookeo integration, reach out to <link>https://bookeo.com/support|Bookeo support</link> as they may need to check their API on their side.
 
-<img></img>`,
-        path: ["Integrations", "Zapier"],
-        slug: "integrations/zapier",
+For more information about Bookeo's API, check their <link>https://bookeo.com/api-docs|API documentation</link>.
+
+---
+
+<b>Next:</b> <link>http://localhost:3000/docs/troubleshooting|Troubleshooting</link>`,
+        path: ["Integrations", "Bookeo"],
+        slug: "integrations/bookeo",
       },
     },
   },
   Troubleshooting: {
     content: `# Troubleshooting
-Common issues and their solutions.
 
-## App Won't Start
-- Check system requirements
-- Verify installation
-- <b>Restart your device</b>
+Solutions to common issues and error codes you might encounter.
 
-## Connection Issues
-If you're experiencing connectivity problems:
-- Check internet connection
-- Verify firewall settings
-- <i>Contact support if issues persist</i>
+## Common Error Codes
 
-Need more help? <link>https://example.com/contact|Contact our support team</link>`,
+### Error 400 - Bad Request
+The request was malformed or missing required parameters. Check that all required fields are filled out correctly in the <link>http://localhost:3000/settings|settings</link>.
+
+### Error 401 - Unauthorized
+Your API key is invalid or expired. Generate a new API key in <link>http://localhost:3000/settings/api|API Settings</link>.
+
+### Error 403 - Forbidden
+You don't have permission to access this resource. Check your <link>http://localhost:3000/account/permissions|account permissions</link> or contact your administrator.
+
+### Error 404 - Not Found
+The requested resource doesn't exist. Verify the URL or resource ID in your <link>http://localhost:3000/dashboard|dashboard</link>.
+
+### Error 429 - Rate Limit Exceeded
+You've made too many requests. Wait a few minutes before trying again or <link>http://localhost:3000/pricing|upgrade your plan</link> for higher limits.
+
+### Error 500 - Server Error
+Something went wrong on our end. Try again in a few minutes. If the problem continues, <link>http://localhost:3000/contact|contact support</link>.
+
+### Error 503 - Service Unavailable
+The service is temporarily down for maintenance. Check our <link>https://status.example.com|status page</link> for updates.
+
+## Script Not Loading
+If the script isn't working on your website:
+
+- Check that you copied the entire script tag from the <link>http://localhost:3000/settings/script|script settings</link>
+- Make sure it's placed in the HTML of your landing page
+- Open your browser's console (F12) to check for error messages
+- Verify your internet connection is stable
+
+## Integration Sync Issues
+If your booking integration isn't syncing:
+
+- Verify your API key is correct and active in <link>http://localhost:3000/settings/integrations|integration settings</link>
+- Check that the integration is enabled
+- Make sure your booking platform account is active
+- Review any error messages in the integration logs
+
+Still having problems? <link>http://localhost:3000/contact|Contact our support team</link> and include any error codes you're seeing.
+
+---
+
+<b>Back to:</b> <link>http://localhost:3000/docs/getting-started|Getting Started</link>`,
     path: ["Troubleshooting"],
     slug: "troubleshooting",
   },
@@ -171,28 +237,28 @@ export const parseContent = (text) => {
       return;
     }
 
-if (line.trim().startsWith("<img>") && line.trim().endsWith("</img>")) {
-  const url = line.trim().substring(5, line.trim().length - 6);
-  elements.push(
-    <div key={idx} className="my-6">
-      <Image
-        src={url}
-        alt="Documentation image"
-        width={800}
-        height={400}
-        className="w-full rounded-lg border-2 border-[var(--primary-border-color)]"
-      />
-    </div>
-  );
-  return;
-}
+    if (line.trim().startsWith("<img>") && line.trim().endsWith("</img>")) {
+      const url = line.trim().substring(5, line.trim().length - 6);
+      elements.push(
+        <div key={idx} className="my-6">
+          <Image
+            src={url}
+            alt="Documentation image"
+            width={800}
+            height={400}
+            className="w-full rounded-lg border-2 border-[var(--primary-border-color)]"
+          />
+        </div>
+      );
+      return;
+    }
 
     // Parse headings
     if (line.startsWith("# ")) {
       elements.push(
         <h1
           key={idx}
-          className="text-5xl font-extrabold mb-6 mt-8 text-[var(--components-main-color)] tracking-tight leading-tight border-b-4 border-[var(--primary-border-color)] pb-3"
+          className="text-5xl font-extrabold mb-6 mt-8 text-[var(--components-main-color)] tracking-tight leading-tight border-b-2 border-[var(--primary-border-color)] pb-2"
         >
           {parseLine(line.substring(2))}
         </h1>
@@ -201,7 +267,7 @@ if (line.trim().startsWith("<img>") && line.trim().endsWith("</img>")) {
       elements.push(
         <h2
           key={idx}
-          className="text-3xl font-bold mb-5 mt-10 text-[var(--components-main-color)] tracking-tight leading-snug border-l-4 border-[var(--contrast-color)] pl-4"
+          className="text-2xl font-bold mb-2 mt-6 text-[var(--components-main-color)] tracking-tight leading-snug"
         >
           {parseLine(line.substring(3))}
         </h2>
@@ -210,7 +276,7 @@ if (line.trim().startsWith("<img>") && line.trim().endsWith("</img>")) {
       elements.push(
         <h3
           key={idx}
-          className="text-2xl font-semibold mb-4 mt-8 text-[var(--components-main-color)] tracking-tight leading-snug"
+          className="text-xl font-semibold mb-3 mt-6 text-[var(--components-main-color)] tracking-tight leading-snug"
         >
           {parseLine(line.substring(4))}
         </h3>
@@ -243,7 +309,7 @@ if (line.trim().startsWith("<img>") && line.trim().endsWith("</img>")) {
       elements.push(
         <p
           key={idx}
-          className="mb-5 leading-relaxed text-[var(--components-main-color)] text-base"
+          className="mb-5 leading-relaxed text-[var(--components-main-color)] text-lg"
         >
           {parseLine(line)}
         </p>
@@ -313,7 +379,7 @@ export const parseLine = (text) => {
             href={url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[var(--contrast-color)] font-semibold border-b-2 border-transparent hover:border-[var(--contrast-color)] transition-all"
+            className="text-[var(--contrast-color)] font-bold underline hover:opacity-80 transition-opacity"
           >
             {linkText || url}
           </a>

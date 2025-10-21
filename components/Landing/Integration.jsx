@@ -32,111 +32,146 @@ const Integration = () => {
           </div>
 
           {/* Main Content Container */}
-      <div className="relative bg-[var(--primary-bg)] border-4 border-[var(--primary-border-color)] rounded-2xl md:rounded-3xl pt-16 pb-10 px-6 md:pt-40 md:pb-8 md:px-10 lg:px-20 shadow-[8px_8px_0px_0px_var(--primary-border-color)] md:shadow-[12px_12px_0px_0px_var(--primary-border-color)]">
-        <div className="flex flex-col md:flex-row items-center justify-center gap-8 md:gap-20 relative z-10">
-          {/* Left Side - Hand Drawn Arrow */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            viewport={{ once: true }}
-            className="flex-1 flex justify-center items-center w-full md:self-end"
-          >
-            <div className="relative w-full max-w-xs md:max-w-md">
-              {/* Hand-drawn curved arrow SVG */}
-              <svg
-                className="w-full h-32 md:h-auto rotate-[75deg] md:rotate-0"
-                viewBox="0 0 400 200"
-                fill="none"
-                style={{
-                  filter: "drop-shadow(3px 3px 0px var(--primary-border-color))",
-                }}
+          <div className="relative bg-[var(--primary-bg)] border-4 border-[var(--primary-border-color)] rounded-2xl md:rounded-3xl pt-16 pb-10 px-6 max-md:pt-30 md:pt-40 md:pb-8 md:px-10 lg:px-20 shadow-[8px_8px_0px_0px_var(--primary-border-color)] md:shadow-[12px_12px_0px_0px_var(--primary-border-color)]">
+            <div className="flex flex-col lg:flex-row items-center justify-center gap-12 relative z-10">
+              {/* Left Side - Bookeo Logo */}
+              <motion.div
+                initial={{ opacity: 0, x: -50 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.8, delay: 0.2 }}
+                viewport={{ once: true }}
+                className="flex-shrink-0"
               >
-                {/* Curved arrow body - hand drawn style */}
-                <path
-                  d="M 40 100 Q 120 60, 200 80 T 340 100"
-                  stroke="var(--contrast-color)"
-                  strokeWidth="16"
-                  strokeLinecap="round"
-                  fill="none"
-                  style={{
-                    strokeDasharray: "2, 3",
-                    strokeDashoffset: "0",
-                  }}
-                />
-                <path
-                  d="M 40 100 Q 120 60, 200 80 T 340 100"
-                  stroke="var(--contrast-color)"
-                  strokeWidth="12"
-                  strokeLinecap="round"
-                  fill="none"
-                />
+                <div className="relative">
+                  <div className="w-52 h-52 lg:w-60 lg:h-60 rounded-2xl md:rounded-3xl bg-[var(--component-bg)] border-4 border-[var(--primary-border-color)] flex items-center justify-center shadow-[8px_8px_0px_0px_var(--primary-border-color)] md:shadow-[10px_10px_0px_0px_var(--primary-border-color)] transform hover:translate-x-2 hover:translate-y-2 hover:shadow-[4px_4px_0px_0px_var(--primary-border-color)] md:hover:shadow-[6px_6px_0px_0px_var(--primary-border-color)] transition-all duration-200 p-8">
+                    <img
+                      src="/landingPage/bookeo_logo.webp"
+                      alt="Bookeo"
+                      className="w-full h-full object-contain mb-1.5"
+                    />
+                  </div>
 
-                {/* Arrow head - hand drawn triangle */}
-                <path
-                  d="M 360 100 L 320 75 L 325 100 L 320 125 Z"
-                  fill="var(--contrast-color)"
-                  stroke="var(--contrast-color)"
-                  strokeWidth="3"
-                  strokeLinejoin="round"
-                />
+                  {/* Corner accent lines - sketchy style */}
+                  <div className="absolute -top-2 -left-2 w-6 h-6 md:w-8 md:h-8 border-t-4 border-l-4 border-[var(--primary-border-color)] rounded-tl-lg"></div>
+                  <div className="absolute -bottom-4 -right-4.5 w-6 h-6 md:h-8 border-b-4 border-r-4 border-[var(--primary-border-color)] rounded-br-lg"></div>
 
-                {/* Decorative accent dots */}
-                <circle
-                  cx="100"
-                  cy="80"
-                  r="4"
-                  fill="var(--contrast-color)"
-                  opacity="0.6"
-                />
-                <circle
-                  cx="180"
-                  cy="75"
-                  r="4"
-                  fill="var(--contrast-color)"
-                  opacity="0.6"
-                />
-              </svg>
+                  {/* Badge */}
+                  <div className="absolute -bottom-6 md:-bottom-8 left-1/2 transform -translate-x-1/2">
+                    <span className="inline-block px-5 py-2 md:px-8 md:py-3 bg-[var(--contrast-color)] text-[var(--primary-bg)] text-sm md:text-base lg:text-lg font-black rounded-full border-3 md:border-4 border-[var(--primary-border-color)] shadow-[4px_4px_0px_0px_var(--primary-border-color)] md:shadow-[6px_6px_0px_0px_var(--primary-border-color)] whitespace-nowrap uppercase tracking-wider">
+                      ★ Bookeo ★
+                    </span>
+                  </div>
+                </div>
+              </motion.div>
 
-              {/* Text Label */}
-              <div className="absolute -right-4 top-1/2 -translate-y-1/2 md:top-8 md:left-1/2 md:-translate-y-16 md:-translate-x-1/2">
-                <motion.span
-                  initial={{ opacity: 0, y: 10 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: 0.5 }}
-                  viewport={{ once: true }}
-                  className="inline-block px-4 py-2 md:px-6 md:py-3 bg-[var(--contrast-color)] text-[var(--primary-bg)] text-xs md:text-base font-black rounded-lg md:rounded-xl border-2 md:border-3 border-[var(--primary-border-color)] uppercase tracking-wider shadow-[3px_3px_0px_0px_var(--primary-border-color)] md:shadow-[4px_4px_0px_0px_var(--primary-border-color)] whitespace-nowrap md:rotate-[-8deg]"
-                >
-                  We Work With
-                </motion.span>
-              </div>
-            </div>
-          </motion.div>
+              {/* Center - Two-Headed Arrow */}
+              <motion.div
+                initial={{ opacity: 0, scale: 0.8 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.8, delay: 0.3 }}
+                viewport={{ once: true }}
+                className="flex-shrink-0 flex justify-center items-center mt-[6%] lg:mt-[10%]"
+              >
+                <div className="relative w-full max-w-[200px] md:max-w-[280px] lg:max-w-[320px]">
+                  <div className="relative w-full max-w-[200px] md:max-w-[280px] lg:max-w-[320px]">
+                    <svg
+                      className="w-full lg:mt-0 h-24 lg:h-32 rotate-90 lg:rotate-0"
+                      viewBox="0 0 400 200"
+                      fill="none"
+                    >
+                      {/* Curved path for large screens */}
+                      <path
+                        className="hidden lg:block"
+                        d="M 50 100 Q 120 60, 200 80 T 350 100"
+                        stroke="var(--contrast-color)"
+                        strokeWidth="16"
+                        strokeLinecap="round"
+                        fill="none"
+                        style={{
+                          strokeDasharray: "2, 3",
+                          strokeDashoffset: "0",
+                        }}
+                      />
+
+                      {/* Straight path for smaller screens */}
+                      <path
+                        className="lg:hidden"
+                        d="M 50 100 L 350 100"
+                        stroke="var(--contrast-color)"
+                        strokeWidth="16"
+                        strokeLinecap="round"
+                        fill="none"
+                        style={{
+                          strokeDasharray: "2, 3",
+                          strokeDashoffset: "0",
+                        }}
+                      />
+
+                      {/* Left arrowhead */}
+                      <path
+                        d="M 14 100 L 52 76 L 46 100 L 52 124 Z"
+                        fill="var(--contrast-color)"
+                        stroke="var(--contrast-color)"
+                        strokeWidth="3"
+                        strokeLinejoin="round"
+                        style={{
+                          filter: "drop-shadow(0 3px 2px rgba(0, 0, 0, 0.3))",
+                        }}
+                      />
+
+                      {/* Right arrowhead */}
+                      <path
+                        d="M 365 100 L 328 76 L 334 100 L 328 124 Z"
+                        fill="var(--contrast-color)"
+                        stroke="var(--contrast-color)"
+                        strokeWidth="3"
+                        strokeLinejoin="round"
+                        style={{
+                          filter: "drop-shadow(0 3px 2px rgba(0, 0, 0, 0.3))",
+                        }}
+                      />
+                    </svg>
+                  </div>
+
+                  {/* Text Label */}
+                  <div className="absolute top-19/40 left-1/2 -translate-x-1/2 -translate-y-1/2 lg:top-0 lg:-translate-y-12">
+                    <motion.span
+                      initial={{ opacity: 0, y: 10 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.6, delay: 0.5 }}
+                      viewport={{ once: true }}
+                      className="inline-block px-6 py-3 bg-[var(--contrast-color)] text-[var(--primary-bg)] text-xs md:text-base font-black rounded-lg md:rounded-xl border-2 md:border-3 border-[var(--primary-border-color)] uppercase tracking-wider shadow-[3px_3px_0px_0px_var(--primary-border-color)] md:shadow-[4px_4px_0px_0px_var(--primary-border-color)] whitespace-nowrap lg:rotate-[4deg]"
+                    >
+                      We Work With
+                    </motion.span>
+                  </div>
+                </div>
+              </motion.div>
 
               {/* Right Side - Resova Logo */}
               <motion.div
                 initial={{ opacity: 0, x: 50 }}
                 whileInView={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.8, delay: 0.3 }}
+                transition={{ duration: 0.8, delay: 0.4 }}
                 viewport={{ once: true }}
-                className="flex-1 flex justify-center"
+                className="flex-shrink-0"
               >
                 <div className="relative">
-                  <div className="w-56 h-56 md:w-72 md:h-72 rounded-3xl bg-[var(--component-bg)] border-4 border-[var(--primary-border-color)] flex items-center justify-center shadow-[10px_10px_0px_0px_var(--primary-border-color)] transform hover:translate-x-2 hover:translate-y-2 hover:shadow-[6px_6px_0px_0px_var(--primary-border-color)] transition-all duration-200 p-10">
+                  <div className="w-44 h-44 md:w-52 md:h-52 lg:w-60 lg:h-60 rounded-2xl md:rounded-3xl bg-[var(--component-bg)] border-4 border-[var(--primary-border-color)] flex items-center justify-center shadow-[8px_8px_0px_0px_var(--primary-border-color)] md:shadow-[10px_10px_0px_0px_var(--primary-border-color)] transform hover:translate-x-2 hover:translate-y-2 hover:shadow-[4px_4px_0px_0px_var(--primary-border-color)] md:hover:shadow-[6px_6px_0px_0px_var(--primary-border-color)] transition-all duration-200 p-8">
                     <img
                       src="/landingPage/resova_logo.webp"
                       alt="Resova"
-                      className="w-full h-full object-contain"
+                      className="w-full h-full object-contain mb-1.5"
                     />
                   </div>
 
                   {/* Corner accent lines - sketchy style */}
-                  <div className="absolute -top-2 -right-4 w-8 h-8 border-t-4 border-r-4 border-[var(--primary-border-color)] rounded-tr-lg"></div>
-                  <div className="absolute -bottom-4 -left-2 w-8 h-8 border-b-4 border-l-4 border-[var(--primary-border-color)] rounded-bl-lg"></div>
+                  <div className="absolute -top-2 -right-4 w-5 h-6 md:h-8 border-t-4 border-r-4 border-[var(--primary-border-color)] rounded-tr-lg"></div>
+                  <div className="absolute -bottom-3 -left-2 w-6 h-6 md:h-8 border-b-4 border-l-4 border-[var(--primary-border-color)] rounded-bl-lg"></div>
 
                   {/* Badge */}
-                  <div className="absolute -bottom-8 left-1/2 transform -translate-x-1/2">
-                    <span className="inline-block px-8 py-3 bg-[var(--contrast-color)] text-[var(--primary-bg)] text-base md:text-lg font-black rounded-full border-4 border-[var(--primary-border-color)] shadow-[6px_6px_0px_0px_var(--primary-border-color)] whitespace-nowrap uppercase tracking-wider">
+                  <div className="absolute -bottom-6 md:-bottom-8 left-1/2 transform -translate-x-1/2">
+                    <span className="inline-block px-5 py-2 md:px-8 md:py-3 bg-[var(--contrast-color)] text-[var(--primary-bg)] text-sm md:text-base lg:text-lg font-black rounded-full border-3 md:border-4 border-[var(--primary-border-color)] shadow-[4px_4px_0px_0px_var(--primary-border-color)] md:shadow-[6px_6px_0px_0px_var(--primary-border-color)] whitespace-nowrap uppercase tracking-wider">
                       ★ Resova ★
                     </span>
                   </div>
@@ -150,10 +185,14 @@ const Integration = () => {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.6 }}
               viewport={{ once: true }}
-              className="text-center mt-20 pt-4 border-t-4 border-dashed border-[var(--primary-border-color)]"
+              className="text-center mt-14 lg:mt-20 pt-4 border-t-4 border-dashed border-[var(--primary-border-color)]"
             >
               <p className="text-base md:text-lg min-[1700px]:!text-xl text-[var(--contrast-color)] font-bold">
                 Specialized exclusively with{" "}
+                <span className="font-black underline decoration-4 decoration-[var(--primary-border-color)]">
+                  Bookeo
+                </span>{" "}
+                and{" "}
                 <span className="font-black underline decoration-4 decoration-[var(--primary-border-color)]">
                   Resova
                 </span>{" "}

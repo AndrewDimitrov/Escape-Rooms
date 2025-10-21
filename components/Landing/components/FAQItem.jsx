@@ -58,7 +58,7 @@ const FAQItem = ({ faq, isActive, onToggle }) => {
         className={`overflow-hidden ${isActive ? "opacity-100" : "opacity-0"}`}
       >
         <div ref={contentRef} className="px-6 pb-6 pt-2">
-          <p className="text-sm md:text-base text-[var(--coupons-text-secondary)] leading-relaxed border-l-4 border-[var(--contrast-color)] pl-4">
+          <p className="text-sm md:text-base text-[var(--components-main-color)] leading-relaxed border-l-4 border-[var(--contrast-color)] pl-4">
             {faq.answer}
           </p>
         </div>

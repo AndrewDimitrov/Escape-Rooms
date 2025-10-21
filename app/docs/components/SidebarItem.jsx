@@ -45,7 +45,7 @@ export const SidebarItem = ({
 
       {/* Horizontal connector line */}
       {level > 0 && (
-      <div
+        <div
           className="absolute top-1/2 w-3 h-px bg-[var(--contrast-color)] opacity-40"
           style={{
             left: `${level * 12 + 7}px`,
@@ -56,10 +56,10 @@ export const SidebarItem = ({
 
       <div
         className={`flex items-center px-3 py-2 rounded-md cursor-pointer transition-all relative ${
-            isActive
+          isActive
             ? "bg-[var(--primary-bg)] text-[var(--contrast-color)] font-medium border border-[var(--contrast-color)] shadow-[var(--modal-shadow)]"
             : "hover:bg-[var(--sidebar-hover)] text-[var(--contrast-color)]"
-          }`}
+        }`}
         style={{
           marginTop: `${level > 0 ? 0 : 4}px`,
           paddingLeft: `${level > 0 ? level * 12 + 0 : level * 12 + 12}px`,
@@ -71,7 +71,7 @@ export const SidebarItem = ({
           <span
             className="mr-1.5 flex-shrink-0 transition-transform duration-200"
             onClick={handleChevronClick}
-              style={{ transform: isOpen ? "rotate(0deg)" : "rotate(-90deg)" }}
+            style={{ transform: isOpen ? "rotate(0deg)" : "rotate(-90deg)" }}
           >
             <ChevronDown size={14} strokeWidth={2.5} />
           </span>

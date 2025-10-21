@@ -127,7 +127,7 @@ function DocsContent({ initialSlug }) {
 
         <button
           onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-          className="absolute top-8 bg-[var(--primary-bg)] text-[var(--components-main-color)] p-2.5 rounded-lg border-2 border-[var(--primary-border-color)] hover:bg-[var(--secondary-bg)] transition-all duration-200 z-50 shadow-lg cursor-pointer hover:scale-105"
+          className="absolute top-8 bg-[var(--primary-bg)] text-[var(--components-main-color)] p-2.5 rounded-lg border-2 border-[var(--primary-border-color)] transition-all duration-200 z-50 shadow-lg cursor-pointer hover:scale-105"
           style={{
             right: isSidebarOpen ? "-18px" : "auto",
             left: isSidebarOpen ? "auto" : "18px",
@@ -174,7 +174,7 @@ function DocsContent({ initialSlug }) {
           </div>
           <button
             onClick={() => setIsSidebarOpen(false)}
-            className="p-2 rounded-lg hover:bg-[var(--sidebar-hover)] border-2 border-transparent hover:border-[var(--primary-border-color)]"
+            className="p-2 rounded-lg border-2 border-transparent hover:border-[var(--primary-border-color)]"
           >
             <ChevronLeft size={20} strokeWidth={2.5} />
           </button>
@@ -189,7 +189,6 @@ function DocsContent({ initialSlug }) {
               currentSlug={currentSlug}
               onNavigate={(slug) => {
                 handleNavigate(slug);
-                setIsSidebarOpen(false);
               }}
               openCategories={openCategories}
               toggleCategory={toggleCategory}
@@ -214,7 +213,7 @@ function DocsContent({ initialSlug }) {
         <div className="lg:hidden sticky top-0 z-30 bg-[var(--primary-bg)] border-b-2 border-[var(--primary-border-color)] px-4 py-4 shadow-md">
           <button
             onClick={() => setIsSidebarOpen(true)}
-            className="p-2.5 rounded-lg hover:bg-[var(--sidebar-hover)] text-[var(--components-main-color)] border-2 border-[var(--primary-border-color)] hover:scale-105 transition-transform"
+            className="p-2.5 rounded-lg bg-[var(--sidebar-hover)] text-[var(--components-main-color)] border-2 border-[var(--primary-border-color)] hover:scale-105 transition-transform"
           >
             <ChevronRight size={20} strokeWidth={2.5} />
           </button>

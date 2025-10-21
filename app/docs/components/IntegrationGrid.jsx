@@ -21,6 +21,6 @@ export function IntegrationGrid({ children, onNavigate }) {
           </div>
         ))}
       </div>
-    </div>  
+    </div>
   );
 }

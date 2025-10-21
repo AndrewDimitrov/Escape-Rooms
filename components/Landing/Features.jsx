@@ -161,7 +161,7 @@ export default function Features() {
       icon: "📊",
       accent: "var(--contrast-color)",
       hasImage: false,
-      },
+    },
     {
       side: "right",
       title: "Universal Integration Hub",
@@ -308,7 +308,7 @@ export default function Features() {
                       >
                         {feature.title}
                       </h3>
-                      <p className="text-[var(--secondary-text)] leading-relaxed text-sm lg:text-base min-[1700px]:!text-lg">
+                      <p className="text-[var(--components-main-color)] leading-relaxed text-sm lg:text-base min-[1700px]:!text-lg">
                         {feature.description}
                       </p>
                       <div
@@ -382,7 +382,7 @@ export default function Features() {
                         {feature.title}
                       </h3>
                       <p
-                        className={`text-[var(--secondary-text)] leading-relaxed text-sm lg:text-base ${
+                        className={`text-[var(--components-main-color)] leading-relaxed text-sm lg:text-base ${
                           feature.side === "left" ? "text-right" : "text-left"
                         }`}
                       >
@@ -505,7 +505,7 @@ export default function Features() {
                     >
                       {feature.title}
                     </h3>
-                    <p className="text-[var(--secondary-text)] text-sm leading-relaxed">
+                    <p className="text-[var(--components-main-color)] text-sm leading-relaxed">
                       {feature.description}
                     </p>
                     <div
