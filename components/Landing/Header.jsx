@@ -189,7 +189,6 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
                 aria-expanded={isDocsOpen}
                 aria-haspopup="true"
                 href="/docs"
-                onClick={console.log("geds")}
               >
                 <span>Docs</span>
                 <svg

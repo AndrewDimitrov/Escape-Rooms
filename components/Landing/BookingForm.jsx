@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { motion } from "framer-motion";
 import { Send, ChevronDown, MessageSquare } from "lucide-react";
 
 export default function RetroContactForm() {
@@ -103,33 +104,53 @@ export default function RetroContactForm() {
     topics.find((t) => t.value === selectedTopic)?.label || "Select a topic...";
 
   return (
-    <div
+    <motion.div
       id="support"
-      className="w-full bg-[var(--primary-bg)] md:py-24 !pb-16 px-4 md:px-8 border-b border-[var(--contrast-color)]/15"
+      className="w-full bg-[var(--primary-bg)] !pb-12 py-12 md:py-16 lg:py-24 px-4 md:px-8 border-b border-[var(--contrast-color)]/15"
+      viewport={{ once: true, amount: 0.25 }} // Trigger when 25% of the element is in view
+      transition={{ duration: 1, ease: "easeOut" }}
     >
       <div className="max-w-3xl mx-auto">
         {/* Support Indicator */}
-        <div className="flex items-center justify-center gap-2 mb-6">
+        <motion.div
+          className="flex items-center justify-center gap-2 mb-6"
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }} // Trigger when 20% of the element is in view
+          transition={{ duration: 1, ease: "easeOut", delay: 0.3 }}
+        >
           <div className="border-2 border-[var(--contrast-color)] bg-[var(--primary-bg)] px-4 py-2 flex items-center gap-2">
             <MessageSquare className="w-5 h-5 text-[var(--contrast-color)]" />
             <span className="font-black text-[var(--contrast-color)] uppercase tracking-wider text-sm min-[1700px]:!text-base">
               Support
             </span>
           </div>
-        </div>
+        </motion.div>
 
         {/* Header */}
-        <div className="text-center mb-8">
+        <motion.div
+          className="text-center mb-8"
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }} // Trigger when 30% of the element is in view
+          transition={{ duration: 1, ease: "easeOut", delay: 0.5 }}
+        >
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[var(--contrast-color)] mb-3 tracking-tight">
             Have Questions? Send Us an Email
           </h2>
           <p className="text-sm sm:text-base min-[1700px]:!text-lg text-[var(--components-main-color)] font-medium">
             Choose a topic and we'll get back to you within ~24 hours
           </p>
-        </div>
+        </motion.div>
 
         {/* Form Card */}
-        <div className="relative">
+        <motion.div
+          className="relative"
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }} // Trigger when 30% of the element is in view
+          transition={{ duration: 1, ease: "easeOut", delay: 0.8 }}
+        >
           <div className="absolute inset-0 bg-[var(--contrast-color)] transform translate-x-2 translate-y-2"></div>
 
           <div className="relative bg-[var(--primary-bg)] border-3 border-[var(--contrast-color)] p-6 sm:p-8">
@@ -222,13 +243,19 @@ export default function RetroContactForm() {
               )}
             </div>
           </div>
-        </div>
+        </motion.div>
 
         {/* Footer note */}
-        <p className="text-center text-sm min-[1700px]:!text-base text-[var(--secondary-text)] mt-4 font-medium">
+        <motion.p
+          className="text-center text-sm min-[1700px]:!text-base text-[var(--secondary-text)] mt-4 font-medium"
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 1, ease: "easeOut", delay: 0.5}}
+        >
           We typically respond within 24 hours
-        </p>
+        </motion.p>
       </div>
-    </div>
+    </motion.div>
   );
 }

@@ -107,7 +107,7 @@ export default function Footer() {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true }}
-          transition={{ duration: 0.8, delay: 0.5 }}
+          transition={{ duration: 0.7, delay: 0.4 }}
         >
           <p className="text-gray-500 min-[1700px]:!text-lg">
             © 2025 Name Company. All rights reserved.

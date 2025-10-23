@@ -8,7 +8,7 @@ const Integration = () => {
       <div className="relative z-10 mx-auto max-w-7xl px-4 md:px-8 bg-[var(--primary-bg)]">
         {/* Your content here */}
       </div>
-      <div className="mx-auto max-w-7xl px-4 md:px-8 bg-[var(--primary-bg)]">
+      <div className="mx-auto max-w-7xl px-8 md:px-12 bg-[var(--primary-bg)]">
         {/* Integration Display */}
         <div className="relative">
           {/* Section Header - Positioned at top border */}

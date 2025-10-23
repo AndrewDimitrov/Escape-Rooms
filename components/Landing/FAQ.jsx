@@ -3,6 +3,7 @@
 import { useState } from "react";
 import FAQItem from "./components/FAQItem";
 import faqData from "./components/faqData";
+import { motion } from "framer-motion";
 import { useSmoothScroll } from "../Landing/components/ScrollContext";
 
 export default function FAQ() {
@@ -14,7 +15,7 @@ export default function FAQ() {
   };
 
   return (
-    <div className="bg-[var(--primary-bg)] py-24 md:py-20 px-4 border-b border-[var(--contrast-color)]/15 transition-opacity duration-300">
+    <div className="bg-[var(--primary-bg)] py-24 md:py-20 px-12 border-b border-[var(--contrast-color)]/15 transition-opacity duration-300">
       <div className="max-w-6xl mx-auto">
         {/* Decorative dots pattern */}
         <div className="absolute inset-0 opacity-5 pointer-events-none">
@@ -30,7 +31,13 @@ export default function FAQ() {
 
         <div className="relative grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-start">
           {/* Left Column - Header */}
-          <div className="lg:sticky lg:top-8">
+          <motion.div
+            className="lg:sticky lg:top-8"
+            initial={{ opacity: 0, x: -60 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+          >
             <div className="space-y-6">
               {/* Retro badge */}
               <div className="inline-block">
@@ -80,13 +87,18 @@ export default function FAQ() {
                 </svg>
               </a>
             </div>
-          </div>
+          </motion.div>
 
           {/* Right Column - FAQ Items */}
-          <div className="relative self-center">
+          <motion.div
+            className="relative self-center"
+            initial={{ opacity: 0, x: 60 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+          >
             {/* Retro frame effect */}
             <div className="absolute -inset-4 border-4 border-[var(--contrast-color)] opacity-10 pointer-events-none hidden md:block" />
-
             <div className="relative bg-[var(--component-bg)] border-4 border-[var(--contrast-color)] shadow-[8px_8px_0px_0px_var(--secondary-bg)]">
               {/* Decorative corner pieces */}
               <div className="absolute -top-2 -left-2 w-4 h-4 bg-[var(--contrast-color)]" />
@@ -103,7 +115,7 @@ export default function FAQ() {
                 />
               ))}
             </div>
-          </div>
+          </motion.div>
         </div>
       </div>
     </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { motion } from "framer-motion";
 import RetroButton from "./components/RetroButton";
 
 export default function Features() {
@@ -213,14 +214,20 @@ export default function Features() {
 
       <div className="max-w-6xl min-[1700px]:max-w-[1400px] mx-auto px-4 md:px-6 relative z-10">
         {/* Header */}
-        <div className="text-center mb-16 md:mb-20 min-[1700px]:!mb-28 relative">
+        <motion.div
+          className="text-center mb-16 md:mb-20 min-[1700px]:!mb-28 relative"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.5 }}
+          transition={{ duration: 0.6, ease: "easeOut" }}
+        >
           <h2 className="text-4xl md:text-6xl min-[1700px]:!text-7xl font-black text-[var(--contrast-color)] mb-3 tracking-tight font-mono uppercase">
             Powerful Features
           </h2>
           <p className="text-[var(--secondary-text)] mt-5 text-base md:text-lg min-[1700px]:!text-xl max-w-2xl min-[1700px]:max-w-4xl mx-auto font-mono">
             [ Built for the future, inspired by the past ]
           </p>
-        </div>
+        </motion.div>
 
         <div ref={containerRef} className="relative">
           {/* Central Timeline - Desktop */}
@@ -255,16 +262,27 @@ export default function Features() {
                 {/* Desktop Layout */}
                 {!feature.hasImage ? (
                   // Layout WITHOUT image - original behavior
-                  <div
+                  <motion.div
                     className={`hidden lg:block w-5/12 ${
                       feature.side === "left"
                         ? "pr-12 text-right"
                         : "pl-12 text-left"
                     }`}
+                    initial={{
+                      opacity: 0,
+                      x: feature.side === "left" ? -50 : 50,
+                    }}
+                    whileInView={{
+                      opacity: 1,
+                      x: 0,
+                    }}
+                    viewport={{ once: true, amount: 0.45 }}
+                    transition={{ duration: 0.8 }}
                   >
                     <div
+                      key={index}
                       className={`group bg-[var(--component-bg)] p-6 lg:p-8 relative transition-all duration-300 font-mono
-                        ${activeIndex === index ? "scale-105" : ""}`}
+                      ${activeIndex === index ? "scale-105" : ""}`}
                       style={{
                         border: `3px solid ${
                           activeIndex === index
@@ -318,15 +336,25 @@ export default function Features() {
                         [ {String(index + 1).padStart(2, "0")} ]
                       </div>
                     </div>
-                  </div>
+                  </motion.div>
                 ) : (
                   // Layout WITH image - wrapper containing card and image
-                  <div
+                  <motion.div
                     className={`hidden lg:flex w-5/12 flex-col relative ${
                       feature.side === "left"
                         ? "pr-12 items-end"
                         : "pl-12 items-start"
                     }`}
+                    initial={{
+                      opacity: 0,
+                      x: feature.side === "left" ? -50 : 50,
+                    }}
+                    whileInView={{
+                      opacity: 1,
+                      x: 0,
+                    }}
+                    viewport={{ once: true, amount: 0.45 }}
+                    transition={{ duration: 0.8 }}
                   >
                     {/* Card */}
                     <div
@@ -457,7 +485,7 @@ export default function Features() {
                         ></div>
                       </div>
                     </div>
-                  </div>
+                  </motion.div>
                 )}
 
                 {/* Mobile Layout */}

@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { motion } from "framer-motion";
 
 export default function RetroButton() {
   const [scriptLoaded, setScriptLoaded] = React.useState(false);
@@ -63,30 +64,41 @@ export default function RetroButton() {
         </div>
 
         {/* Retro Button */}
-        <button id="retro"
-          className="group relative px-8 py-4 -mt-6 bg-[var(--secondary-bg)] text-[var(--contrast-color)] font-bold text-xl min-[1700px]:!text-2xl uppercase tracking-wider border-4 border-[var(--contrast-color)] overflow-hidden transition-all duration-300 hover:bg-[var(--contrast-color)] hover:text-[var(--primary-bg)] hover:scale-105 active:scale-95 cursor-pointer"
-          style={{
-            boxShadow: "4px 4px 0px var(--contrast-color)",
-          }}
-          onClick={handleClick}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.5 }}
+          transition={{ duration: 0.5, ease: "easeOut" }}
         >
-          {/* Diagonal stripe fill animation */}
-          <div className="absolute inset-0 bg-[var(--contrast-color)] transform -translate-x-full group-hover:translate-x-0 transition-transform duration-500 ease-out skew-x-12" />
-
-          {/* Grid pattern overlay */}
-          <div
-            className="absolute inset-0 opacity-10"
+          <button
+            id="retro"
+            className="group relative px-8 py-4 -mt-6 bg-[var(--secondary-bg)] text-[var(--contrast-color)] font-bold text-xl min-[1700px]:!text-2xl uppercase tracking-wider border-4 border-[var(--contrast-color)] overflow-hidden transition-all duration-300 hover:bg-[var(--contrast-color)] hover:text-[var(--primary-bg)] hover:scale-105 active:scale-95 cursor-pointer"
             style={{
-              backgroundImage:
-                "repeating-linear-gradient(0deg, var(--contrast-color) 0px, var(--contrast-color) 1px, transparent 1px, transparent 4px), repeating-linear-gradient(90deg, var(--contrast-color) 0px, var(--contrast-color) 1px, transparent 1px, transparent 4px)",
+              boxShadow: "4px 4px 0px var(--contrast-color)",
             }}
-          />
+            onClick={handleClick}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            {/* Diagonal stripe fill animation */}
+            <div className="absolute inset-0 bg-[var(--contrast-color)] transform -translate-x-full group-hover:translate-x-0 transition-transform duration-500 ease-out skew-x-12" />
 
-          <span className="relative z-10 inline-flex items-center gap-2">
-            <span className="text-xl">▶</span>
-            Demo
-          </span>
-        </button>
+            {/* Grid pattern overlay */}
+            <div
+              className="absolute inset-0 opacity-10"
+              style={{
+                backgroundImage:
+                  "repeating-linear-gradient(0deg, var(--contrast-color) 0px, var(--contrast-color) 1px, transparent 1px, transparent 4px), repeating-linear-gradient(90deg, var(--contrast-color) 0px, var(--contrast-color) 1px, transparent 1px, transparent 4px)",
+              }}
+            />
+
+            <span className="relative z-10 inline-flex items-center gap-2">
+              <span className="text-xl">▶</span>
+              Demo
+            </span>
+          </button>
+        </motion.div>
       </div>
     </div>
   );
