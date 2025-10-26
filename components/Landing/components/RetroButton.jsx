@@ -25,7 +25,8 @@ export default function RetroButton() {
     if (!scriptLoaded) {
       setIsLoading(true);
       const script = document.createElement("script");
-      script.src = process.env.GAME_SCRIPT_URL;
+      script.src =
+        "https://escape-rooms-gamma.vercel.app/api/embed/6bab3d0e-1c62-4ada-b136-1ee56734da65";
 
       script.onload = () => {
         setTimeout(() => {
