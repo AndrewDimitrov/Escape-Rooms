@@ -6,7 +6,6 @@ import { Tooltip, ResponsiveContainer, Area, AreaChart } from "recharts";
 const formatChange = (changeValue, type) => {
   if (changeValue === undefined || changeValue === null) return null;
 
-  // Coupons: keep sign as-is
   // Non-coupons (like bounceRate): invert
   const adjustedValue = type?.startsWith("coupon") ? changeValue : -changeValue;
 
@@ -26,6 +25,8 @@ export default function StatCard({
   project, // Add project prop for timezone
 }) {
   const [isHovering, setIsHovering] = useState(false);
+
+  console.log(value, change);
 
   // Get timezone from project settings, fallback to UTC
   const timezone = project?.settings?.timezone || "UTC";
@@ -70,65 +71,43 @@ export default function StatCard({
     const todayInTimezone = getTodaysDateStringInTimezone(timezone);
 
     if (type === "bounceRate") {
-      // Handle bounce rate logic
+      // Just generate chart data, use passed values for total/change
       if (!stats?.dailyStats?.length) {
         return {
           chartData: [],
-          calculatedTotal: 0,
-          calculatedChange: 0,
+          calculatedTotal: value, // Use passed value
+          calculatedChange: change, // Use passed change
         };
       }
 
-      // Create a map for quick lookup of stats by date, merging duplicate dates
       const statsMap = new Map();
-
       stats.dailyStats.forEach((stat) => {
         const dateStr = new Date(stat.date).toISOString().split("T")[0];
-
         if (statsMap.has(dateStr)) {
-          // Merge with existing entry for this date
           const existing = statsMap.get(dateStr);
           statsMap.set(dateStr, {
             ...existing,
             gameViews: (existing.gameViews || 0) + (stat.gameViews || 0),
             noInteraction:
               (existing.noInteraction || 0) + (stat.noInteraction || 0),
-            pageViews: (existing.pageViews || 0) + (stat.pageViews || 0),
-            gameCompletions:
-              (existing.gameCompletions || 0) + (stat.gameCompletions || 0),
-            // Merge arrays
-            coupons: [...(existing.coupons || []), ...(stat.coupons || [])],
-            dailyAdditionalTimeSpent: [
-              ...(existing.dailyAdditionalTimeSpent || []),
-              ...(stat.dailyAdditionalTimeSpent || []),
-            ],
           });
         } else {
-          // First entry for this date
           statsMap.set(dateStr, { ...stat });
         }
       });
 
       const filled = [];
-      let currentPeriodSum = 0;
-      let currentPeriodCount = 0;
-
-      // Fill data for current period (including today)
       for (let i = periodDays - 1; i >= 0; i--) {
         let dateStr;
-
         if (i === 0) {
-          // For today (i = 0), use the timezone-aware date
           dateStr = todayInTimezone;
         } else {
-          // For other days, calculate backwards from today
           const date = new Date(todayInTimezone);
           date.setDate(date.getDate() - i);
           dateStr = date.toISOString().split("T")[0];
         }
 
         const stat = statsMap.get(dateStr);
-
         let dailyBounceRate = 0;
         if (stat?.gameViews > 0) {
           dailyBounceRate = Math.round(
@@ -140,52 +119,12 @@ export default function StatCard({
           date: dateStr,
           value: dailyBounceRate,
         });
-
-        // Include ALL days - if no data exists, treat as 0 views and 0 no-interactions
-        const views = stat?.gameViews || 0;
-        const noInteractions = stat?.noInteraction || 0;
-
-        currentPeriodSum += noInteractions;
-        currentPeriodCount += views;
       }
-
-      // Calculate previous period bounce rate
-      let previousPeriodSum = 0;
-      let previousPeriodCount = 0;
-
-      for (let i = periodDays * 2 - 1; i >= periodDays; i--) {
-        const date = new Date(todayInTimezone);
-        date.setDate(date.getDate() - i);
-        const dateStr = date.toISOString().split("T")[0];
-        const stat = statsMap.get(dateStr);
-
-        if (stat?.gameViews > 0) {
-          // Weight by the number of views instead of treating each day equally
-          previousPeriodSum += stat.noInteraction; // Add raw no-interactions
-          previousPeriodCount += stat.gameViews; // Add raw views (as denominator)
-        }
-      }
-
-      const currentBounceRate =
-        currentPeriodCount > 0
-          ? Math.round((currentPeriodSum / currentPeriodCount) * 100)
-          : 0;
-
-      const previousBounceRate =
-        previousPeriodCount > 0
-          ? Math.round((previousPeriodSum / previousPeriodCount) * 100)
-          : 0;
-
-      // For bounce rate, we want to invert the growth logic (lower is better)
-      const growthPercentage = calculateGrowthPercentage(
-        currentBounceRate,
-        previousBounceRate
-      );
 
       return {
         chartData: filled,
-        calculatedTotal: currentBounceRate,
-        calculatedChange: growthPercentage,
+        calculatedTotal: value, // Use passed value
+        calculatedChange: change, // Use passed change
       };
     }
 
@@ -315,6 +254,7 @@ export default function StatCard({
       : change;
 
   const changeFormatted = formatChange(displayChange, type);
+  
   const adjustedChange =
     displayChange === undefined || displayChange === null
       ? 0

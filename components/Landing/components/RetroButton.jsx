@@ -1,38 +1,67 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 
 export default function RetroButton() {
-  const [scriptLoaded, setScriptLoaded] = React.useState(false);
+  const [scriptLoaded, setScriptLoaded] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [dots, setDots] = useState("");
+
+  // Animated dots effect
+  useEffect(() => {
+    if (isLoading) {
+      const interval = setInterval(() => {
+        setDots((prev) => {
+          if (prev === "...") return "";
+          return prev + ".";
+        });
+      }, 300);
+      return () => clearInterval(interval);
+    } else {
+      setDots("");
+    }
+  }, [isLoading]);
 
   const handleClick = () => {
     if (!scriptLoaded) {
+      setIsLoading(true);
       const script = document.createElement("script");
       script.src =
         "http://localhost:3000/api/embed/6bab3d0e-1c62-4ada-b136-1ee56734da65";
-      script.defer = true;
+
       script.onload = () => {
         setTimeout(() => {
+          const overlay = document.getElementById("escape-game-overlay");
           const container = document.getElementById("escape-game-container");
-          const overlay = document.getElementById("message-overlay");
+
           if (container && overlay) {
+            overlay.classList.remove("hidden");
+            overlay.style.display = "block";
+
             container.style.display = "flex";
             container.style.pointerEvents = "auto";
-
-            overlay.classList.remove("hidden");
           }
+          setTimeout(() => {
+            setIsLoading(false);
+          }, 2500);
         }, 100);
       };
+
+      script.onerror = () => {
+        setIsLoading(false);
+      };
+
       document.body.appendChild(script);
       setScriptLoaded(true);
     } else {
+      const overlay = document.getElementById("escape-game-overlay");
       const container = document.getElementById("escape-game-container");
-      const overlay = document.getElementById("message-overlay");
 
       if (container && overlay) {
+        overlay.classList.remove("hidden");
+        overlay.style.display = "block";
+
         container.style.display = "flex";
         container.style.pointerEvents = "auto";
-
-        overlay.classList.remove("hidden");
       }
     }
   };
@@ -72,14 +101,12 @@ export default function RetroButton() {
         >
           <button
             id="retro"
-            className="group relative px-8 py-4 -mt-6 bg-[var(--secondary-bg)] text-[var(--contrast-color)] font-bold text-xl min-[1700px]:!text-2xl uppercase tracking-wider border-4 border-[var(--contrast-color)] overflow-hidden transition-all duration-300 hover:bg-[var(--contrast-color)] hover:text-[var(--primary-bg)] hover:scale-105 active:scale-95 cursor-pointer"
+            className="group relative px-8 py-4 -mt-6 bg-[var(--secondary-bg)] text-[var(--contrast-color)] font-bold text-xl min-[1700px]:!text-2xl uppercase tracking-wider border-4 border-[var(--contrast-color)] overflow-hidden transition-all duration-300 hover:bg-[var(--contrast-color)] hover:text-[var(--primary-bg)] hover:scale-105 active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
             style={{
               boxShadow: "4px 4px 0px var(--contrast-color)",
             }}
             onClick={handleClick}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
+            disabled={isLoading}
           >
             {/* Diagonal stripe fill animation */}
             <div className="absolute inset-0 bg-[var(--contrast-color)] transform -translate-x-full group-hover:translate-x-0 transition-transform duration-500 ease-out skew-x-12" />
@@ -94,8 +121,14 @@ export default function RetroButton() {
             />
 
             <span className="relative z-10 inline-flex items-center gap-2">
-              <span className="text-xl">▶</span>
-              Demo
+              {!isLoading && <span className="text-xl">▶</span>}
+              {isLoading ? (
+                <span className="inline-block min-w-[100px] text-left">
+                  Loading{dots}
+                </span>
+              ) : (
+                "Demo"
+              )}
             </span>
           </button>
         </motion.div>

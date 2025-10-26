@@ -208,11 +208,6 @@ export default function DashboardClient({ user, initialData }) {
       { generated: 0, used: 0 }
     );
 
-    // Calculate bounce rates as AVERAGES for the time periods
-    const currentPeriodBounceRates = [];
-    const previousPeriodBounceRates = [];
-
-    // Get daily stats for current period
     const currentDailyStats =
       stats.dailyStats?.filter((stat) => {
         const statDate = new Date(stat.date);
@@ -226,49 +221,41 @@ export default function DashboardClient({ user, initialData }) {
         return statDate >= previousCutoff && statDate < currentCutoff;
       }) || [];
 
-    // Calculate daily bounce rates for current period
-    currentDailyStats.forEach((dayStat) => {
-      if (dayStat.gameViews > 0) {
-        const dailyBounceRate =
-          (dayStat.noInteraction / dayStat.gameViews) * 100;
-        currentPeriodBounceRates.push(dailyBounceRate);
-      }
-    });
+    const currentTotalViews = currentDailyStats.reduce(
+      (sum, day) => sum + (day.gameViews || 0),
+      0
+    );
+    const currentTotalBounces = currentDailyStats.reduce(
+      (sum, day) => sum + (day.noInteraction || 0),
+      0
+    );
 
-    // Calculate daily bounce rates for previous period
-    previousDailyStats.forEach((dayStat) => {
-      if (dayStat.gameViews > 0) {
-        const dailyBounceRate =
-          (dayStat.noInteraction / dayStat.gameViews) * 100;
-        previousPeriodBounceRates.push(dailyBounceRate);
-      }
-    });
+    // Sum up totals for previous period
+    const previousTotalViews = previousDailyStats.reduce(
+      (sum, day) => sum + (day.gameViews || 0),
+      0
+    );
+    const previousTotalBounces = previousDailyStats.reduce(
+      (sum, day) => sum + (day.noInteraction || 0),
+      0
+    );
 
-    // Calculate average bounce rates
+    // Calculate bounce rates from totals
     const currentBounceRate =
-      currentPeriodBounceRates.length > 0
-        ? Math.round(
-            currentPeriodBounceRates.reduce((sum, rate) => sum + rate, 0) /
-              currentPeriodBounceRates.length
-          )
+      currentTotalViews > 0
+        ? Math.round((currentTotalBounces / currentTotalViews) * 100)
         : 0;
 
     const previousBounceRate =
-      previousPeriodBounceRates.length > 0
-        ? Math.round(
-            previousPeriodBounceRates.reduce((sum, rate) => sum + rate, 0) /
-              previousPeriodBounceRates.length
-          )
+      previousTotalViews > 0
+        ? Math.round((previousTotalBounces / previousTotalViews) * 100)
         : 0;
 
-    // Calculate change - INVERTED because lower bounce rate is better
-    // If current < previous, that's an improvement (positive change)
-    // If current > previous, that's worse (negative change)
+    // Calculate change (inverted: lower bounce rate = positive change)
     const bounceRateChange =
       previousBounceRate !== 0
         ? Math.round(
-            ((previousBounceRate - currentBounceRate) / previousBounceRate) *
-              100
+            ((previousBounceRate - currentBounceRate) / previousBounceRate) * 100
           )
         : 0;
 
@@ -423,8 +410,7 @@ export default function DashboardClient({ user, initialData }) {
               isLoading={isLoading}
               type="couponGenerated"
               stats={filteredStats}
-                project={project}  // <- Add this
-
+              project={project}
             />
             <StatCard
               title="Coupons Used"
@@ -434,8 +420,7 @@ export default function DashboardClient({ user, initialData }) {
               isLoading={isLoading}
               type="couponUsed"
               stats={filteredStats}
-                project={project}  // <- Add this
-
+              project={project}
             />
             <StatCard
               title="Bounce Rate"
@@ -445,9 +430,8 @@ export default function DashboardClient({ user, initialData }) {
               isLoading={isLoading}
               type="bounceRate"
               stats={filteredStats}
-                project={project}  // <- Add this
-
-            />
+              project={project}
+            />`
           </div>
 
           <div className="space-y-6">

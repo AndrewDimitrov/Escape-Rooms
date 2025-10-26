@@ -184,11 +184,11 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
               onMouseLeave={handleDocsMouseLeave}
               ref={dropdownRef}
             >
-              <a
-                className="relative text-[var(--contrast-color)] px-4 py-2 min-[1600px]:px-6 min-[1600px]:py-3 min-[1600px]:text-xl rounded-lg transition-transform duration-200 hover:bg-[var(--secondary-bg)] flex items-center space-x-1 font-medium border-2 border-transparent hover:border-[var(--contrast-color)] cursor-pointer"
+              <button
+                className="relative text-[var(--contrast-color)] px-4 py-2 min-[1600px]:px-6 min-[1600px]:py-3 min-[1600px]:text-xl rounded-lg duration-200 hover:bg-[var(--secondary-bg)] flex items-center space-x-1 font-medium border-2 border-transparent hover:border-[var(--contrast-color)] cursor-pointer"
                 aria-expanded={isDocsOpen}
                 aria-haspopup="true"
-                href="/docs"
+                onClick={() => (window.location.href = "/docs/getting-started")}
               >
                 <span>Docs</span>
                 <svg
@@ -207,7 +207,7 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
                     d="M19 9l-7 7-7-7"
                   />
                 </svg>
-              </a>
+              </button>
 
               {/* Dropdown Menu */}
               <div
