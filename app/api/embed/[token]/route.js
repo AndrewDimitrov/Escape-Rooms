@@ -393,6 +393,9 @@ export async function GET(request, { params }) {
             justify-content: center;
             transition: all 0.3s ease;
             box-shadow: 0 2px 4px rgba(239, 68, 68, 0.3);
+              box-sizing: border-box;
+  padding: 0;
+  line-height: 1;
           }
 
           #escape-game-container .close-button:hover {
@@ -499,9 +502,8 @@ export async function GET(request, { params }) {
             top: 50%;
             left: 50%;
             transform: translate(calc(-50% - 119px), calc(-50% - 94px));
-            font-size: 3.25vw; /* Scales automatically! */
+            font-size: calc(22px + 0.9vw);
             font-weight: 800;
-            overflow: hidden;
             font-family: 'Courier New', Courier, monospace;
             align-items: center;
             justify-content: center;
@@ -510,11 +512,12 @@ export async function GET(request, { params }) {
           /* Return spot for background 4 */
           #escape-game-container .return-spot, #escape-game-container .return-spot-fridge {
             position: absolute;
-            width: 46px;
-            height: 46px;
+            width: 60px;
+            height: 60px;
             top: 50%;
             left: 50%;
-            transform: translate(calc(-50% - 354px), calc(-50% - 377px));
+            transform: translate(calc(-50% - 313px), calc(-50% - 212px));
+            text-indent: -3px;
             background: rgba(239, 68, 68, 0.85);
             border: 2px solid rgba(255, 255, 255, 0.9);
             border-radius: 50%;
@@ -522,7 +525,7 @@ export async function GET(request, { params }) {
             display: none;
             align-items: center;
             justify-content: center;
-            font-size: 24px;
+            font-size: 33px;
             font-weight: bold;
             color: white;
             font-family: system-ui, sans-serif;
@@ -533,7 +536,7 @@ export async function GET(request, { params }) {
 
           #escape-game-container .return-spot:hover, #escape-game-container .return-spot-fridge:hover {
             background: rgba(220, 38, 38, 1);
-            transform: scale(1.1);
+            transform: translate(calc(-50% - 313px), calc(-50% - 212px)) scale(1.1);
             box-shadow: 0 6px 12px rgba(239, 68, 68, 0.5);
           }
 
@@ -938,15 +941,38 @@ export async function GET(request, { params }) {
             display: none !important;
           }
 
-          @media (max-width: 480px) {
-            #escape-game-container .return-spot, #escape-game-container .return-spot-fridge {
-              width: 32px;
-              height: 32px;
-              font-size: 16px;
-              top: 8px;
-              left: 8px;
-            }
+          #escape-game-container .hint-message {
+            position: absolute;
+            top: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #f59e0b;
+            color: #fff;
+            padding: 15px 22px;
+            border-radius: 10px;
+            font-size: 20px;
+            font-weight: 700;
+            z-index: 15;
+            box-shadow: 2px 8px 28px rgba(0, 0, 0, 0.75);
+            text-align: center;
+            letter-spacing: 0.3px;
+            animation: hint-fade-in 0.4s ease-out;
+            backdrop-filter: blur(4px);
+          }
 
+          /* Optional subtle animation */
+          @keyframes hint-fade-in {
+            from {
+              opacity: 0;
+              transform: translate(-50%, -10px);
+            }
+            to {
+              opacity: 1;
+              transform: translate(-50%, 0);
+            }
+          }
+
+          @media (max-width: 480px) {
             #escape-game-container .intro-message, #escape-game-container .time-up-message, #escape-game-container .success-message {
               width: 85%;
               padding: 15px 18px;
@@ -990,14 +1016,6 @@ export async function GET(request, { params }) {
 
           /* Tablets - 481px to 768px */
           @media (min-width: 481px) and (max-width: 768px) {
-            #escape-game-container .return-spot, #escape-game-container .return-spot-fridge {
-              width: 38px;
-              height: 38px;
-              font-size: 18px;
-              top: 12px;
-              left: 12px;
-            }
-
             #escape-game-container .intro-message, #escape-game-container .time-up-message, #escape-game-container .success-message {
               width: 75%;
               padding: 18px 20px;
@@ -1039,46 +1057,9 @@ export async function GET(request, { params }) {
             }
           }
 
-#escape-game-container .hint-message {
-  position: absolute;
-  top: 25px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #f59e0b;
-  color: #fff;
-  padding: 15px 22px;
-  border-radius: 10px;
-  font-size: 20px;
-  font-weight: 700;
-  z-index: 15;
-  box-shadow: 2px 8px 28px rgba(0, 0, 0, 0.75);
-  text-align: center;
-  letter-spacing: 0.3px;
-  animation: hint-fade-in 0.4s ease-out;
-  backdrop-filter: blur(4px);
-}
 
-/* Optional subtle animation */
-@keyframes hint-fade-in {
-  from {
-    opacity: 0;
-    transform: translate(-50%, -10px);
-  }
-  to {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
-}
           /* Small Desktops/Laptops - 769px to 1024px */
           @media (min-width: 769px) and (max-width: 1024px) {
-            #escape-game-container .return-spot, #escape-game-container .return-spot-fridge {
-              width: 42px;
-              height: 42px;
-              font-size: 20px;
-              top: 16px;
-              left: 16px;
-            }
-
             #escape-game-container .intro-message, #escape-game-container .time-up-message, #escape-game-container .success-message {
               width: 70%;
               padding: 19px 22px;
@@ -1120,71 +1101,8 @@ export async function GET(request, { params }) {
             }
           }
 
-          /* Large Desktops - 1025px to 1500px */
-          @media (min-width: 1025px) {
-            #escape-game-container .return-spot, #escape-game-container .return-spot-fridge {
-              width: 46px;
-              height: 46px;
-              font-size: 24px;
-              top: 22px;
-              left: 22px;
-            }
-
-            #escape-game-container .intro-message, #escape-game-container .time-up-message, #escape-game-container .success-message {
-              width: 63%;
-              padding: 20px 24px;
-            }
-
-            #escape-game-container .intro-message h3, #escape-game-container .success-title {
-              font-size: 24px;
-            }
-
-            #escape-game-container .time-up-message h3 {
-              font-size: 28px;
-            }
-
-            #escape-game-container .discount-info, #escape-game-container .success-content {
-              font-size: 20px;
-            }
-
-            #escape-game-container .time-up-message p {
-              font-size: 18px;
-            }
-
-            #escape-game-container .start-game-button, #escape-game-container .go-back {
-              font-size: 18px;
-              padding: 10px 0;
-            }
-
-            #escape-game-container .code-text {
-              font-size: 26px;
-            }
-
-            #escape-game-container .copy-button svg {
-              width: 24px;
-              height: 24px;
-            }
-
-            #escape-game-container .skip-intro {
-              font-size: 13px;
-            }
-
-            #escape-game-container .go-back .arrow {
-              width: 22px;
-              height: 22px;
-            }
-          }
-
           /* Extra Large Screens - 1601px and above */
           @media (min-width: 1024px) {
-            #escape-game-container .return-spot, #escape-game-container .return-spot-fridge {
-              width: 52px;
-              height: 52px;
-              font-size: 28px;
-              top: 24px;
-              left: 24px;
-            }
-
             #escape-game-container .intro-message, #escape-game-container .time-up-message, #escape-game-container .success-message {
               width: 65%;
               padding: 28px;
@@ -1232,6 +1150,17 @@ export async function GET(request, { params }) {
             #escape-game-container .go-back .arrow {
               width: 26px;
               height: 26px;
+            }
+
+            #escape-game-container .safe-code {
+              translate(calc(-50% - 119px), calc(-50% - 95px));
+            }
+          }
+
+          @media (min-width: 1550px) {
+            #escape-game-container .safe-code {
+                transform: translate(calc(-50% - 119px), calc(-50% - 95px));
+                font-size: calc(17px + 0.9vw);
             }
           }
         \`;
@@ -1634,32 +1563,50 @@ export async function GET(request, { params }) {
             const viewportWidth = window.innerWidth;
             const viewportHeight = window.innerHeight;
             
-            // Calculate scale to fit viewport while maintaining aspect ratio
-            // Use 90% of viewport to leave some padding
-            const maxWidth = viewportWidth * 0.75;
-            const maxHeight = viewportHeight * 0.75;
+            console.log('Viewport dimensions:', viewportWidth, viewportHeight);
+            
+            // Check if mobile
+            const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+            
+            // Use different scaling factors for mobile
+            const mobileScaleFactor = 0.95;
+            const desktopScaleFactor = 0.75;
+            const scaleFactor = isMobile ? mobileScaleFactor : desktopScaleFactor;
+            
+            // Calculate max dimensions
+            const maxWidth = viewportWidth * scaleFactor;
+            const maxHeight = viewportHeight * scaleFactor;
             
             const scaleX = maxWidth / baseWidth;
             const scaleY = maxHeight / baseHeight;
             
             // Use the smaller scale to ensure it fits
-            const scale = Math.min(scaleX, scaleY, 1); // Don't scale up beyond original size
+            const scale = Math.min(scaleX, scaleY, isMobile ? 1.5 : 1);
+            
+            console.log('Applying scale:', scale);
             
             // Apply the scale transform
             container.style.width = \`\${baseWidth}px\`;
             container.style.height = \`\${baseHeight}px\`;
             container.style.transform = \`translate(-50%, -50%) scale(\${scale})\`;
             container.style.transformOrigin = 'center center';
+
+            // Force redraw
+            container.style.display = 'none';
+            container.offsetHeight;
+            container.style.display = 'flex';
           }
           
           // Initial scale
           updateScale();
           
-          // Update on window resize with debouncing
-          let resizeTimeout;
+          // Update on orientation change and resize
+          window.addEventListener('orientationchange', () => {
+            setTimeout(updateScale, 100);
+          });
+          
           window.addEventListener('resize', () => {
-            clearTimeout(resizeTimeout);
-            resizeTimeout = setTimeout(updateScale, 100);
+            requestAnimationFrame(updateScale);
           });
         }
 
