@@ -24,69 +24,43 @@ export default function RetroButton() {
   const handleClick = () => {
     if (!scriptLoaded) {
       setIsLoading(true);
-      console.log("Loading game script...");
-
-      // Add viewport meta tag if it doesn't exist
-      let viewportMeta = document.querySelector('meta[name="viewport"]');
-      if (!viewportMeta) {
-        viewportMeta = document.createElement("meta");
-        viewportMeta.name = "viewport";
-        viewportMeta.content =
-          "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no";
-        document.head.appendChild(viewportMeta);
-      }
-
       const script = document.createElement("script");
-      script.src =
-        "http://localhost:3000/api/embed/6bab3d0e-1c62-4ada-b136-1ee56734da65";
+      script.src = process.env.GAME_SCRIPT_URL;
 
       script.onload = () => {
-        console.log("Script loaded successfully");
         setTimeout(() => {
           const overlay = document.getElementById("escape-game-overlay");
           const container = document.getElementById("escape-game-container");
 
           if (container && overlay) {
-            console.log("Game elements found, showing game...");
             overlay.classList.remove("hidden");
             overlay.style.display = "block";
 
             container.style.display = "flex";
-            container.style.opacity = "1";
             container.style.pointerEvents = "auto";
-            container.style.visibility = "visible";
-
-            // Force reflow
-            container.offsetHeight;
-          } else {
-            console.error("Game elements not found after script load");
           }
-
           setTimeout(() => {
             setIsLoading(false);
           }, 2500);
         }, 100);
       };
 
-      script.onerror = (error) => {
-        console.error("Script loading failed:", error);
+      script.onerror = () => {
         setIsLoading(false);
       };
 
       document.body.appendChild(script);
       setScriptLoaded(true);
     } else {
-      console.log("Using existing game instance");
       const overlay = document.getElementById("escape-game-overlay");
       const container = document.getElementById("escape-game-container");
 
       if (container && overlay) {
         overlay.classList.remove("hidden");
         overlay.style.display = "block";
+
         container.style.display = "flex";
         container.style.pointerEvents = "auto";
-      } else {
-        console.error("Game elements not found for existing instance");
       }
     }
   };
