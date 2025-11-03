@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
 
 // Storage keys
 export const STORAGE_KEYS = {
@@ -10,20 +9,21 @@ export const STORAGE_KEYS = {
 
 // Theme management functions
 export const getInitialTheme = () => {
-  if (typeof window === "undefined") return "system";
-  const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
-  if (savedTheme) return savedTheme;
-  return "system";
+  if (typeof window === "undefined") return "light";
+  try {
+    const saved = window.sessionStorage.getItem(STORAGE_KEYS.THEME);
+    return saved || "light";
+  } catch {
+    return "light";
+  }
 };
 
 export const setTheme = (theme) => {
   if (typeof window === "undefined") return;
-  localStorage.setItem(STORAGE_KEYS.THEME, theme);
-  const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
-  const effectiveTheme = theme === "system" ? systemTheme : theme;
-  document.documentElement.setAttribute("data-theme", effectiveTheme);
+  try {
+    window.sessionStorage.setItem(STORAGE_KEYS.THEME, theme);
+  } catch {}
+  document.documentElement.setAttribute("data-theme", theme);
 };
 
 // Documentation content
@@ -58,6 +58,7 @@ They'll be able to join your workspace using this link.
     content: `# Add Script to Your Website
 
 Install the tracking script to start collecting data and enhance your users experience.
+
 ## Installation
 Copy the script below and paste it into your <link>http://localhost:3000/settings/script|website's HTML</link>:
 
@@ -99,8 +100,6 @@ After adding the script, refresh your landing page and check the <link>http://lo
 
 Connect with booking platforms to automatically sync your data and streamline your workflow.
 
-<img></img>
-
 ---
 
 <b>Available:</b> <link>http://localhost:3000/docs/integrations/resova|Resova</link> · <link>http://localhost:3000/docs/integrations/bookeo|Bookeo</link>`,
@@ -123,8 +122,6 @@ Sync your bookings with Resova's booking platform in real-time.
 - Real-time booking data
 - Customer information
 - Availability updates
-
-<img></img>
 
 ## Troubleshooting
 If you encounter any issues with the Resova integration, contact <link>https://resova.com/support|Resova support</link> directly as the issue may be on their end.
@@ -153,8 +150,6 @@ Sync your bookings with Bookeo's booking platform automatically.
 - Booking data in real-time
 - Customer details
 - Calendar availability
-
-<img></img>
 
 ## Troubleshooting
 If you run into problems with the Bookeo integration, reach out to <link>https://bookeo.com/support|Bookeo support</link> as they may need to check their API on their side.
@@ -223,42 +218,77 @@ Still having problems? <link>http://localhost:3000/contact|Contact our support t
   },
 };
 
-// Parser functions
+// Parser functions - Stripe-inspired design
 export const parseContent = (text) => {
   if (!text) return [];
 
   const lines = text.split("\n");
   const elements = [];
+  let codeBlock = null;
+  let codeLines = [];
 
   lines.forEach((line, idx) => {
-    // Empty lines create spacing
-    if (!line.trim()) {
-      elements.push(<div key={idx} className="h-4" />);
+    // Code block handling - Stripe style
+    if (line.trim().startsWith("```")) {
+      if (codeBlock === null) {
+        codeBlock = line.trim().substring(3);
+        codeLines = [];
+        return;
+      } else {
+        elements.push(
+          <div
+            key={idx}
+            className="my-6 rounded-xl overflow-hidden border border-[var(--primary-border-color)] bg-[var(--secondary-bg)]"
+          >
+            <div className="flex items-center justify-between px-4 py-2 bg-[var(--modal-secondary-bg)] border-b border-[var(--primary-border-color)]">
+              <span className="text-xs font-semibold text-[var(--secondary-text)] uppercase tracking-wider">
+                {codeBlock}
+              </span>
+              <button className="text-xs font-medium text-[var(--secondary-text)] hover:text-[var(--components-main-color)] transition-colors">
+                Copy
+              </button>
+            </div>
+            <pre className="p-4 overflow-x-auto bg-[var(--secondary-bg)]">
+              <code className="text-sm font-mono text-[var(--components-main-color)] leading-relaxed">
+                {codeLines.join("\n")}
+              </code>
+            </pre>
+          </div>
+        );
+        codeBlock = null;
+        codeLines = [];
+        return;
+      }
+    }
+
+    if (codeBlock !== null) {
+      codeLines.push(line);
       return;
     }
 
-    if (line.trim().startsWith("<img>") && line.trim().endsWith("</img>")) {
-      const url = line.trim().substring(5, line.trim().length - 6);
+    // Empty lines
+    if (!line.trim()) {
+      elements.push(<div key={idx} className="h-2" />);
+      return;
+    }
+
+    // Horizontal rule - Stripe style
+    if (line.trim() === "---") {
       elements.push(
-        <div key={idx} className="my-6">
-          <Image
-            src={url}
-            alt="Documentation image"
-            width={800}
-            height={400}
-            className="w-full rounded-lg border-2 border-[var(--primary-border-color)]"
-          />
-        </div>
+        <hr
+          key={idx}
+          className="my-10 border-t border-[var(--primary-border-color)] opacity-30"
+        />
       );
       return;
     }
 
-    // Parse headings
+    // Headings - Stripe style with better hierarchy
     if (line.startsWith("# ")) {
       elements.push(
         <h1
           key={idx}
-          className="text-5xl font-extrabold mb-6 mt-8 text-[var(--components-main-color)] tracking-tight leading-tight border-b-2 border-[var(--primary-border-color)] pb-2"
+          className="text-5xl font-bold mb-4 mt-2 text-[var(--contrast-color)] tracking-tight leading-tight"
         >
           {parseLine(line.substring(2))}
         </h1>
@@ -267,7 +297,7 @@ export const parseContent = (text) => {
       elements.push(
         <h2
           key={idx}
-          className="text-2xl font-bold mb-2 mt-6 text-[var(--components-main-color)] tracking-tight leading-snug"
+          className="text-3xl font-semibold mb-4 mt-12 text-[var(--contrast-color)] tracking-tight leading-tight"
         >
           {parseLine(line.substring(3))}
         </h2>
@@ -276,40 +306,40 @@ export const parseContent = (text) => {
       elements.push(
         <h3
           key={idx}
-          className="text-xl font-semibold mb-3 mt-6 text-[var(--components-main-color)] tracking-tight leading-snug"
+          className="text-xl font-semibold mb-3 mt-8 text-[var(--contrast-color)] tracking-tight leading-tight"
         >
           {parseLine(line.substring(4))}
         </h3>
       );
     }
-    // Parse bullet lists
+    // Bullet lists - cleaner Stripe style
     else if (line.trim().startsWith("- ") || line.trim().startsWith("* ")) {
       elements.push(
         <li
           key={idx}
-          className="ml-6 mb-3 text-[var(--components-main-color)] leading-relaxed relative pl-6 before:content-['▸'] before:absolute before:left-0 before:text-[var(--contrast-color)] before:font-bold before:text-lg"
+          className="ml-6 mb-2 text-[var(--components-main-color)] leading-relaxed list-disc marker:text-[var(--secondary-text)]"
         >
           {parseLine(line.trim().substring(2))}
         </li>
       );
     }
-    // Parse numbered lists
+    // Numbered lists
     else if (/^\d+\.\s/.test(line.trim())) {
       elements.push(
         <li
           key={idx}
-          className="ml-6 mb-3 list-decimal text-[var(--components-main-color)] leading-relaxed pl-2"
+          className="ml-6 mb-2 list-decimal text-[var(--components-main-color)] leading-relaxed marker:text-[var(--secondary-text)] marker:font-medium"
         >
           {parseLine(line.trim().replace(/^\d+\.\s/, ""))}
         </li>
       );
     }
-    // Regular paragraph
+    // Regular paragraph - Stripe's comfortable reading width
     else {
       elements.push(
         <p
           key={idx}
-          className="mb-5 leading-relaxed text-[var(--components-main-color)] text-lg"
+          className="mb-4 leading-7 text-[var(--components-main-color)] text-base"
         >
           {parseLine(line)}
         </p>
@@ -326,7 +356,6 @@ export const parseLine = (text) => {
   let i = 0;
 
   while (i < text.length) {
-    // Parse bold: <b>text</b>
     if (text.substring(i, i + 3) === "<b>") {
       if (currentText) {
         parts.push(currentText);
@@ -337,7 +366,7 @@ export const parseLine = (text) => {
         parts.push(
           <strong
             key={i}
-            className="font-bold text-[var(--components-main-color)]"
+            className="font-semibold text-[var(--contrast-color)]"
           >
             {text.substring(i + 3, endTag)}
           </strong>
@@ -345,9 +374,7 @@ export const parseLine = (text) => {
         i = endTag + 4;
         continue;
       }
-    }
-    // Parse italic: <i>text</i>
-    else if (text.substring(i, i + 3) === "<i>") {
+    } else if (text.substring(i, i + 3) === "<i>") {
       if (currentText) {
         parts.push(currentText);
         currentText = "";
@@ -362,9 +389,7 @@ export const parseLine = (text) => {
         i = endTag + 4;
         continue;
       }
-    }
-    // Parse links: <link>url|text</link>
-    else if (text.substring(i, i + 6) === "<link>") {
+    } else if (text.substring(i, i + 6) === "<link>") {
       if (currentText) {
         parts.push(currentText);
         currentText = "";
@@ -379,7 +404,7 @@ export const parseLine = (text) => {
             href={url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[var(--contrast-color)] font-bold underline hover:opacity-80 transition-opacity"
+            className="text-[var(--profile-button-text)] font-medium hover:text-[var(--profile-icon)] transition-colors underline decoration-1 underline-offset-2"
           >
             {linkText || url}
           </a>

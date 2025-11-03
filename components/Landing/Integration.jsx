@@ -1,8 +1,12 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { useSmoothScroll } from "./components/ScrollContext";
+import { openContactFormWithTopic } from "./BookingForm";
 
 const Integration = () => {
+  const scrollTo = useSmoothScroll();
+
   return (
     <section className="relative py-32 max-sm:!py-26 !pb-16 overflow-hidden landingPageDots bg-[var(--primary-bg)] border-b border-[var(--contrast-color)]/15">
       <div className="relative z-10 mx-auto max-w-7xl px-4 md:px-8 bg-[var(--primary-bg)]">
@@ -20,20 +24,24 @@ const Integration = () => {
               viewport={{ once: true }}
               className="text-center"
             >
-              <div className="inline-block bg-[var(--primary-bg)] px-7.5 py-4 border-4 border-[var(--primary-border-color)] rounded-2xl shadow-[6px_6px_0px_0px_var(--primary-border-color)]">
+              <div className="inline-block bg-[var(--primary-bg)] px-5 lg:px-10 py-4 border-4 border-[var(--primary-border-color)] rounded-2xl shadow-[6px_6px_0px_0px_var(--primary-border-color)]">
                 <h3 className="text-xs md:text-sm min-[1700px]:!text-base font-bold tracking-[0.3em] mb-2 text-[var(--coupons-text-secondary)] uppercase">
                   Integrations
                 </h3>
                 <h2 className="text-2xl md:text-3xl lg:text-4xl font-black text-[var(--contrast-color)]">
-                  Packed with all the key integrations you need.
+                  Supported Booking
+                  <br className="hidden lg:block" />{" "}
+                  {/* Break only below 1024px */}
+                  <span className="inline lg:hidden">&nbsp;</span>
+                  Systems
                 </h2>
               </div>
             </motion.div>
           </div>
 
           {/* Main Content Container */}
-          <div className="relative bg-[var(--primary-bg)] border-4 border-[var(--primary-border-color)] rounded-2xl md:rounded-3xl pt-16 pb-10 px-6 max-md:pt-30 md:pt-40 md:pb-8 md:px-10 lg:px-20 shadow-[8px_8px_0px_0px_var(--primary-border-color)] md:shadow-[12px_12px_0px_0px_var(--primary-border-color)]">
-            <div className="flex flex-col lg:flex-row items-center justify-center gap-12 relative z-10">
+          <div className="relative bg-[var(--primary-bg)] border-4 border-[var(--primary-border-color)] rounded-2xl md:rounded-3xl pb-10 px-6 pt-26 max-[380px]:pt-32 md:pt-32 lg:pt-40 md:pb-8 md:px-10 lg:px-20 shadow-[8px_8px_0px_0px_var(--primary-border-color)] md:shadow-[12px_12px_0px_0px_var(--primary-border-color)]">
+            <div className="flex flex-col sm:flex-row items-center justify-center max-sm:!gap-8 max-[768px]:gap-24 md:gap-36 lg:!gap-12 relative z-10">
               {/* Left Side - Bookeo Logo */}
               <motion.div
                 initial={{ opacity: 0, x: -50 }}
@@ -70,33 +78,18 @@ const Integration = () => {
                 whileInView={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.8, delay: 0.3 }}
                 viewport={{ once: true }}
-                className="flex-shrink-0 flex justify-center items-center mt-[6%] lg:mt-[10%]"
+                className="hidden lg:flex flex-shrink-0 justify-center items-center mt-[6%] lg:mt-[10%]"
               >
-                <div className="relative w-full max-w-[200px] md:max-w-[280px] lg:max-w-[320px]">
+                <div className="hidden lg:block relative w-full max-w-[200px] md:max-w-[280px] lg:max-w-[320px]">
                   <div className="relative w-full max-w-[200px] md:max-w-[280px] lg:max-w-[320px]">
                     <svg
-                      className="w-full lg:mt-0 h-24 lg:h-32 rotate-90 lg:rotate-0"
+                      className="w-full lg:mt-0 h-24 lg:h-32 rotate-90 lg:rotate-0 hidden lg:block"
                       viewBox="0 0 400 200"
                       fill="none"
                     >
                       {/* Curved path for large screens */}
                       <path
-                        className="hidden lg:block"
                         d="M 50 100 Q 120 60, 200 80 T 350 100"
-                        stroke="var(--contrast-color)"
-                        strokeWidth="16"
-                        strokeLinecap="round"
-                        fill="none"
-                        style={{
-                          strokeDasharray: "2, 3",
-                          strokeDashoffset: "0",
-                        }}
-                      />
-
-                      {/* Straight path for smaller screens */}
-                      <path
-                        className="lg:hidden"
-                        d="M 50 100 L 350 100"
                         stroke="var(--contrast-color)"
                         strokeWidth="16"
                         strokeLinecap="round"
@@ -134,7 +127,7 @@ const Integration = () => {
                   </div>
 
                   {/* Text Label */}
-                  <div className="absolute top-19/40 left-1/2 -translate-x-1/2 -translate-y-1/2 lg:top-0 lg:-translate-y-12">
+                  <div className="hidden lg:block absolute top-19/40 left-1/2 -translate-x-1/2 -translate-y-1/2 lg:top-0 lg:-translate-y-12">
                     <motion.span
                       initial={{ opacity: 0, y: 10 }}
                       whileInView={{ opacity: 1, y: 0 }}
@@ -148,6 +141,8 @@ const Integration = () => {
                 </div>
               </motion.div>
 
+              <hr className="block sm:hidden w-full mt-6 border-t-2 border-[var(--contrast-color)] opacity-60" />
+
               {/* Right Side - Resova Logo */}
               <motion.div
                 initial={{ opacity: 0, x: 50 }}
@@ -157,7 +152,7 @@ const Integration = () => {
                 className="flex-shrink-0"
               >
                 <div className="relative">
-                  <div className="w-44 h-44 md:w-52 md:h-52 lg:w-60 lg:h-60 rounded-2xl md:rounded-3xl bg-[var(--component-bg)] border-4 border-[var(--primary-border-color)] flex items-center justify-center shadow-[8px_8px_0px_0px_var(--primary-border-color)] md:shadow-[10px_10px_0px_0px_var(--primary-border-color)] transform hover:translate-x-2 hover:translate-y-2 hover:shadow-[4px_4px_0px_0px_var(--primary-border-color)] md:hover:shadow-[6px_6px_0px_0px_var(--primary-border-color)] transition-all duration-200 p-8">
+                  <div className="w-52 h-52 lg:w-60 lg:h-60 rounded-2xl md:rounded-3xl bg-[var(--component-bg)] border-4 border-[var(--primary-border-color)] flex items-center justify-center shadow-[8px_8px_0px_0px_var(--primary-border-color)] md:shadow-[10px_10px_0px_0px_var(--primary-border-color)] transform hover:translate-x-2 hover:translate-y-2 hover:shadow-[4px_4px_0px_0px_var(--primary-border-color)] md:hover:shadow-[6px_6px_0px_0px_var(--primary-border-color)] transition-all duration-200 p-8">
                     <img
                       src="/landingPage/resova_logo.webp"
                       alt="Resova"
@@ -188,15 +183,16 @@ const Integration = () => {
               className="text-center mt-14 lg:mt-20 pt-4 border-t-4 border-dashed border-[var(--primary-border-color)]"
             >
               <p className="text-base md:text-lg min-[1700px]:!text-xl text-[var(--contrast-color)] font-bold">
-                Specialized exclusively with{" "}
-                <span className="font-black underline decoration-4 decoration-[var(--primary-border-color)]">
-                  Bookeo
-                </span>{" "}
-                and{" "}
-                <span className="font-black underline decoration-4 decoration-[var(--primary-border-color)]">
-                  Resova
-                </span>{" "}
-                booking systems
+                Missing your Booking System? &nbsp;
+                <a
+                  onClick={() => {
+                    scrollTo("support");
+                    openContactFormWithTopic("integration");
+                  }}
+                  className="font-black underline decoration-4 decoration-[var(--primary-border-color)] cursor-pointer"
+                >
+                  Contact us
+                </a>{" "}
               </p>
             </motion.div>
           </div>

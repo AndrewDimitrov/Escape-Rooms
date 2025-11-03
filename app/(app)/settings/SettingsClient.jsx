@@ -103,7 +103,7 @@ const NameChangeSection = ({ session }) => {
           Profile Information
         </h2>
         <p className="text-sm text-[var(--contrast-color)] mt-1">
-          Manage your display name and profile settings
+          Change your display name
         </p>
       </div>
 
@@ -151,7 +151,7 @@ const NameChangeSection = ({ session }) => {
                   <button
                     onClick={handleSave}
                     disabled={loading}
-                    className="flex-1 sm:flex-none px-6 py-3 text-sm font-semibold text-[var(--contrast-color)] bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 disabled:opacity-50 disabled:cursor-not-allowed rounded-xl transition-all duration-200 flex items-center gap-2 justify-center shadow-md hover:shadow-lg transform hover:scale-[1.02] disabled:transform-none cursor-pointer"
+                    className="flex-1 sm:flex-none px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 disabled:opacity-50 disabled:cursor-not-allowed rounded-xl transition-all duration-200 flex items-center gap-2 justify-center shadow-md hover:shadow-lg transform hover:scale-[1.02] disabled:transform-none cursor-pointer"
                   >
                     <Save size={16} />
                     {loading ? "Saving..." : "Save Changes"}
@@ -159,7 +159,7 @@ const NameChangeSection = ({ session }) => {
                   <button
                     onClick={handleCancel}
                     disabled={loading}
-                    className="flex-1 sm:flex-none px-6 py-3 text-sm font-semibold text-[var(--secondary-text)] bg-[var(--hover-bg)] hover:bg-[var(--active-bg)] border border-[var(--primary-border-color)] hover:border-[var(--primary-border-color)] rounded-xl transition-all duration-200 flex items-center gap-2 justify-center cursor-pointer"
+                    className="flex-1 sm:flex-none px-6 py-3 text-sm font-semibold text-[var(--components-main-color)] bg-[var(--hover-bg)] hover:bg-[var(--active-bg)] border border-[var(--primary-border-color)] hover:border-[var(--primary-border-color)] rounded-xl transition-all duration-200 flex items-center gap-2 justify-center cursor-pointer"
                   >
                     <X size={16} />
                     Cancel
@@ -233,7 +233,7 @@ export default function SettingsClient({ session }) {
                 Appearance
               </h2>
               <p className="text-sm text-[var(--contrast-color)] mt-1">
-                Choose how the interface looks and feels
+                Choose how the interface looks
               </p>
             </div>
 
@@ -262,7 +262,7 @@ export default function SettingsClient({ session }) {
                 Account Actions
               </h2>
               <p className="text-sm text-[var(--contrast-color)] mt-1">
-                Manage your account and session
+                Log out of your current session
               </p>
             </div>
 

@@ -3,6 +3,8 @@
 import { Check, Star, Sparkles, Target, Users } from "lucide-react";
 import { useState } from "react";
 import { motion } from "framer-motion";
+import { openContactFormWithTopic } from "./BookingForm";
+
 
 export default function PricingComponent({ isLoggedIn = false }) {
   const [hoveredPlan, setHoveredPlan] = useState(null);
@@ -317,10 +319,13 @@ export default function PricingComponent({ isLoggedIn = false }) {
         >
           <motion.div className="inline-block bg-[var(--secondary-bg)] border-2 sm:border-3 border-[var(--contrast-color)] px-4 sm:px-5 md:px-7 py-2 sm:py-3 md:py-4 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] sm:shadow-[8px_8px_0px_0px_rgba(0,0,0,1)]">
             <p className="text-xs sm:text-sm md:text-base lg:text-lg text-[var(--contrast-color)] font-black">
-              Need a custom plan?&nbsp;
+              Have any questions?&nbsp;
               <a
                 className="underline decoration-2 sm:decoration-3 underline-offset-4 hover:text-[var(--components-main-text)] transition-colors cursor-pointer"
-                onClick={() => scrollTo("support")}
+                onClick={() => {
+                  scrollTo("support");
+                  openContactFormWithTopic("pricing");
+                }}
               >
                 Contact us →
               </a>

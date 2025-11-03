@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import Link from "next/link";
 
 export const SidebarItem = ({
   title,
@@ -54,7 +55,8 @@ export const SidebarItem = ({
         />
       )}
 
-      <div
+      <Link
+        href={`/docs/${item.slug}`}
         className={`flex items-center px-3 py-2 rounded-md cursor-pointer transition-all relative ${
           isActive
             ? "bg-[var(--primary-bg)] text-[var(--contrast-color)] font-medium border border-[var(--contrast-color)] shadow-[var(--modal-shadow)]"
@@ -65,7 +67,12 @@ export const SidebarItem = ({
           paddingLeft: `${level > 0 ? level * 12 + 0 : level * 12 + 12}px`,
           marginLeft: `${level > 0 ? level * 12 + 19 : 0}px`,
         }}
-        onClick={handleClick}
+        onClick={(e) => {
+          if (e.button === 0 && !e.ctrlKey && !e.metaKey) {
+            e.preventDefault();
+            handleClick();
+          }
+        }}
       >
         {hasChildren && (
           <span
@@ -77,7 +84,7 @@ export const SidebarItem = ({
           </span>
         )}
         <span className="font-semibold tracking-tight">{title}</span>
-      </div>
+      </Link>
 
       {hasChildren && isOpen && (
         <div className="mt-1 space-y-1">

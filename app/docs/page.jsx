@@ -1,6 +1,7 @@
 "use client";
 
 import DocsContent from "./DocsContent";
+import { ThemeProvider } from "./components/ThemeProvider";
 
 /**
  * MAIN APP COMPONENT WITH ROUTING
@@ -8,22 +9,24 @@ import DocsContent from "./DocsContent";
  */
 export function DocsApp() {
   return (
-    <Router>
-      <Routes>
-        <Route path="/docs/:slug" element={<DocsContent />} />
-        <Route path="/docs" element={<DocsContent />} />
-        <Route path="/" element={<DocsContent />} />
-      </Routes>
-    </Router>
+    <ThemeProvider>
+      <Router>
+        <Routes>
+          <Route path="/docs/:slug" element={<DocsContent />} />
+          <Route path="/docs" element={<DocsContent />} />
+          <Route path="/" element={<DocsContent />} />
+        </Routes>
+      </Router>
+    </ThemeProvider>
   );
 }
-
-
 
 export default function DocsPage() {
   return (
     <div className="min-h-screen bg-[var(--primary-bg)]">
-      <DocsContent initialSlug="getting-started" />
+      <ThemeProvider>
+        <DocsContent initialSlug="getting-started" />
+      </ThemeProvider>
     </div>
   );
 }

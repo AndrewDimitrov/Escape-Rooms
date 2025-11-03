@@ -1,33 +1,33 @@
 const faqData = [
   {
     id: 1,
-    question: "What makes your product unique?",
+    question: "Is coding required to set it up?",
     answer:
-      "Our product combines cutting-edge technology with user-friendly design, offering features that streamline your workflow and boost productivity like never before.",
+      'You just need to paste one script into your site. If you’re not comfortable doing that, you can follow our <a href="/docs">setup guide</a>, or we can install it for you at no extra cost.',
   },
   {
     id: 2,
-    question: "How do I get started?",
+    question: "How do players get their discount?",
     answer:
-      "Getting started is simple! Sign up for an account, complete the quick onboarding process, and you'll be up and running in minutes. Our tutorial guides you through every step.",
+      "After finishing the game, players instantly see the discount code you’ve set.",
   },
   {
     id: 3,
-    question: "What kind of support do you offer?",
+    question: "Can I control who sees the game?",
     answer:
-      "We provide 24/7 customer support via email, live chat, and phone. Our dedicated team is always ready to help you resolve any issues or answer your questions.",
+      "Yes. You decide exactly who can see the game and who can’t\u00A0- such as excluding visitors from booking platforms or social media.",
   },
   {
     id: 4,
-    question: "Can I upgrade or downgrade my plan?",
+    question: "What data can I track?",
     answer:
-      "Absolutely! You can change your plan at any time from your account settings. Changes take effect immediately, and we'll prorate any billing adjustments.",
+      "Your dashboard tracks page views, game views, completions, and visitors who saw the game but didn’t interact.",
   },
   {
     id: 5,
-    question: "Is my data secure?",
+    question: "Can I turn it off anytime?",
     answer:
-      "Security is our top priority. We use industry-standard encryption, regular security audits, and comply with all major data protection regulations to keep your information safe.",
+      "Yes. You can remove the script or pause your subscription at any time. If you’re not sure how, our team can help you with that.",
   },
 ];
 

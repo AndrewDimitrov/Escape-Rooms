@@ -2,15 +2,16 @@
 
 import React from "react";
 
-export function ThemeToggle({ currentTheme, toggleTheme }) {
+export function ThemeToggle({ currentTheme, toggleTheme, hasUserToggled }) {
   return (
     <div className="p-4 border-t-2 border-[var(--primary-border-color)]">
       <div className="relative w-full h-10 bg-[var(--secondary-bg)] border-2 border-[var(--primary-border-color)] rounded-lg overflow-hidden">
         <div
-          className="absolute top-0 h-full w-1/2 bg-[var(--contrast-color)] transition-transform duration-300 ease-in-out"
+          className="absolute top-0 h-full w-1/2 bg-[var(--contrast-color)] ease-in-out"
           style={{
             transform:
               currentTheme === "light" ? "translateX(0)" : "translateX(100%)",
+            transition: hasUserToggled ? "transform 300ms ease-in-out" : "none",
           }}
         />
         <div className="relative flex h-full">

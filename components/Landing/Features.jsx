@@ -4,6 +4,23 @@ import React, { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import RetroButton from "./components/RetroButton";
 
+const scrollTo = (targetId) => {
+  const element = document.getElementById(targetId);
+  if (element) {
+    const yOffset = -(window.innerHeight / 2);
+    const y =
+      element.getBoundingClientRect().top +
+      window.scrollY +
+      yOffset +
+      window.innerHeight / 20;
+
+    window.scrollTo({
+      top: y,
+      behavior: "smooth",
+    });
+  }
+};
+
 export default function Features() {
   const [fillPercent, setFillPercent] = useState(0);
   const [activeIndex, setActiveIndex] = useState(-1);
@@ -156,37 +173,173 @@ export default function Features() {
   const features = [
     {
       side: "left",
-      title: "Intelligent Analytics Dashboard",
-      description:
-        "Visualize complex data patterns with our advanced analytics engine. Get actionable insights through beautiful charts, real-time metrics, and predictive modeling.",
-      icon: "📊",
+      title: "Before the visitor leaves",
+      description: (
+        <>
+          When someone is{" "}
+          <strong className="text-[var(--contrast-color)] italic">
+            about to leave your website{" "}
+          </strong>
+          — for example, moving their cursor toward closing the tab or they stop
+          interacting,
+          <strong className="text-[var(--contrast-color)] italic">
+            {" "}
+            a short escape game appears to grab their attention
+          </strong>
+          .
+        </>
+      ),
+      icon: (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className="w-8 h-8"
+        >
+          <g id="SVGRepo_bgCarrier" strokeWidth="0"></g>
+          <g
+            id="SVGRepo_tracerCarrier"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          ></g>
+          <g id="SVGRepo_iconCarrier">
+            <path
+              d="M4 21C4 17.134 7.13401 14 11 14M18.5 20.2361C17.9692 20.7111 17.2684 21 16.5 21C14.8431 21 13.5 19.6569 13.5 18C13.5 16.3431 14.8431 15 16.5 15C17.8062 15 18.9175 15.8348 19.3293 17M20 14.5V17.5H17M15 7C15 9.20914 13.2091 11 11 11C8.79086 11 7 9.20914 7 7C7 4.79086 8.79086 3 11 3C13.2091 3 15 4.79086 15 7Z"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            ></path>
+          </g>
+        </svg>
+      ),
+
       accent: "var(--contrast-color)",
       hasImage: false,
     },
     {
       side: "right",
-      title: "Universal Integration Hub",
-      description:
-        "Seamlessly connect with over 1,000+ tools and services. Our integration platform syncs automatically with your existing workflow, eliminating data silos.",
-      icon: "🔗",
+      title: "The visitor plays the game",
+      demoLink: true,
+      description: (
+        <>
+          <strong className="text-[var(--contrast-color)] italic">
+            A quick, simple game
+          </strong>{" "}
+          that gives them a taste of the escape room experience{" "}
+          <strong className="text-[var(--contrast-color)] italic">
+            on your site
+          </strong>
+          .
+        </>
+      ),
+      icon: (
+        <svg
+          viewBox="0 0 16 16"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className="w-8 h-8"
+        >
+          <g id="SVGRepo_bgCarrier" strokeWidth="0"></g>
+          <g
+            id="SVGRepo_tracerCarrier"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          ></g>
+          <g id="SVGRepo_iconCarrier">
+            <path d="M8 3V0H6V3H8Z" fill="currentColor"></path>
+            <path
+              d="M0.792893 2.20711L3.29289 4.70711L4.70711 3.29289L2.20711 0.792893L0.792893 2.20711Z"
+              fill="currentColor"
+            ></path>
+            <path
+              d="M6 5L5 6.00001L8 15H10L10.7172 12.1314L14.2929 15.7071L15.7071 14.2929L12.1314 10.7172L15 10V8L6 5Z"
+              fill="currentColor"
+            ></path>
+            <path d="M0 6H3V8H0V6Z" fill="currentColor"></path>
+          </g>
+        </svg>
+      ),
       accent: "var(--contrast-color)",
       hasImage: false,
     },
     {
       side: "left",
-      title: "Military-Grade Security",
-      description:
-        "Your data deserves the highest level of protection. We employ end-to-end encryption, multi-factor authentication, and compliance with industry standards.",
-      icon: "🔒",
+      title: "Completing the game unlocks a reward",
+      description: (
+        <>
+          <strong className="text-[var(--contrast-color)] italic">
+            After finishing the game
+          </strong>
+          , they receive a{" "}
+          <strong className="text-[var(--contrast-color)] italic">
+            discount code
+          </strong>{" "}
+          for their next booking. This makes them
+          <strong className="text-[var(--contrast-color)] italic">
+            {" "}
+            more likely to book with your escape rooms
+          </strong>
+          .
+        </>
+      ),
+      icon: (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className="w-8 h-8"
+        >
+          <g id="SVGRepo_bgCarrier" strokeWidth="0"></g>
+          <g
+            id="SVGRepo_tracerCarrier"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          ></g>
+          <g id="SVGRepo_iconCarrier">
+            <path
+              d="M12 7V20M12 7H8.46429C7.94332 7 7.4437 6.78929 7.07533 6.41421C6.70695 6.03914 6.5 5.53043 6.5 5C6.5 4.46957 6.70695 3.96086 7.07533 3.58579C7.4437 3.21071 7.94332 3 8.46429 3C11.2143 3 12 7 12 7ZM12 7H15.5357C16.0567 7 16.5563 6.78929 16.9247 6.41421C17.293 6.03914 17.5 5.53043 17.5 5C17.5 4.46957 17.293 3.96086 16.9247 3.58579C16.5563 3.21071 16.0567 3 15.5357 3C12.7857 3 12 7 12 7ZM5 12H19V17.8C19 18.9201 19 19.4802 18.782 19.908C18.5903 20.2843 18.2843 20.5903 17.908 20.782C17.4802 21 16.9201 21 15.8 21H8.2C7.07989 21 6.51984 21 6.09202 20.782C5.71569 20.5903 5.40973 20.2843 5.21799 19.908C5 19.4802 5 18.9201 5 17.8V12ZM4.6 12H19.4C19.9601 12 20.2401 12 20.454 11.891C20.6422 11.7951 20.7951 11.6422 20.891 11.454C21 11.2401 21 10.9601 21 10.4V8.6C21 8.03995 21 7.75992 20.891 7.54601C20.7951 7.35785 20.6422 7.20487 20.454 7.10899C20.2401 7 19.9601 7 19.4 7H4.6C4.03995 7 3.75992 7 3.54601 7.10899C3.35785 7.20487 3.20487 7.35785 3.10899 7.54601C3 7.75992 3 8.03995 3 8.6V10.4C3 10.9601 3 11.2401 3.10899 11.454C3.20487 11.6422 3.35785 11.7951 3.54601 11.891C3.75992 12 4.03995 12 4.6 12Z"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            ></path>
+          </g>
+        </svg>
+      ),
       accent: "var(--contrast-color)",
       hasImage: false,
     },
     {
       side: "right",
-      title: "Real-Time Team Collaboration",
-      description:
-        "Break down communication barriers with integrated chat, video conferencing, and document collaboration. Work together as if you're in the same room.",
-      icon: "👥",
+      title: "Targeting the Right Audience",
+      description: (
+        <>
+          The game only appears to{" "}
+          <strong className="text-[var(--contrast-color)] italic">
+            new visitors
+          </strong>
+          . It isn't shown to those coming from booking platforms(e.g. Morty) or
+          your social medias, as they’ve already shown intrest in your
+          experience. Your dashboard lets you track metrics such as views,
+          plays, and engagement, helping you see how many visitors turn into
+          players.
+        </>
+      ),
+      icon: (
+        <svg
+          fill="currentColor"
+          viewBox="0 0 415.881 415.881"
+          xmlns="http://www.w3.org/2000/svg"
+          className="w-8 h-8"
+        >
+          <g>
+            <path d="M179.641,189.565c2.455,0,4.869,0.193,7.223,0.561l36.999-36.998c-13.193-7.048-28.249-11.051-44.221-11.051 c-51.92,0-94.162,42.241-94.162,94.162c0,51.921,42.242,94.162,94.162,94.162s94.161-42.241,94.161-94.162 c0-15.973-4.002-31.027-11.051-44.22l-36.997,36.999c0.367,2.354,0.56,4.766,0.56,7.222c0,25.736-20.937,46.674-46.672,46.674 c-25.736,0-46.674-20.938-46.674-46.674S153.905,189.565,179.641,189.565z"></path>
+            <path d="M290.454,164.316c13.488,20.712,21.338,45.417,21.338,71.922c0,72.87-59.281,132.153-132.15,132.153 c-72.869,0-132.153-59.283-132.153-132.152s59.283-132.153,132.152-132.153c26.508,0,51.211,7.851,71.924,21.34l34.104-34.104 c-29.738-21.817-66.402-34.724-106.027-34.724c-99.055,0-179.641,80.587-179.641,179.641c0,99.054,80.586,179.642,179.641,179.642 c99.054,0,179.638-80.588,179.638-179.642c0-39.626-12.904-76.29-34.721-106.026L290.454,164.316z"></path>
+            <path d="M415.415,56.64c-1.119-3.539-4.119-6.157-7.775-6.793l-35.449-6.157l-6.156-35.45c-0.637-3.656-3.256-6.655-6.793-7.774 c-3.537-1.122-7.402-0.178-10.027,2.447l-27.412,27.411c-1.863,1.864-2.91,4.393-2.912,7.029l0.002,40.896l-148.1,148.096 c-5.176,5.177-5.176,13.566,0,18.743c5.178,5.175,13.568,5.177,18.744,0L337.632,96.991h40.896c2.635,0,5.164-1.047,7.027-2.911 l27.412-27.413C415.593,64.044,416.536,60.177,415.415,56.64z"></path>
+          </g>
+        </svg>
+      ),
       accent: "var(--contrast-color)",
       hasImage: false,
     },
@@ -222,10 +375,10 @@ export default function Features() {
           transition={{ duration: 0.6, ease: "easeOut" }}
         >
           <h2 className="text-4xl md:text-6xl min-[1700px]:!text-7xl font-black text-[var(--contrast-color)] mb-3 tracking-tight font-mono uppercase">
-            Powerful Features
+            How Does It Work
           </h2>
           <p className="text-[var(--secondary-text)] mt-5 text-base md:text-lg min-[1700px]:!text-xl max-w-2xl min-[1700px]:max-w-4xl mx-auto font-mono">
-            [ Built for the future, inspired by the past ]
+            [ A Fun, Interactive Game That Drives Action and Boosts Bookings ]
           </p>
         </motion.div>
 
@@ -312,23 +465,41 @@ export default function Features() {
                         style={{ borderColor: feature.accent }}
                       ></div>
 
-                      <div className="text-4xl lg:text-5xl mb-4">
-                        {feature.icon}
-                      </div>
-                      <h3
-                        className={`text-xl lg:text-2xl min-[1700px]:!text-[28px] font-black mb-3 tracking-tight transition-colors uppercase`}
-                        style={{
-                          color:
-                            activeIndex === index
-                              ? feature.accent
-                              : "var(--contrast-color)",
-                        }}
+                      <div
+                        className={`flex items-center gap-3 mb-3 ${
+                          feature.side === "left" ? "flex-row-reverse" : ""
+                        }`}
                       >
-                        {feature.title}
-                      </h3>
+                        <div className="w-8 h-8 flex-shrink-0">
+                          {feature.icon}
+                        </div>
+                        <h3
+                          className={`text-xl lg:text-2xl min-[1700px]:!text-[28px] font-black tracking-tight transition-colors uppercase`}
+                          style={{
+                            color:
+                              activeIndex === index
+                                ? feature.accent
+                                : "var(--contrast-color)",
+                          }}
+                        >
+                          {feature.title}
+                        </h3>
+                      </div>
                       <p className="text-[var(--components-main-color)] leading-relaxed text-sm lg:text-base min-[1700px]:!text-lg">
                         {feature.description}
+                        {feature.demoLink && (
+                          <>
+                            <br />
+                            <span
+                              onClick={() => scrollTo("retro")}
+                              className="text-[var(--contrast-color)] underline hover:no-underline font-semibold cursor-pointer"
+                            >
+                              [Try the Demo]
+                            </span>
+                          </>
+                        )}
                       </p>
+
                       <div
                         className="mt-4 text-xs min-[1700px]:!text-[14px] tracking-widest"
                         style={{ color: feature.accent }}
@@ -490,8 +661,8 @@ export default function Features() {
 
                 {/* Mobile Layout */}
                 <div className="lg:hidden w-full px-8">
-                  <div
-                    className={`group bg-[var(--component-bg)] p-5 relative transition-all duration-300 font-mono`}
+                  <motion.div
+                    className={`group bg-[var(--component-bg)] p-5 relative font-mono`}
                     style={{
                       border: `2px solid ${
                         activeIndex === index
@@ -503,6 +674,16 @@ export default function Features() {
                           ? `6px 6px 0px ${feature.accent}`
                           : "3px 3px 0px var(--primary-border-color)",
                     }}
+                    initial={{
+                      opacity: 0,
+                      x: feature.side === "left" ? -25 : 25,
+                    }}
+                    whileInView={{
+                      opacity: 1,
+                      x: 0,
+                    }}
+                    viewport={{ once: true, amount: 0.45 }}
+                    transition={{ duration: 0.5 }}
                   >
                     <div
                       className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2"
@@ -542,7 +723,7 @@ export default function Features() {
                     >
                       [ {String(index + 1).padStart(2, "0")} ]
                     </div>
-                  </div>
+                  </motion.div>
 
                   {feature.hasImage && (
                     <div className="mt-2">

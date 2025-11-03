@@ -17,7 +17,7 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto">
         {/* Main Footer Content */}
         <motion.div
-          className="grid grid-cols-1 md:grid-cols-4 gap-12 pb-8 border-b border-gray-800"
+          className="grid grid-cols-1 lg:grid-cols-4 gap-12 pb-8 border-b border-gray-800"
           variants={fadeUpVariants}
           initial="hidden"
           whileInView="visible"
@@ -26,7 +26,7 @@ export default function Footer() {
         >
           {/* Brand Section */}
           <motion.div variants={fadeUpVariants}>
-            <h3 className="text-white text-xl min-[1700px]:!text-2xl font-semibold mb-4">
+            <h3 className="text-white text-xl min-[1700px]:!text-2xl font-semibold mb-2 lg:mb-4">
               Escape Name Brand
             </h3>
             <p className="text-gray-400 min-[1700px]:!text-lg mb-6">

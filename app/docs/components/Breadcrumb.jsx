@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { ChevronRight } from "lucide-react";
 import { docsContent } from "../content";
 
 export function Breadcrumb({ path, onNavigate }) {
@@ -25,21 +26,19 @@ export function Breadcrumb({ path, onNavigate }) {
   return (
     <div className="flex items-center gap-2 text-sm mb-8 flex-wrap">
       <span
-        className="font-semibold text-[var(--contrast-color)] cursor-pointer hover:opacity-70 transition-opacity tracking-wide"
+        className="text-[var(--secondary-text)] hover:text-[var(--components-main-color)] cursor-pointer transition-colors"
         onClick={() => onNavigate("getting-started")}
       >
-        Documentation
+        Docs
       </span>
       {path.map((item, idx) => (
         <React.Fragment key={idx}>
-          <span className="text-[var(--secondary-text)] font-light text-xl">
-            ›
-          </span>
+          <ChevronRight size={14} className="text-[var(--secondary-text)]" />
           <span
-            className={`font-semibold tracking-wide transition-opacity ${
+            className={`transition-colors ${
               idx === path.length - 1
-                ? "text-[var(--components-main-color)]"
-                : "text-[var(--contrast-color)] cursor-pointer hover:opacity-70"
+                ? "text-[var(--contrast-color)] font-medium"
+                : "text-[var(--secondary-text)] hover:text-[var(--components-main-color)] cursor-pointer"
             }`}
             onClick={
               idx !== path.length - 1 ? () => handleCrumbClick(idx) : undefined

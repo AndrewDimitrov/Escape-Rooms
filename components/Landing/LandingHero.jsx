@@ -49,32 +49,82 @@ const AnimatedBackground = () => {
     let offset = 0;
 
     // Cubes parameters
+    // Cubes parameters - responsive count based on screen width
     const cubes = [];
-    const numCubes = 6;
-    let size;
+    let numCubes;
     if (canvas.width < 600) {
-      size = Math.random() * (canvas.width / 10) + canvas.width / 20;
+      numCubes = 3;
+    } else if (canvas.width >= 1920) {
+      numCubes = 4;
     } else {
-      size = Math.random() * (canvas.width / 30) + canvas.width / 60;
+      // Interpolate between 2 and 5 for screen sizes between 600px and 1920px
+      numCubes = Math.round(2 + ((canvas.width - 600) / (1920 - 600)) * 3);
     }
 
-    // Initialize cubes and other shapes
-    for (let i = 0; i < numCubes; i++) {
-      const shapeType = ["cube", "key", "lock", "puzzle"][
-        Math.floor(Math.random() * 4)
-      ];
+    let lastShapeType = null; // Add this variable outside your loop
 
-      cubes.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height - canvas.height,
-        size: size,
-        speedY: Math.random() * 1 + 0.5,
-        speedX: (Math.random() - 0.5) * 0.5,
-        rotation: Math.random() * Math.PI * 2,
-        rotationSpeed: (Math.random() - 0.5) * 0.02,
-        opacity: Math.random() * 0.15 + 0.3,
-        type: shapeType,
-      });
+    for (let i = 0; i < numCubes; i++) {
+      // Calculate unique size for each element
+
+      const shapes = ["cube", "key", "lock", "puzzle"];
+      let availableShapes = shapes;
+
+      // If there was a previous shape, filter it out
+      if (lastShapeType !== null) {
+        availableShapes = shapes.filter((shape) => shape !== lastShapeType);
+      }
+
+      const shapeType =
+        availableShapes[Math.floor(Math.random() * availableShapes.length)];
+      lastShapeType = shapeType;
+
+      setTimeout(() => {
+        // Position cubes more towards the sides to avoid center
+        let size;
+        let randomFactor = 0.5 + Math.random() * (0.7 - 0.5);
+
+        if (canvas.width < 600) {
+          size = randomFactor * (canvas.width / 10) + canvas.width / 20;
+          size = Math.max(size, 60);
+        } else if (canvas.width <= 1024) {
+          size = randomFactor * (canvas.width / 20) + canvas.width / 40;
+        } else {
+          size = randomFactor * (canvas.width / 30) + canvas.width / 60;
+          size = Math.max(size, 25);
+        }
+
+        const centerZone = 0.3; // 30% of width in center to avoid
+        const isLeftSide = Math.random() < 0.5;
+        let xPos;
+
+        if (isLeftSide) {
+          // Left side (0 to 35% of width)
+          xPos = Math.random() * canvas.width * (0.5 - centerZone / 2);
+        } else {
+          // Right side (65% to 100% of width)
+          xPos =
+            canvas.width * (0.5 + centerZone / 2) +
+            Math.random() * canvas.width * (0.5 - centerZone / 2);
+        }
+
+        // Horizontal speed pushes away from center, not towards it
+        const speedXDirection = isLeftSide ? -1 : 1;
+        const speedX = speedXDirection * (Math.random() * 0.3);
+
+        cubes.push({
+          x: xPos,
+          y: Math.random() * canvas.height - canvas.height,
+          size: size,
+          speedY: Math.random() * 0.3 + 0.6,
+          speedX: speedX,
+          rotation: Math.random() * Math.PI * 2,
+          rotationSpeed:
+            (Math.random() * 0.003 + 0.004) * (Math.random() < 0.5 ? -1 : 1),
+          opacity: Math.random() * 0.15 + 0.3,
+          type: shapeType,
+          isLeftSide: isLeftSide, // Track which side this cube belongs to
+        });
+      }, i * 1000);
     }
 
     const draw = () => {
@@ -297,7 +347,10 @@ const AnimatedBackground = () => {
 
       // Vertical lines diverging from vanishing point
       const numVerticalLines = 15;
-      for (let i = -numVerticalLines / 2; i < numVerticalLines / 2; i++) {
+      for (let i = -numVerticalLines / 2; i <= numVerticalLines / 2; i++) {
+        // Skip the center line at i=0 if you want an even number of lines
+        if (i === 0) continue;
+
         ctx.globalAlpha = 1;
         ctx.beginPath();
 
@@ -319,7 +372,7 @@ const AnimatedBackground = () => {
             2,
             distanceFromVanishing / (canvas.height - vanishingPointY)
           );
-          const xOffset = i * gridSpacing * 3 * scale;
+          const xOffset = -i * gridSpacing * 3 * scale;
 
           ctx.lineTo(vanishingPointX + xOffset, y);
         }
@@ -358,20 +411,21 @@ const HeroSection = () => {
     >
       {/* Main Heading */}
       <motion.h1
-        className="text-5xl md:text-6xl lg:text-7xl min-[1700px]:!text-8xl font-bold text-center mt-[6%] mb-4 min-[1700px]:mb-6 leading-tight px-4 min-[1700px]:px-6"
+        className="text-[2.75rem] min-[390px]:text-[3rem] min-[430px]:text-5xl sm:text-5xl md:text-6xl lg:text-7xl min-[1700px]:!text-8xl font-bold text-center mt-[calc(65px+6%)] sm:mt-[6%] md:mt-[8%] lg:mt-[10%] xl:mt-[6%] mb-4 md:mb-6 lg:mb-10 min-[1700px]:mb-8 leading-snug md:leading-tight px-4 sm:px-6 lg:px-8 min-[1700px]:px-12"
         initial={{ opacity: 0, y: -30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 1, ease: "easeOut" }}
       >
         <span className="text-[var(--contrast-color)]">
-          Retro-inspired UI Template to feel
+          <span className="inline sm:inline-block">Turn Your Website</span>{" "}
+          <span className="inline sm:inline-block">Visitors into</span>
         </span>
         <br />
         <span
           className="text-[var(--contrast-color)] underline decoration-4 min-[1700px]:decoration-[6px] decoration-green-400"
           style={{ textDecorationSkipInk: "none" }}
         >
-          Nostalgia
+          Escape Room Players
         </span>
       </motion.h1>
 
@@ -382,8 +436,7 @@ const HeroSection = () => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 1.2, ease: "easeOut" }}
       >
-        Step into a world of retro, where simplicity and nostalgia blend to
-        create a timeless experience.
+        Increase Your Bookings by Transforming Curiosity into Customers.
       </motion.p>
 
       <div className="flex flex-wrap max-lg:flex-col-reverse max-lg:items-center gap-3 min-[1700px]:gap-4 justify-center">
@@ -433,7 +486,7 @@ const HeroSection = () => {
                   "repeating-linear-gradient(45deg, var(--primary-bg) 0px, var(--primary-bg) 2px, transparent 2px, transparent 8px)",
               }}
             />
-            <span className="relative z-10 inline-flex items-center gap-2 group-hover:text-[var(--primary-bg)] transition-colors duration-500">
+            <span className="relative z-10 inline-flex items-center gap-2 group-hover:text-[var(--primary-bg)] transition-colors duration-350">
               <span className="text-base leading-none">?</span>
               How Does It Work ?
             </span>

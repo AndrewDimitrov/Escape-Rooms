@@ -12,6 +12,29 @@ const FAQItem = ({ faq, isActive, onToggle }) => {
     }
   }, [faq.answer]);
 
+  // Function to parse HTML string and convert to React elements
+  const parseAnswer = (text) => {
+    const parts = text.split(/(<a[^>]*>.*?<\/a>)/g);
+    
+    return parts.map((part, index) => {
+      const linkMatch = part.match(/<a href="([^"]*)"[^>]*>(.*?)<\/a>/);
+      if (linkMatch) {
+        return (
+          <a
+            key={index}
+            href={linkMatch[1]}
+            className="text-[var(--contrast-color)] hover:underline font-semibold"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {linkMatch[2]}
+          </a>
+        );
+      }
+      return part;
+    });
+  };
+
   return (
     <div className="border-b border-[var(--primary-border-color)] last:border-b-0">
       <button
@@ -58,8 +81,11 @@ const FAQItem = ({ faq, isActive, onToggle }) => {
         className={`overflow-hidden ${isActive ? "opacity-100" : "opacity-0"}`}
       >
         <div ref={contentRef} className="px-6 pb-6 pt-2">
-          <p className="text-sm md:text-base text-[var(--components-main-color)] leading-relaxed border-l-4 border-[var(--contrast-color)] pl-4">
-            {faq.answer}
+          <p 
+            className="text-sm md:text-base text-[var(--components-main-color)] leading-relaxed border-l-4 border-[var(--contrast-color)] pl-4"
+            style={{ hyphens: 'none' }}
+          >
+            {parseAnswer(faq.answer)}
           </p>
         </div>
       </div>

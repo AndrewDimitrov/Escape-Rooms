@@ -5,35 +5,19 @@ import { useRouter, usePathname } from "next/navigation";
 import { SidebarItem } from "./components/SidebarItem";
 import { Breadcrumb } from "./components/Breadcrumb";
 import { IntegrationGrid } from "./components/IntegrationGrid";
-import { ThemeToggle } from "./components/ThemeToggle";
 import { ChevronLeft, ChevronRight, HelpCircle, Home } from "lucide-react";
-import {
-  docsContent,
-  getInitialTheme,
-  setTheme,
-  parseContent,
-} from "./content";
+import { docsContent, parseContent } from "./content";
+import { useTheme } from "./components/ThemeProvider";
 
 function DocsContent({ initialSlug }) {
+  const { currentTheme, isThemeMounted, toggleToLight, toggleToDark } =
+    useTheme();
   const router = useRouter();
   const pathname = usePathname();
   const [openCategories, setOpenCategories] = useState({ Integrations: true });
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-  const [currentTheme, setCurrentTheme] = useState("light");
 
   const currentSlug = pathname?.replace("/docs/", "") || initialSlug;
-
-  useEffect(() => {
-    const theme = getInitialTheme();
-    setCurrentTheme(theme);
-    setTheme(theme);
-  }, []);
-
-  const toggleTheme = () => {
-    const newTheme = currentTheme === "light" ? "dark" : "light";
-    setCurrentTheme(newTheme);
-    setTheme(newTheme);
-  };
 
   const toggleCategory = (category) => {
     setOpenCategories((prev) => ({
@@ -118,10 +102,70 @@ function DocsContent({ initialSlug }) {
               </a>
             </div>
 
-            <ThemeToggle
-              currentTheme={currentTheme}
-              toggleTheme={toggleTheme}
-            />
+            <div className="p-4 border-t-2 border-[var(--primary-border-color)]">
+              <div className="relative w-full h-10 bg-[var(--secondary-bg)] border-2 border-[var(--primary-border-color)] rounded-lg overflow-hidden">
+                <div
+                  className="absolute top-0 h-full w-1/2 bg-[var(--contrast-color)] ease-in-out"
+                  style={{
+                    transform:
+                      currentTheme === "light"
+                        ? "translateX(0)"
+                        : "translateX(100%)",
+                    transition: isThemeMounted
+                      ? "transform 300ms ease-in-out"
+                      : "none",
+                  }}
+                />
+                <div className="relative flex h-full">
+                  <button
+                    onClick={toggleToLight}
+                    className={`flex-1 flex items-center justify-center gap-2 transition-colors z-10 cursor-pointer ${
+                      currentTheme === "light"
+                        ? "text-[var(--primary-bg)]"
+                        : "text-[var(--components-main-color)]"
+                    }`}
+                  >
+                    <svg
+                      className="w-4 h-4"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
+                      />
+                    </svg>
+                    <span className="text-xs font-bold">Light</span>
+                  </button>
+                  <button
+                    onClick={toggleToDark}
+                    className={`flex-1 flex items-center justify-center gap-2 transition-colors z-10 cursor-pointer ${
+                      currentTheme === "dark"
+                        ? "text-[var(--primary-bg)]"
+                        : "text-[var(--components-main-color)]"
+                    }`}
+                  >
+                    <svg
+                      className="w-4 h-4"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
+                      />
+                    </svg>
+                    <span className="text-xs font-bold">Dark</span>
+                  </button>
+                </div>
+              </div>
+            </div>
           </>
         )}
 

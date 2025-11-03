@@ -1,3 +1,4 @@
+// BookingForm.jsx - Your contact form component
 "use client";
 
 import { useState, useRef, useEffect } from "react";
@@ -9,6 +10,7 @@ export default function RetroContactForm() {
   const [message, setMessage] = useState("");
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
+  const formRef = useRef(null);
 
   const topics = [
     { value: "pricing", label: "Pricing & Plans" },
@@ -17,6 +19,21 @@ export default function RetroContactForm() {
     { value: "integration", label: "Request an Integration" },
     { value: "other", label: "Other" },
   ];
+
+  // Listen for custom events from other components
+  useEffect(() => {
+    const handleOpenTopic = (event) => {
+      const { topic } = event.detail;
+      const validTopic = topics.find((t) => t.value === topic);
+
+      if (validTopic) {
+        setSelectedTopic(topic);
+      }
+    };
+
+    window.addEventListener("openContactForm", handleOpenTopic);
+    return () => window.removeEventListener("openContactForm", handleOpenTopic);
+  }, []);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -57,7 +74,7 @@ export default function RetroContactForm() {
     // Build a list of all known default message starts
     const knownDefaultStarts = topics
       .map((t) => getDefaultMessage(t.value))
-      .filter(Boolean); // ensures no nulls/undefined
+      .filter(Boolean);
 
     // Check if current message is untouched or starts with a known default
     const isDefaultMessage =
@@ -76,7 +93,7 @@ export default function RetroContactForm() {
       pricing: "Pricing & Plans Discussion",
       technical: "Technical Support Request",
       demo: "Product Demo Request",
-      consultation: "Consultation Request",
+      integration: "Integration Request",
       other: "Inquiry",
     };
     return `${subjectMap[topic] || "Inquiry"} - Contact Request`;
@@ -105,9 +122,10 @@ export default function RetroContactForm() {
 
   return (
     <motion.div
+      ref={formRef}
       id="support"
-      className="w-full bg-[var(--primary-bg)] !pb-12 py-12 md:py-16 lg:py-24 px-4 md:px-8 border-b border-[var(--contrast-color)]/15"
-      viewport={{ once: true, amount: 0.25 }} // Trigger when 25% of the element is in view
+      className="w-full bg-[var(--primary-bg)] !pb-20 py-12 md:py-16 lg:py-24 px-4 md:px-8 border-b border-[var(--contrast-color)]/15"
+      viewport={{ once: true, amount: 0.25 }}
       transition={{ duration: 1, ease: "easeOut" }}
     >
       <div className="max-w-3xl mx-auto">
@@ -116,7 +134,7 @@ export default function RetroContactForm() {
           className="flex items-center justify-center gap-2 mb-6"
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }} // Trigger when 20% of the element is in view
+          viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 1, ease: "easeOut", delay: 0.3 }}
         >
           <div className="border-2 border-[var(--contrast-color)] bg-[var(--primary-bg)] px-4 py-2 flex items-center gap-2">
@@ -132,7 +150,7 @@ export default function RetroContactForm() {
           className="text-center mb-8"
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }} // Trigger when 30% of the element is in view
+          viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 1, ease: "easeOut", delay: 0.5 }}
         >
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[var(--contrast-color)] mb-3 tracking-tight">
@@ -148,7 +166,7 @@ export default function RetroContactForm() {
           className="relative"
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }} // Trigger when 30% of the element is in view
+          viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 1, ease: "easeOut", delay: 0.8 }}
         >
           <div className="absolute inset-0 bg-[var(--contrast-color)] transform translate-x-2 translate-y-2"></div>
@@ -244,18 +262,14 @@ export default function RetroContactForm() {
             </div>
           </div>
         </motion.div>
-
-        {/* Footer note */}
-        <motion.p
-          className="text-center text-sm min-[1700px]:!text-base text-[var(--secondary-text)] mt-4 font-medium"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 1, ease: "easeOut", delay: 0.5}}
-        >
-          We typically respond within 24 hours
-        </motion.p>
       </div>
     </motion.div>
   );
+}
+
+export function openContactFormWithTopic(topic) {
+  const event = new CustomEvent("openContactForm", {
+    detail: { topic },
+  });
+  window.dispatchEvent(event);
 }
