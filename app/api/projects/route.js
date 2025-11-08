@@ -176,6 +176,25 @@ export async function POST(request) {
       );
     }
 
+    if (settings?.excludedReferrers !== undefined) {
+      if (!Array.isArray(settings.excludedReferrers)) {
+        return NextResponse.json(
+          { error: "Excluded referrers must be an array" },
+          { status: 400 }
+        );
+      }
+
+      const urlPattern = /^[a-zA-Z0-9][a-zA-Z0-9-_.]*\.[a-zA-Z]{2,}$/;
+      for (const referrer of settings.excludedReferrers) {
+        if (referrer && !urlPattern.test(referrer)) {
+          return NextResponse.json(
+            { error: `Invalid referrer URL format: ${referrer}` },
+            { status: 400 }
+          );
+        }
+      }
+    }
+
     const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 
     // Create new project
@@ -186,6 +205,7 @@ export async function POST(request) {
         timeSpentEnabled: settings?.timeSpentEnabled ?? false,
         timeSpentSeconds: settings?.timeSpentSeconds ?? 300,
         exitIntentEnabled: settings?.exitIntentEnabled ?? true,
+        excludedReferrers: settings?.excludedReferrers ?? [],
         discountType: settings?.discountType ?? "fixed",
         discountValue: settings?.discountValue ?? 10,
         couponExpiryDays: settings?.couponExpiryDays ?? 7,

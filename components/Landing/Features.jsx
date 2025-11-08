@@ -317,13 +317,11 @@ export default function Features() {
         <>
           The game only appears to{" "}
           <strong className="text-[var(--contrast-color)] italic">
-            new visitors
+            the type of visitors you have set
           </strong>
-          . It isn't shown to those coming from booking platforms(e.g. Morty) or
-          your social medias, as they’ve already shown intrest in your
-          experience. Your dashboard lets you track metrics such as views,
-          plays, and engagement, helping you see how many visitors turn into
-          players.
+          , meaning it doesn't have to be shown to those coming from booking
+          platforms(e.g. Morty) or your social medias, as they’ve already shown
+          intrest in your experience.
         </>
       ),
       icon: (
@@ -338,6 +336,41 @@ export default function Features() {
             <path d="M290.454,164.316c13.488,20.712,21.338,45.417,21.338,71.922c0,72.87-59.281,132.153-132.15,132.153 c-72.869,0-132.153-59.283-132.153-132.152s59.283-132.153,132.152-132.153c26.508,0,51.211,7.851,71.924,21.34l34.104-34.104 c-29.738-21.817-66.402-34.724-106.027-34.724c-99.055,0-179.641,80.587-179.641,179.641c0,99.054,80.586,179.642,179.641,179.642 c99.054,0,179.638-80.588,179.638-179.642c0-39.626-12.904-76.29-34.721-106.026L290.454,164.316z"></path>
             <path d="M415.415,56.64c-1.119-3.539-4.119-6.157-7.775-6.793l-35.449-6.157l-6.156-35.45c-0.637-3.656-3.256-6.655-6.793-7.774 c-3.537-1.122-7.402-0.178-10.027,2.447l-27.412,27.411c-1.863,1.864-2.91,4.393-2.912,7.029l0.002,40.896l-148.1,148.096 c-5.176,5.177-5.176,13.566,0,18.743c5.178,5.175,13.568,5.177,18.744,0L337.632,96.991h40.896c2.635,0,5.164-1.047,7.027-2.911 l27.412-27.413C415.593,64.044,416.536,60.177,415.415,56.64z"></path>
           </g>
+        </svg>
+      ),
+      accent: "var(--contrast-color)",
+      hasImage: false,
+    },
+    {
+      side: "left",
+      title: "Tracking Users Experience",
+      description: (
+        <>
+          A{" "}
+          <strong className="text-[var(--contrast-color)] italic">
+            custom dashboard lets you track{" "}
+          </strong>
+          metrics such as views, plays, and engagement, helping you see{" "}
+          <strong className="text-[var(--contrast-color)] italic">
+            how many visitors turn into players
+          </strong>
+          .
+        </>
+      ),
+      icon: (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          xmlns="http://www.w3.org/2000/svg"
+          className="w-8 h-8"
+        >
+          <path d="M4.02 5.97C2.75 7.65 2 9.74 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2" />
+          <path d="M5 12C5 15.87 8.13 19 12 19C15.87 19 19 15.87 19 12C19 8.13 15.87 5 12 5" />
+          <path d="M12 16C14.21 16 16 14.21 16 12C16 9.79 14.21 8 12 8" />
         </svg>
       ),
       accent: "var(--contrast-color)",

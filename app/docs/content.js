@@ -31,102 +31,89 @@ export const docsContent = {
   "Getting Started": {
     content: `# Getting Started
 
-Get your account set up and start using the app in just a few steps.
+Get started in just a few quick steps.
 
 ## Sign Up
 Create your account at the <link>http://localhost:3000/signup|signup page</link>.
 
-## Configure Settings
-After signing up, you'll be redirected to the <link>http://localhost:3000/onboarding|onboarding page</link> to configure your initial settings. You can always access and modify these settings later.
+## After Sign Up
+Once your account is created and payment is complete, you'll be redirected to a short thank-you page.
 
-## Add Team Members
-To invite team members to your workspace:
+## Onboarding
+After that, you'll be automatically redirected to the <link>http://localhost:3000/onboarding|onboarding page</link> where you'll set up your website and initial settings.
 
-1. Go to <link>http://localhost:3000/team|Team Management</link>
-2. Click "Generate Invite Link"
-3. Share the link with your team member
+--- 
 
-They'll be able to join your workspace using this link.
-
----
-
-<b>Next:</b> <link>http://localhost:3000/docs/add-script|Add Script to Your Website</link>`,
+<b>Next:</b> <link>http://localhost:3000/docs/set-up|Set Up</link>`,
     path: ["Getting Started"],
     slug: "getting-started",
   },
-  "Add Script": {
-    content: `# Add Script to Your Website
 
-Install the tracking script to start collecting data and enhance your users experience.
+  "Set Up": {
+    content: `# Set Up
 
-## Installation
-Copy the script below and paste it into your <link>http://localhost:3000/settings/script|website's HTML</link>:
+Configure your escape room promotion in a few simple steps.
 
-### JavaScript
-\`\`\`javascript
-<script src="https://yourapp.com/script.js"></script>
-\`\`\`
+## Website URL
+Enter the main URL of your escape room website.  
 
-### HTML
-\`\`\`html
-<script src="https://yourapp.com/script.js"></script>
-\`\`\`
+## Trigger Settings
+Choose **when** the game should open:
+- When the visitor's cursor moves toward closing the tab
+- After a certain amount of time without activity
 
-### PHP
-\`\`\`php
-<script src="https://yourapp.com/script.js"></script>
-\`\`\`
+## Discount Options
+Select the **type** of discount you want to offer and set its **value**.  
+The coupon will automatically appear when a player finishes the game.
 
-### Python (Django/Flask)
-\`\`\`python
-<script src="https://yourapp.com/script.js"></script>
-\`\`\`
+## Booking System Connection
+If you use a booking system (like Resova or Bookeo), you'll need to connect it here.  
+See <link>http://localhost:3000/docs/integrations|Integrations</link> for detailed setup instructions.
 
-## Where to Add It
-<b>Add the script to your landing page only.</b> The script will automatically handle tracking across your site once loaded on the initial page.
-
-## Verification
-After adding the script, refresh your landing page and check the <link>http://localhost:3000/dashboard|dashboard</link>. You should see confirmation that the script is active.
+You can always revisit or change these settings later from the onboarding page.
 
 ---
 
-<b>Next:</b> <link>http://localhost:3000/docs/integrations|Set Up Integrations</link>`,
-    path: ["Add Script"],
-    slug: "add-script",
+<b>Next:</b> <link>http://localhost:3000/docs/integrations|Integrations</link>`,
+    path: ["Set Up"],
+    slug: "set-up",
   },
+
   Integrations: {
     isCategory: true,
     content: `# Integrations
 
-Connect with booking platforms to automatically sync your data and streamline your workflow.
+Connect your booking platform to automatically apply discounts and track bookings.
+
+## Currently Available
+- <link>http://localhost:3000/docs/integrations/resova|Resova</link>
+- <link>http://localhost:3000/docs/integrations/bookeo|Bookeo</link>
+
+If you're using a different booking system, <link>http://localhost:3000/contact|contact us</link> to request an integration.
 
 ---
 
-<b>Available:</b> <link>http://localhost:3000/docs/integrations/resova|Resova</link> · <link>http://localhost:3000/docs/integrations/bookeo|Bookeo</link>`,
+<b>Next:</b> <link>http://localhost:3000/docs/add-script|Add Script to Your Website</link>`,
     path: ["Integrations"],
     slug: "integrations",
     children: {
       Resova: {
-        content: `# Resova Integration
+        content: `<warning>This guide references external Resova documentation. For the most up-to-date integration steps, please consult Resova's official documentation.</warning>
 
-Sync your bookings with Resova's booking platform in real-time.
+# Resova Integration
 
-## Setup
-1. Log into your <link>https://resova.com|Resova account</link>
-2. Navigate to API Settings
+Follow Resova's setup guide and connect it to your account.
+
+## How to Set Up
+1. Log in to your <link>https://resova.com|Resova account</link>
+2. Go to API Settings
 3. Copy your API key
-4. Paste it in our <link>http://localhost:3000/settings/integrations|Settings page</link> under Integrations
+4. Paste it under <link>http://localhost:3000/settings/integrations|Integrations</link> in your dashboard
 5. Click "Enable Sync"
 
-## What Gets Synced
-- Real-time booking data
-- Customer information
-- Availability updates
+That's it — your bookings and discounts will now sync automatically.
 
-## Troubleshooting
-If you encounter any issues with the Resova integration, contact <link>https://resova.com/support|Resova support</link> directly as the issue may be on their end.
-
-For more details about Resova's API, see their <link>https://resova.com/docs|official documentation</link>.
+For more details, follow <link>https://resova.com/docs|Resova's official documentation</link>.
 
 ---
 
@@ -135,80 +122,77 @@ For more details about Resova's API, see their <link>https://resova.com/docs|off
         slug: "integrations/resova",
       },
       Bookeo: {
-        content: `# Bookeo Integration
+        content: `<warning>This guide references external Bookeo documentation. For the most up-to-date integration steps, please consult Bookeo's official documentation.</warning>
 
-Sync your bookings with Bookeo's booking platform automatically.
+# Bookeo Integration
 
-## Setup
-1. Log into your <link>https://bookeo.com|Bookeo account</link>
-2. Go to Settings > API Access
+Connect your Bookeo account to automatically apply discount codes and track conversions.
+
+## How to Set Up
+1. Log in to your <link>https://bookeo.com|Bookeo account</link>
+2. Go to Settings → API Access
 3. Generate your API key
-4. Add it in our <link>http://localhost:3000/settings/integrations|Settings page</link> under Integrations
+4. Paste it under <link>http://localhost:3000/settings/integrations|Integrations</link> in your dashboard
 5. Click "Enable Sync"
 
-## What Gets Synced
-- Booking data in real-time
-- Customer details
-- Calendar availability
+Once connected, your data will sync automatically.
 
-## Troubleshooting
-If you run into problems with the Bookeo integration, reach out to <link>https://bookeo.com/support|Bookeo support</link> as they may need to check their API on their side.
-
-For more information about Bookeo's API, check their <link>https://bookeo.com/api-docs|API documentation</link>.
+For detailed instructions, check <link>https://bookeo.com/api-docs|Bookeo's API documentation</link>.
 
 ---
 
-<b>Next:</b> <link>http://localhost:3000/docs/troubleshooting|Troubleshooting</link>`,
+<b>Next:</b> <link>http://localhost:3000/docs/add-script|Add Script</link>`,
         path: ["Integrations", "Bookeo"],
         slug: "integrations/bookeo",
       },
     },
   },
+
+  "Add Script": {
+    content: `# Add Script to Your Website
+
+Once everything is set up, you'll need to add a small script to your website.
+
+## Copy the Script
+Copy your unique script from the <link>http://localhost:3000/onboarding|onboarding page</link>.
+
+## Locate Your Landing Page
+Find the main page of your website — the one most visitors see first.
+
+If you're unsure where to place it, <link>http://localhost:3000/contact|contact us</link> and we'll guide you.
+
+## Paste the Script
+Paste the script just before the closing </body> tag in your website's HTML.  
+Once added, the game will automatically show up to visitors based on your chosen triggers.
+
+---
+
+<b>Next:</b> <link>http://localhost:3000/docs/troubleshooting|Troubleshooting</link>`,
+    path: ["Add Script"],
+    slug: "add-script",
+  },
+
   Troubleshooting: {
     content: `# Troubleshooting
 
-Solutions to common issues and error codes you might encounter.
+If something isn't working, check these quick solutions.
 
-## Common Error Codes
+## Script Issues
+- Make sure the full script tag was copied from <link>http://localhost:3000/onboarding|onboarding</link>
+- Ensure it's placed correctly in your landing page HTML
+- Open the browser console (F12) to check for any error messages
 
-### Error 400 - Bad Request
-The request was malformed or missing required parameters. Check that all required fields are filled out correctly in the <link>http://localhost:3000/settings|settings</link>.
+## Error Messages
+If you see an error code inside the embedded game, note it down.  
+You can check our dashboard for details or send the code to support.
 
-### Error 401 - Unauthorized
-Your API key is invalid or expired. Generate a new API key in <link>http://localhost:3000/settings/api|API Settings</link>.
+## Integration Problems
+- Confirm your API key is correct in <link>http://localhost:3000/settings/integrations|Integrations</link>
+- Make sure the integration is enabled
+- Verify your booking platform account is active
 
-### Error 403 - Forbidden
-You don't have permission to access this resource. Check your <link>http://localhost:3000/account/permissions|account permissions</link> or contact your administrator.
-
-### Error 404 - Not Found
-The requested resource doesn't exist. Verify the URL or resource ID in your <link>http://localhost:3000/dashboard|dashboard</link>.
-
-### Error 429 - Rate Limit Exceeded
-You've made too many requests. Wait a few minutes before trying again or <link>http://localhost:3000/pricing|upgrade your plan</link> for higher limits.
-
-### Error 500 - Server Error
-Something went wrong on our end. Try again in a few minutes. If the problem continues, <link>http://localhost:3000/contact|contact support</link>.
-
-### Error 503 - Service Unavailable
-The service is temporarily down for maintenance. Check our <link>https://status.example.com|status page</link> for updates.
-
-## Script Not Loading
-If the script isn't working on your website:
-
-- Check that you copied the entire script tag from the <link>http://localhost:3000/settings/script|script settings</link>
-- Make sure it's placed in the HTML of your landing page
-- Open your browser's console (F12) to check for error messages
-- Verify your internet connection is stable
-
-## Integration Sync Issues
-If your booking integration isn't syncing:
-
-- Verify your API key is correct and active in <link>http://localhost:3000/settings/integrations|integration settings</link>
-- Check that the integration is enabled
-- Make sure your booking platform account is active
-- Review any error messages in the integration logs
-
-Still having problems? <link>http://localhost:3000/contact|Contact our support team</link> and include any error codes you're seeing.
+## Still Having Issues?
+If the problem continues, <link>http://localhost:3000/contact|contact our support team</link> — we'll help you resolve it.
 
 ---
 
@@ -218,7 +202,7 @@ Still having problems? <link>http://localhost:3000/contact|Contact our support t
   },
 };
 
-// Parser functions - Stripe-inspired design
+// Parser functions - Modern docs design
 export const parseContent = (text) => {
   if (!text) return [];
 
@@ -228,7 +212,7 @@ export const parseContent = (text) => {
   let codeLines = [];
 
   lines.forEach((line, idx) => {
-    // Code block handling - Stripe style
+    // Code block handling - modern style
     if (line.trim().startsWith("```")) {
       if (codeBlock === null) {
         codeBlock = line.trim().substring(3);
@@ -238,18 +222,18 @@ export const parseContent = (text) => {
         elements.push(
           <div
             key={idx}
-            className="my-6 rounded-xl overflow-hidden border border-[var(--primary-border-color)] bg-[var(--secondary-bg)]"
+            className="my-4 rounded-lg overflow-hidden bg-[#1a1a1a] border border-[#333]"
           >
-            <div className="flex items-center justify-between px-4 py-2 bg-[var(--modal-secondary-bg)] border-b border-[var(--primary-border-color)]">
-              <span className="text-xs font-semibold text-[var(--secondary-text)] uppercase tracking-wider">
-                {codeBlock}
+            <div className="flex items-center justify-between px-4 py-2.5 bg-[#0d0d0d] border-b border-[#333]">
+              <span className="text-xs font-mono text-[#888] tracking-wide">
+                {codeBlock || "code"}
               </span>
-              <button className="text-xs font-medium text-[var(--secondary-text)] hover:text-[var(--components-main-color)] transition-colors">
+              <button className="text-xs text-[#888] hover:text-[#fff] transition-colors">
                 Copy
               </button>
             </div>
-            <pre className="p-4 overflow-x-auto bg-[var(--secondary-bg)]">
-              <code className="text-sm font-mono text-[var(--components-main-color)] leading-relaxed">
+            <pre className="p-4 overflow-x-auto">
+              <code className="text-sm font-mono text-[#e8e8e8] leading-relaxed">
                 {codeLines.join("\n")}
               </code>
             </pre>
@@ -268,27 +252,27 @@ export const parseContent = (text) => {
 
     // Empty lines
     if (!line.trim()) {
-      elements.push(<div key={idx} className="h-2" />);
+      elements.push(<div key={idx} className="h-3" />);
       return;
     }
 
-    // Horizontal rule - Stripe style
+    // Horizontal rule
     if (line.trim() === "---") {
       elements.push(
         <hr
           key={idx}
-          className="my-10 border-t border-[var(--primary-border-color)] opacity-30"
+          className="my-8 border-t border-[var(--primary-border-color)] opacity-20"
         />
       );
       return;
     }
 
-    // Headings - Stripe style with better hierarchy
+    // Headings - cleaner hierarchy
     if (line.startsWith("# ")) {
       elements.push(
         <h1
           key={idx}
-          className="text-5xl font-bold mb-4 mt-2 text-[var(--contrast-color)] tracking-tight leading-tight"
+          className="text-4xl font-semibold mb-1 mt-1 text-[var(--contrast-color)] tracking-tight"
         >
           {parseLine(line.substring(2))}
         </h1>
@@ -297,7 +281,7 @@ export const parseContent = (text) => {
       elements.push(
         <h2
           key={idx}
-          className="text-3xl font-semibold mb-4 mt-12 text-[var(--contrast-color)] tracking-tight leading-tight"
+          className="text-2xl font-semibold mb-2 mt-2 text-[var(--contrast-color)] tracking-tight"
         >
           {parseLine(line.substring(3))}
         </h2>
@@ -306,18 +290,18 @@ export const parseContent = (text) => {
       elements.push(
         <h3
           key={idx}
-          className="text-xl font-semibold mb-3 mt-8 text-[var(--contrast-color)] tracking-tight leading-tight"
+          className="text-lg font-semibold mb-2 mt-6 text-[var(--contrast-color)] tracking-tight"
         >
           {parseLine(line.substring(4))}
         </h3>
       );
     }
-    // Bullet lists - cleaner Stripe style
+    // Bullet lists - minimal style
     else if (line.trim().startsWith("- ") || line.trim().startsWith("* ")) {
       elements.push(
         <li
           key={idx}
-          className="ml-6 mb-2 text-[var(--components-main-color)] leading-relaxed list-disc marker:text-[var(--secondary-text)]"
+          className="ml-5 mb-2.5 text-[var(--secondary-text)] leading-relaxed list-disc marker:text-[var(--secondary-text)] text-[15px]"
         >
           {parseLine(line.trim().substring(2))}
         </li>
@@ -328,18 +312,18 @@ export const parseContent = (text) => {
       elements.push(
         <li
           key={idx}
-          className="ml-6 mb-2 list-decimal text-[var(--components-main-color)] leading-relaxed marker:text-[var(--secondary-text)] marker:font-medium"
+          className="ml-5 mb-2.5 list-decimal text-[var(--secondary-text)] leading-relaxed marker:text-[var(--secondary-text)] text-[15px]"
         >
           {parseLine(line.trim().replace(/^\d+\.\s/, ""))}
         </li>
       );
     }
-    // Regular paragraph - Stripe's comfortable reading width
+    // Regular paragraph
     else {
       elements.push(
         <p
           key={idx}
-          className="mb-4 leading-7 text-[var(--components-main-color)] text-base"
+          className="mb-4 leading-relaxed text-[var(--secondary-text)] text-[15px]"
         >
           {parseLine(line)}
         </p>
@@ -356,6 +340,43 @@ export const parseLine = (text) => {
   let i = 0;
 
   while (i < text.length) {
+    // Warning callout
+    if (text.substring(i, i + 9) === "<warning>") {
+      if (currentText) {
+        parts.push(currentText);
+        currentText = "";
+      }
+      const endTag = text.indexOf("</warning>", i);
+      if (endTag !== -1) {
+        const warningText = text.substring(i + 9, endTag);
+        parts.push(
+          <div
+            key={i}
+            className="flex gap-3 p-4 mb-6 bg-[#2d2410] border border-[#5c4a1f] rounded-lg"
+          >
+            <svg
+              className="w-5 h-5 mt-0.5 flex-shrink-0"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="#f59e0b"
+              strokeWidth={2}
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+              />
+            </svg>
+            <p className="text-sm text-[#fbbf24] leading-relaxed">
+              {warningText}
+            </p>
+          </div>
+        );
+        i = endTag + 10;
+        continue;
+      }
+    }
+
     if (text.substring(i, i + 3) === "<b>") {
       if (currentText) {
         parts.push(currentText);
@@ -382,7 +403,7 @@ export const parseLine = (text) => {
       const endTag = text.indexOf("</i>", i);
       if (endTag !== -1) {
         parts.push(
-          <em key={i} className="italic text-[var(--components-main-color)]">
+          <em key={i} className="italic text-[var(--secondary-text)]">
             {text.substring(i + 3, endTag)}
           </em>
         );
@@ -402,7 +423,6 @@ export const parseLine = (text) => {
           <a
             key={i}
             href={url}
-            target="_blank"
             rel="noopener noreferrer"
             className="text-[var(--profile-button-text)] font-medium hover:text-[var(--profile-icon)] transition-colors underline decoration-1 underline-offset-2"
           >

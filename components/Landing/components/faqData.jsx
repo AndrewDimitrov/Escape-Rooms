@@ -27,7 +27,7 @@ const faqData = [
     id: 5,
     question: "Can I turn it off anytime?",
     answer:
-      "Yes. You can remove the script or pause your subscription at any time. If you’re not sure how, our team can help you with that.",
+      "Yes. You can remove the script or pause your subscription at any time. If you’re not sure how, we can help you with that.",
   },
 ];
 

@@ -7,7 +7,10 @@ const formatChange = (changeValue, type) => {
   if (changeValue === undefined || changeValue === null) return null;
 
   // Non-coupons (like bounceRate): invert
-  const adjustedValue = type?.startsWith("coupon") ? changeValue : -changeValue;
+  let adjustedValue = type?.startsWith("coupon") ? changeValue : -changeValue;
+  if (type === "avgTimeSpent") {
+    adjustedValue = changeValue;
+  }
 
   const prefix = adjustedValue > 0 ? "+" : "";
   return `${prefix}${Math.round(adjustedValue)}%`;
@@ -25,8 +28,6 @@ export default function StatCard({
   project, // Add project prop for timezone
 }) {
   const [isHovering, setIsHovering] = useState(false);
-
-  console.log(value, change);
 
   // Get timezone from project settings, fallback to UTC
   const timezone = project?.settings?.timezone || "UTC";
@@ -69,6 +70,69 @@ export default function StatCard({
   const { chartData, calculatedTotal, calculatedChange } = useMemo(() => {
     // Get today's date in the project timezone as a string
     const todayInTimezone = getTodaysDateStringInTimezone(timezone);
+
+    if (type === "avgTimeSpent") {
+      if (!stats?.dailyStats?.length) {
+        return {
+          chartData: [],
+          calculatedTotal: value,
+          calculatedChange: change,
+        };
+      }
+
+      const filled = [];
+
+      // Fill data for current period - calculate daily averages
+      for (let i = periodDays - 1; i >= 0; i--) {
+        let dateStr;
+        if (i === 0) {
+          dateStr = todayInTimezone;
+        } else {
+          const date = new Date(todayInTimezone);
+          date.setDate(date.getDate() - i);
+          dateStr = date.toISOString().split("T")[0];
+        }
+
+        const stat = stats.dailyStats.find((s) => {
+          const statDate = new Date(s.date).toISOString().split("T")[0];
+          return statDate === dateStr;
+        });
+
+        // Get valid times for this day only
+        const validTimesForDay = [];
+        if (
+          stat &&
+          stat.dailyAdditionalTimeSpent &&
+          Array.isArray(stat.dailyAdditionalTimeSpent)
+        ) {
+          stat.dailyAdditionalTimeSpent.forEach((time) => {
+            if (time >= 0 && time <= 900) {
+              validTimesForDay.push(time);
+            }
+          });
+        }
+
+        // Calculate daily average in SECONDS
+        const dailyAvgSeconds =
+          validTimesForDay.length > 0
+            ? Math.round(
+                validTimesForDay.reduce((sum, t) => sum + t, 0) /
+                  validTimesForDay.length
+              )
+            : 0;
+
+        filled.push({
+          date: dateStr,
+          value: dailyAvgSeconds,
+        });
+      }
+
+      return {
+        chartData: filled,
+        calculatedTotal: value, // Use the value passed from parent (already calculated correctly)
+        calculatedChange: change, // Use the change passed from parent
+      };
+    }
 
     if (type === "bounceRate") {
       // Just generate chart data, use passed values for total/change
@@ -244,23 +308,35 @@ export default function StatCard({
 
   // Use calculated values for coupon types and bounce rate, provided values for others
   const displayValue =
-    type?.startsWith("coupon") || type === "bounceRate"
+    type?.startsWith("coupon") ||
+    type === "bounceRate" ||
+    type === "avgTimeSpent"
       ? calculatedTotal
       : value;
 
   const displayChange =
-    type?.startsWith("coupon") || type === "bounceRate"
+    type?.startsWith("coupon") ||
+    type === "bounceRate" ||
+    type === "avgTimeSpent"
       ? calculatedChange
       : change;
 
   const changeFormatted = formatChange(displayChange, type);
-  
-  const adjustedChange =
-    displayChange === undefined || displayChange === null
-      ? 0
-      : type?.startsWith("coupon")
-      ? displayChange
-      : -displayChange;
+
+  let adjustedChange;
+
+  if (displayChange === undefined || displayChange === null) {
+    adjustedChange = 0;
+  } else if (type === "bounceRate") {
+    // Bounce rate: lower is better, so invert the change
+    adjustedChange = -displayChange;
+  } else if (type === "avgTimeSpent" || type?.startsWith("coupon")) {
+    // Time spent and coupons: higher is better, keep as-is
+    adjustedChange = displayChange;
+  } else {
+    // Default: keep as-is
+    adjustedChange = displayChange;
+  }
 
   const getChangeColor = (changeValue) => {
     if (type === "bounceRate") {
@@ -268,6 +344,12 @@ export default function StatCard({
       if (changeValue < 0)
         return "text-[var(--dashboard-positive-text)] bg-[var(--dashboard-positive-background)]";
       return "text-gray-500 bg-gray-400/15";
+    }
+
+    if (type === "avgTimeSpent") {
+      if (changeValue > 0)
+        return "text-[var(--dashboard-positive-text)] bg-[var(--dashboard-positive-background)]";
+      if (changeValue < 0) return "text-red-500 bg-red-400/15";
     }
 
     // Default for coupons and others
@@ -285,6 +367,10 @@ export default function StatCard({
 
   const formatValue = (val) => {
     // If this is a bounce rate, show it as percentage
+    if (type === "avgTimeSpent") {
+      return formatTimeMMSS(val);
+    }
+
     if (type === "bounceRate") {
       return `${val}%`;
     }
@@ -292,6 +378,13 @@ export default function StatCard({
     if (val >= 1000000) return `${(val / 1000000).toFixed(1)}M`;
     if (val >= 1000) return `${(val / 1000).toFixed(1)}k`;
     return val?.toString();
+  };
+
+  const formatTimeMMSS = (seconds) => {
+    if (!seconds || seconds === 0) return "0:00";
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, "0")}`;
   };
 
   const formatDate = (dateStr) => {
@@ -506,6 +599,8 @@ export default function StatCard({
                         <span className="text-[var(--contrast-color)] font-bold text-sm mt-2 mb-2">
                           {type === "bounceRate"
                             ? `${payload[0].value}%`
+                            : type === "avgTimeSpent"
+                            ? formatTimeMMSS(payload[0].value)
                             : payload[0].value}
                         </span>
                       </div>

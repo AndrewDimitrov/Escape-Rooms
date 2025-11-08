@@ -3,21 +3,8 @@
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/lib/toast";
-import Step from "./components/Step";
 import OnboardingSkeleton from "@/app/components/skeletons/OnboardingSkeleton";
-import {
-  Copy,
-  Users,
-  Settings,
-  Check,
-  Clock,
-  ExternalLink,
-  RefreshCw,
-  Zap,
-  Edit3,
-  Save,
-  X,
-} from "lucide-react";
+import { RefreshCw, Save } from "lucide-react";
 
 export default function OnboardingClient({ user }) {
   const router = useRouter();
@@ -68,9 +55,15 @@ export default function OnboardingClient({ user }) {
               exitIntentEnabled: project.settings?.exitIntentEnabled ?? true,
               timeSpentEnabled: project.settings?.timeSpentEnabled ?? false,
               timeSpentSeconds: project.settings?.timeSpentSeconds ?? 300,
+              excludedReferrers:
+                project.settings?.excludedReferrers?.length > 0
+                  ? project.settings.excludedReferrers
+                  : [""],
+              excludedReferrersMode:
+                project.settings?.excludedReferrersMode ?? "exclude",
               discountType: project.settings?.discountType ?? "fixed",
-              discountValue: project.settings?.discountValue ?? 15,
-              couponExpiryDays: project.settings?.couponExpiryDays ?? 7,
+              discountValue: project.settings?.discountValue ?? 5,
+              couponExpiryDays: project.settings?.couponExpiryDays ?? 1,
             });
 
             // Set verification status and embed token
@@ -120,51 +113,12 @@ export default function OnboardingClient({ user }) {
     exitIntentEnabled: true,
     timeSpentEnabled: false,
     timeSpentSeconds: 300,
+    excludedReferrers: [""],
+    excludedReferrersMode: "exclude",
     discountType: "fixed",
-    discountValue: 15,
-    couponExpiryDays: 7,
+    discountValue: 5,
+    couponExpiryDays: 1,
   });
-
-  // Start verification checking with new timing logic
-  const startVerificationCheck = useCallback(
-    async (token) => {
-      if (!token || checkingVerification || isVerified) return;
-
-      setCheckingVerification(true);
-
-      let timeoutId;
-      let isActive = true;
-
-      const check = async () => {
-        if (!isActive) return;
-
-        const verified = await checkingVerification(token);
-        if (verified) {
-          setCheckingVerification(false);
-          isActive = false;
-          return;
-        }
-
-        if (!isVerified && isActive) {
-          const delay = getVerificationDelay();
-          if (delay === null) {
-            isActive = false;
-            return;
-          }
-          timeoutId = setTimeout(check, delay);
-        }
-      };
-
-      check();
-
-      return () => {
-        isActive = false;
-        if (timeoutId) clearTimeout(timeoutId);
-        setCheckingVerification(false);
-      };
-    },
-    [checkingVerification, isVerified]
-  );
 
   // Manual refresh function with cooldown
   const handleRefreshVerification = useCallback(async () => {
@@ -389,6 +343,10 @@ export default function OnboardingClient({ user }) {
         discountType: formData.discountType,
         discountValue: parseInt(formData.discountValue),
         couponExpiryDays: parseInt(formData.couponExpiryDays),
+        excludedReferrers: formData.excludedReferrers
+          .map((r) => r.trim())
+          .filter((r) => r.length > 0),
+        excludedReferrersMode: formData.excludedReferrersMode,
       };
 
       // Only include timeSpentSeconds if time-based trigger is enabled
@@ -515,77 +473,8 @@ export default function OnboardingClient({ user }) {
     }
   };
 
-  const handleTeamSubmit = async (e) => {
-    e.preventDefault();
-    try {
-      const response = await fetch("/api/projects/team", {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to update team members status");
-      }
-
-      setSteps((prev) => ({
-        ...prev,
-        team: { ...prev.team, completed: true, open: false },
-      }));
-
-      // Check if all steps are completed and not in edit mode
-      const allCompleted = Object.values(steps).every((s) => s.completed);
-      if (allCompleted && !hasExistingProject) {
-        router.push("/dashboard");
-      }
-    } catch (error) {
-      console.error("Error completing team step:", error);
-      toast("error", "Failed to complete step. Please try again.", {
-        title: "Step Failed",
-        duration: 7000,
-      });
-    }
-  };
-
   const handleSkip = (step) => {
     completeStep(step);
-  };
-
-  const toggleStep = (stepName) => {
-    // Prevent opening team step if preferences not completed (only in onboarding mode)
-    if (
-      stepName === "team" &&
-      !steps.preferences.completed &&
-      !hasExistingProject
-    ) {
-      toast("info", "Please complete the preferences step first.", {
-        title: "Incomplete Step",
-        duration: 5000,
-      });
-      return;
-    }
-
-    setSteps((prev) => {
-      const newSteps = { ...prev };
-      // Toggle the clicked step
-      newSteps[stepName] = {
-        ...newSteps[stepName],
-        open: !newSteps[stepName].open,
-      };
-      // Close other steps if this one is being opened
-      if (newSteps[stepName].open) {
-        Object.keys(newSteps).forEach((key) => {
-          if (key !== stepName) {
-            newSteps[key] = {
-              ...newSteps[key],
-              open: false,
-            };
-          }
-        });
-      }
-      return newSteps;
-    });
   };
 
   const generateInviteLink = async () => {
@@ -713,7 +602,7 @@ export default function OnboardingClient({ user }) {
                         : "Set your preferences"}
                     </h2>
                     <p className="text-[var(--secondary-text)] text-sm">
-                      Configure your popup and coupon settings
+                      Configure the game and coupon settings
                     </p>
                   </div>
                 </div>
@@ -800,7 +689,7 @@ export default function OnboardingClient({ user }) {
                   </div>
                 </div>
 
-                {/* Popup Settings */}
+                {/* Game Settings */}
                 <div className="bg-[var(--modal-secondary-bg)]/50 rounded-xl p-6 max-sm:p-3 border border-[var(--modal-border)]">
                   <div className="flex items-center space-x-3 mb-6">
                     <div className="w-8 h-8 bg-purple-600/20 rounded-lg flex items-center justify-center">
@@ -819,7 +708,7 @@ export default function OnboardingClient({ user }) {
                       </svg>
                     </div>
                     <h3 className="text-lg font-semibold text-[var(--contrast-color)]">
-                      Popup Triggers
+                      Game Triggers
                     </h3>
                   </div>
 
@@ -854,8 +743,8 @@ export default function OnboardingClient({ user }) {
                           Exit Intent Detection
                         </label>
                         <p className="text-[var(--components-main-color)] text-sm mt-1">
-                          Show a popup when the user moves the cursor toward the
-                          browser's exit.
+                          Show the game when the user moves the cursor toward
+                          the browser's exit.
                         </p>
                       </div>
                     </div>
@@ -890,7 +779,7 @@ export default function OnboardingClient({ user }) {
                           Time-based Trigger
                         </label>
                         <p className="text-[var(--components-main-color)] text-sm mt-1">
-                          Show a popup after the user spends a specific amount
+                          Show the game after the user spends a specific amount
                           of time on the page.
                         </p>
 
@@ -931,6 +820,157 @@ export default function OnboardingClient({ user }) {
                         )}
                       </div>
                     </div>
+                  </div>
+                </div>
+
+                {/* Excluded Referrers */}
+                <div className="bg-[var(--modal-secondary-bg)]/50 rounded-xl p-6 max-sm:p-3 border border-[var(--modal-border)]">
+                  <div className="flex items-center space-x-3 mb-2">
+                    <div className="w-8 h-8 bg-red-600/20 rounded-lg flex items-center justify-center">
+                      <svg
+                        className="w-5 h-5 text-red-400"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"
+                        />
+                      </svg>
+                    </div>
+                    <h3 className="text-lg font-semibold text-[var(--contrast-color)]">
+                      Excluded Referrers
+                    </h3>
+                  </div>
+
+                  <p className="text-[var(--components-main-color)] text-sm mb-4">
+                    Prevent the game from showing when visitors come from
+                    specific websites.
+                  </p>
+
+                  <div className="mb-2 p-3 bg-[var(--modal-bg)] rounded-lg border border-[var(--modal-border)]">
+                    <div className="flex items-center justify-between">
+                      <div className="flex-1">
+                        <label className="text-[var(--contrast-color)] font-medium">
+                          {formData.excludedReferrersMode === "exclude"
+                            ? "Block game for listed referrers"
+                            : "Show game only for listed referrers"}
+                        </label>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFormData({
+                            ...formData,
+                            excludedReferrersMode:
+                              formData.excludedReferrersMode === "exclude"
+                                ? "include"
+                                : "exclude",
+                          });
+                        }}
+                        className={`relative inline-flex h-8 w-14 items-center rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 cursor-pointer ${
+                          formData.excludedReferrersMode === "exclude"
+                            ? "bg-red-600 focus:ring-red-500"
+                            : "bg-green-600 focus:ring-green-500"
+                        }`}
+                      >
+                        <span
+                          className={`inline-block h-6 w-6 transform rounded-full bg-white transition-transform duration-200 ${
+                            formData.excludedReferrersMode === "exclude"
+                              ? "translate-x-1"
+                              : "translate-x-7"
+                          }`}
+                        />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    {formData.excludedReferrers.map((referrer, index) => (
+                      <div key={index} className="flex items-center space-x-3">
+                        <div className="flex-1 relative">
+                          <input
+                            type="text"
+                            placeholder="e.g. Morty.app"
+                            value={referrer}
+                            onChange={(e) => {
+                              const newReferrers = [
+                                ...formData.excludedReferrers,
+                              ];
+                              newReferrers[index] = e.target.value;
+                              setFormData({
+                                ...formData,
+                                excludedReferrers: newReferrers,
+                              });
+                            }}
+                            className="bg-[var(--modal-bg)] border border-[var(--modal-border)] text-[var(--contrast-color)] px-4 py-3 rounded-lg w-full focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all duration-200"
+                          />
+                        </div>
+                        {formData.excludedReferrers.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const newReferrers =
+                                formData.excludedReferrers.filter(
+                                  (_, i) => i !== index
+                                );
+                              setFormData({
+                                ...formData,
+                                excludedReferrers: newReferrers,
+                              });
+                            }}
+                            className="p-3 text-red-600 hover:text-red-500 hover:bg-red-500/10 rounded-lg transition-all duration-200 cursor-pointer"
+                            title="Remove referrer"
+                          >
+                            <svg
+                              className="w-5 h-5"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                              />
+                            </svg>
+                          </button>
+                        )}
+                      </div>
+                    ))}
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFormData({
+                          ...formData,
+                          excludedReferrers: [
+                            ...formData.excludedReferrers,
+                            "",
+                          ],
+                        });
+                      }}
+                      className="flex items-center space-x-2 text-blue-500 hover:text-blue-600 transition-colors duration-200 mt-2 cursor-pointer"
+                    >
+                      <svg
+                        className="w-5 h-5"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+                        />
+                      </svg>
+                      <span>Add Another Referrer</span>
+                    </button>
                   </div>
                 </div>
 
@@ -1022,9 +1062,7 @@ export default function OnboardingClient({ user }) {
                           type="number"
                           required
                           min="1"
-                          max={
-                            formData.discountType === "fixed" ? "999" : "100"
-                          }
+                          max={formData.discountType === "fixed" ? "99" : "100"}
                           value={formData.discountValue || ""}
                           onChange={(e) =>
                             setFormData({
@@ -1229,7 +1267,7 @@ export default function OnboardingClient({ user }) {
                         : "Invite team members"}
                     </h2>
                     <p className="text-[var(--components-main-color)] text-sm">
-                      Collaborate with your team and manage access
+                      Add team members and manage data access
                     </p>
                   </div>
                 </div>

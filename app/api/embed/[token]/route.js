@@ -92,12 +92,70 @@ export async function GET(request, { params }) {
         let totalTimeSpent = 0;
         let gameCompleted = false;
         let dataSent = false;
-        let currentBackground = 1; // Current background page (1, 2, 3, or 4)
+        let currentBackground = 1;
         let gameActive = false; // Game timer active
         let timeRemaining = 55000; // 55 seconds
         let gameTimer = null;
         let timerExpired = false;
         let keyTaken = false;
+
+        const excludedReferrers = ${JSON.stringify(
+          project.settings?.excludedReferrers || []
+        )};
+        const referrerMode = "${
+          project.settings?.excludedReferrersMode || "exclude"
+        }";
+
+        function isExcludedReferrer() {
+          const referrer = document.referrer;
+          
+          // If no referrer
+          if (!referrer) {
+            // In 'include' mode: no referrer means block (only show for listed)
+            // In 'exclude' mode: no referrer means allow (only block listed)
+            return referrerMode === 'include';
+          }
+          
+          try {
+            const referrerUrl = new URL(referrer);
+            const referrerHostname = referrerUrl.hostname.toLowerCase();
+            const referrerPath = referrerUrl.pathname.toLowerCase();
+            const fullReferrer = referrerHostname + referrerPath;
+            
+            // Check if referrer matches any configured URLs
+            const matchFound = excludedReferrers.some(excluded => {
+              if (!excluded) return false;
+              
+              const excludedLower = excluded.toLowerCase().trim();
+              
+              // Remove protocol if present
+              const cleanExcluded = excludedLower.replace(/^https?:\/\//, '');
+              
+              // Check if it's a full URL with path
+              if (cleanExcluded.includes('/')) {
+                // Full path matching - check if referrer starts with this path
+                return fullReferrer.startsWith(cleanExcluded) || 
+                      fullReferrer === cleanExcluded.replace(/\/$/, ''); // Handle trailing slash
+              } else {
+                // Domain-only matching - exact domain or subdomain
+                return referrerHostname === cleanExcluded || 
+                      referrerHostname.endsWith('.' + cleanExcluded);
+              }
+            });
+            
+            return referrerMode === 'exclude' ? matchFound : !matchFound;
+            
+          } catch (error) {
+            console.error('Error parsing referrer:', error);
+            return referrerMode === 'include';
+          }
+        }
+
+        // Check if game should be blocked
+        const isBlocked = isExcludedReferrer();
+        if (isBlocked) {
+          return;
+        }
 
         // Batch tracking data
         const trackingData = {
@@ -1962,7 +2020,8 @@ export async function GET(request, { params }) {
             project.settings.exitIntentEnabled
               ? `
           document.addEventListener('mouseleave', (e) => {
-            if (e.clientY <= 0) {
+            if (isBlocked) return;
+            if (e.clientY <= 0 && !gameStarted) {
               showGame();
             }
           });`
@@ -1974,6 +2033,8 @@ export async function GET(request, { params }) {
               ? `
           let timeSpent = 0;
           const interval = setInterval(() => {
+            if (isBlocked) return;
+
             if (!gameStarted) {
               if (timeSpent >= ${project.settings.timeSpentSeconds}) {
                 showGame();
@@ -1986,11 +2047,11 @@ export async function GET(request, { params }) {
           }
 
           ${
-            !project.settings.timeSpentEnabled &&
-            !project.settings.exitIntentEnabled
-              ? `setTimeout(showGame, ${
-                  project.settings.timeSpentSeconds * 1000
-                });`
+            !project.settings.timeSpentEnabled && !project.settings.exitIntentEnabled
+              ? `setTimeout(() => {
+                  if (isBlocked) return;
+                  showGame();
+                }, ${project.settings.timeSpentSeconds * 1000});`
               : ""
           }
         }

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import SkeletonOnboarding from "../components/skeletons/OnboardingSkeleton";
 
 export default function TestingPage() {
   const [loading, setLoading] = useState(false);
@@ -24,6 +25,8 @@ export default function TestingPage() {
 
   return (
     <div style={{ padding: 20 }}>
+      <SkeletonOnboarding />
+
       <h1>Testing Tools</h1>
       <button onClick={runBackfill} disabled={loading}>
         {loading ? "Processing..." : "Backfill Last 7 Days with Test Data"}

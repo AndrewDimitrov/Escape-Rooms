@@ -70,12 +70,12 @@ export default function RetroButton() {
     <div className="flex items-center justify-center bg-[var(--primary-bg)] mt-16">
       <div className="flex flex-col items-center gap-8">
         {/* Arrow and Text */}
-        <div className="relative right-37 max-sm:!right-34 flex flex-col items-center -mb-4 max-sm:!-mb-2">
-          <p className="w-max text-[var(--contrast-color)] font-bold text-xl min-[1700px]:!text-2xl max-sm:pl-42 mb-2 max-sm:!mb-3 rotate-352 max-sm:!rotate-358">
+        <div className="relative left-43 max-sm:!left-41 flex flex-col items-center -mb-4 max-sm:!-mb-2">
+          <p className="w-max text-[var(--contrast-color)] font-bold text-xl min-[1700px]:!text-2xl max-sm:pr-42 mb-2 max-sm:!mb-3 rotate-8 max-sm:!rotate-2">
             Try It Yourself ✨
           </p>
           <svg
-            className="w-16 opacity-80 relative top-4 left-5 rotate-220 max-sm:!rotate-240 filter-[var(--checkmark-filter)]"
+            className="w-16 opacity-80 relative top-4 right-10 rotate-140 max-sm:!rotate-120 scale-x-[-1] filter-[var(--checkmark-filter)]"
             style={{ fill: "var(--contrast-color)" }}
             viewBox="0 0 219 41"
             fill="none"

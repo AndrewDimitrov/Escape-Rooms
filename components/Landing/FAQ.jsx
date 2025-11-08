@@ -15,7 +15,10 @@ export default function FAQ() {
   };
 
   return (
-    <div className="bg-[var(--primary-bg)] py-24 md:py-20 px-12 border-b border-[var(--contrast-color)]/15 transition-opacity duration-300">
+    <div
+      id="faq"
+      className="bg-[var(--primary-bg)] py-32 max-sm:!py-24 !pb-16 px-12 border-b border-[var(--contrast-color)]/15 transition-opacity duration-300"
+    >
       <div className="max-w-6xl mx-auto">
         {/* Decorative dots pattern */}
         <div className="absolute inset-0 opacity-5 pointer-events-none">

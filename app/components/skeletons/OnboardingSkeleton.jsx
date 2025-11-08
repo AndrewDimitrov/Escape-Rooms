@@ -67,6 +67,30 @@ export default function UsersSkeleton() {
                 </div>
               </div>
 
+              <div className="bg-[var(--modal-secondary-bg)]/50 rounded-xl p-6 max-sm:p-3 border border-[var(--modal-border)]">
+                <div className="flex items-center space-x-3 mb-2">
+                  <div className="w-8 h-8 bg-[var(--components-loading-bg)] rounded-lg animate-pulse"></div>
+                  <div className="w-42 h-6 bg-[var(--components-loading-bg)] rounded animate-pulse"></div>
+                </div>
+
+                <div className="flex items-center space-x-3 w-128 max-w-full h-4 mb-4 bg-[var(--components-loading-bg)] rounded animate-pulse"></div>
+
+                <div className="space-y-2">
+                  <div className="p-3 bg-[var(--modal-bg)] rounded-lg border border-[var(--modal-border)]">
+                    <div className="flex items-start space-x-4">
+                      <div className="flex justify-between items-center flex-1">
+                        <div className="w-40 max-[530px]:w-auto h-5 bg-[var(--components-loading-bg)] rounded animate-pulse"></div>
+                        <div className="h-8 w-14 p-2 rounded-full bg-[var(--components-loading-bg)] animate-pulse"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="w-full h-12 bg-[var(--components-loading-bg)] rounded-lg animate-pulse"></div>
+
+                  <div class="w-44 h-6 mt-3 bg-[var(--components-loading-bg)] rounded-lg animate-pulse"></div>
+                </div>
+              </div>
+
               {/* Coupon Settings */}
               <div className="bg-[var(--coupons-green-bg)] rounded-xl p-6 max-sm:p-3 border border-green-500/20">
                 <div className="flex items-center space-x-3 mb-6">

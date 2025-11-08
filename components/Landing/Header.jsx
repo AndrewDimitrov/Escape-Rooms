@@ -165,6 +165,12 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
               Features
             </a>
             <a
+              onClick={() => scrollTo("faq")}
+              className="relative text-[var(--contrast-color)] px-4 py-2 min-[1600px]:px-6 min-[1600px]:py-3 min-[1600px]:text-xl rounded-lg duration-200 hover:bg-[var(--secondary-bg)] font-medium border-2 border-transparent hover:border-[var(--contrast-color)] cursor-pointer"
+            >
+              FAQ
+            </a>
+            <a
               onClick={() => scrollTo("pricing")}
               className="relative text-[var(--contrast-color)] px-4 py-2 min-[1600px]:px-6 min-[1600px]:py-3 min-[1600px]:text-xl rounded-lg duration-200 hover:bg-[var(--secondary-bg)] font-medium border-2 border-transparent hover:border-[var(--contrast-color)] cursor-pointer"
             >
@@ -220,39 +226,7 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
                 role="menu"
               >
                 <a
-                  href="/docs/core"
-                  className="flex items-start gap-3 p-4 min-[1600px]:p-6 text-[var(--contrast-color)] transition-all duration-200 hover:bg-[var(--secondary-bg)] border-b-2 border-[var(--primary-border-color)] group"
-                  role="menuitem"
-                >
-                  <div className="flex-shrink-0 mt-0.5">
-                    <div className="w-10 h-10 min-[1600px]:w-12 min-[1600px]:h-12 rounded-lg border-2 border-[var(--contrast-color)] flex items-center justify-center bg-[var(--secondary-bg)] transition-colors duration-200">
-                      <svg
-                        className="w-6 h-6 min-[1600px]:w-7 min-[1600px]:h-7"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M12 6v6m0 0v6m0-6h6m-6 0H6"
-                        />
-                      </svg>
-                    </div>
-                  </div>
-                  <div className="flex-1">
-                    <div className="font-bold mb-1 text-[var(--contrast-color)] min-[1600px]:text-xl">
-                      Core Documentation
-                    </div>
-                    <div className="text-sm min-[1600px]:text-base text-[var(--secondary-text)] leading-relaxed">
-                      Tokens, styles, and components
-                    </div>
-                  </div>
-                </a>
-
-                <a
-                  href="/docs/blocks"
+                  href="/docs/getting-started"
                   className="flex items-start gap-3 p-4 min-[1600px]:p-6 text-[var(--contrast-color)] transition-all duration-200 hover:bg-[var(--secondary-bg)] group"
                   role="menuitem"
                 >
@@ -275,10 +249,41 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
                   </div>
                   <div className="flex-1">
                     <div className="font-bold mb-1 min-[1600px]:text-xl">
-                      Blocks
+                      Getting Started
                     </div>
                     <div className="text-sm min-[1600px]:text-base text-[var(--secondary-text)] leading-relaxed">
-                      Ready-to-use copy-paste sections
+                      How to get started
+                    </div>
+                  </div>
+                </a>
+                <a
+                  href="/docs/integrations"
+                  className="flex items-start gap-3 p-4 min-[1600px]:p-6 text-[var(--contrast-color)] transition-all duration-200 hover:bg-[var(--secondary-bg)] border-b-2 border-[var(--primary-border-color)] group"
+                  role="menuitem"
+                >
+                  <div className="flex-shrink-0 mt-0.5">
+                    <div className="w-10 h-10 min-[1600px]:w-12 min-[1600px]:h-12 rounded-lg border-2 border-[var(--contrast-color)] flex items-center justify-center bg-[var(--secondary-bg)] transition-colors duration-200">
+                      <svg
+                        className="w-6 h-6 min-[1600px]:w-7 min-[1600px]:h-7"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+                        />
+                      </svg>
+                    </div>
+                  </div>
+                  <div className="flex-1">
+                    <div className="font-bold mb-1 text-[var(--contrast-color)] min-[1600px]:text-xl">
+                      Integrations
+                    </div>
+                    <div className="text-sm min-[1600px]:text-base text-[var(--secondary-text)] leading-relaxed">
+                      Available booking systems
                     </div>
                   </div>
                 </a>
@@ -440,6 +445,16 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
               className="block px-6 py-3 text-[var(--contrast-color)] hover:bg-[var(--secondary-bg)] transition-all duration-200 font-medium border-b border-[var(--primary-border-color)]"
               onClick={(e) => {
                 setIsMobileMenuOpen(false);
+                scrollTo("faq");
+              }}
+            >
+              FAQ
+            </a>
+
+            <a
+              className="block px-6 py-3 text-[var(--contrast-color)] hover:bg-[var(--secondary-bg)] transition-all duration-200 font-medium border-b border-[var(--primary-border-color)]"
+              onClick={(e) => {
+                setIsMobileMenuOpen(false);
                 scrollTo("pricing");
               }}
             >
@@ -462,23 +477,23 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
                 Documentation
               </div>
               <a
-                href="/docs/core"
+                href="/docs/integrations"
                 className="block px-6 py-3 text-[var(--contrast-color)] hover:bg-[var(--secondary-bg)] transition-all duration-200 border-b border-[var(--primary-border-color)]"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
-                <div className="font-bold">Core Documentation</div>
+                <div className="font-bold">Integrations</div>
                 <div className="text-sm text-[var(--secondary-text)]">
-                  Tokens, styles, components
+                  Available booking systems
                 </div>
               </a>
               <a
-                href="/docs/blocks"
+                href="/docs/getting-started"
                 className="block px-6 py-3 text-[var(--contrast-color)] hover:bg-[var(--secondary-bg)] transition-all duration-200"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
-                <div className="font-bold">Blocks</div>
+                <div className="font-bold">Getting Started</div>
                 <div className="text-sm text-[var(--secondary-text)]">
-                  Copy-paste sections
+                  How to get started
                 </div>
               </a>
             </div>

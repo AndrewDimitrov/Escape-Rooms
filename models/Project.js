@@ -4,7 +4,6 @@ const inviteTokenSchema = new mongoose.Schema({
   token: {
     type: String,
     required: true,
-    unique: true,
   },
   inviterId: {
     type: mongoose.Schema.Types.ObjectId,
@@ -35,7 +34,7 @@ const projectSchema = new mongoose.Schema(
     user: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
-      required: true, // 🔑 this is the project creator
+      required: true,
     },
     websiteUrl: {
       type: String,
@@ -54,6 +53,15 @@ const projectSchema = new mongoose.Schema(
       exitIntentEnabled: {
         type: Boolean,
         default: true,
+      },
+      excludedReferrers: {
+        type: [String],
+        default: [],
+      },
+      excludedReferrersMode: {
+        type: String,
+        enum: ["exclude", "include"],
+        default: "exclude",
       },
       discountType: {
         type: String,

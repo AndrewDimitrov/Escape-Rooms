@@ -149,7 +149,7 @@ export default function DashboardClient({ user, initialData }) {
     if (!stats || !stats.coupons) {
       return {
         generated: { current: 0, previous: 0, change: 0 },
-        used: { current: 0, previous: 0, change: 0 },
+        avgTimeSpent: { current: 0, previous: 0, change: 0 },
         bounceRate: { current: 0, previous: 0, change: 0 },
       };
     }
@@ -171,41 +171,31 @@ export default function DashboardClient({ user, initialData }) {
       now.getTime() - currentPeriodDays * 2 * 24 * 60 * 60 * 1000
     );
 
-    // Process coupons for generated and used stats
+    // Process coupons for generated stats
     const currentPeriodCoupons = stats.coupons.reduce(
       (acc, coupon) => {
         const createdAt = new Date(coupon.createdAt);
-        const usedAt = coupon.usedAt ? new Date(coupon.usedAt) : null;
 
         if (createdAt >= currentCutoff) {
           acc.generated++;
         }
 
-        if (usedAt && usedAt >= currentCutoff) {
-          acc.used++;
-        }
-
         return acc;
       },
-      { generated: 0, used: 0 }
+      { generated: 0 }
     );
 
     const previousPeriodCoupons = stats.coupons.reduce(
       (acc, coupon) => {
         const createdAt = new Date(coupon.createdAt);
-        const usedAt = coupon.usedAt ? new Date(coupon.usedAt) : null;
 
         if (createdAt >= previousCutoff && createdAt < currentCutoff) {
           acc.generated++;
         }
 
-        if (usedAt && usedAt >= previousCutoff && usedAt < currentCutoff) {
-          acc.used++;
-        }
-
         return acc;
       },
-      { generated: 0, used: 0 }
+      { generated: 0 }
     );
 
     const currentDailyStats =
@@ -214,13 +204,105 @@ export default function DashboardClient({ user, initialData }) {
         return statDate >= currentCutoff && statDate <= now;
       }) || [];
 
-    // Get daily stats for previous period
     const previousDailyStats =
       stats.dailyStats?.filter((stat) => {
         const statDate = new Date(stat.date);
         return statDate >= previousCutoff && statDate < currentCutoff;
       }) || [];
 
+    // DEBUG: Let's see what we're working with
+    console.log("=== DEBUG AVG TIME SPENT ===");
+    console.log("Current period days:", currentPeriodDays);
+    console.log("Current daily stats count:", currentDailyStats.length);
+
+    // Collect and filter valid times (>= 15 minutes = 900 seconds)
+    const currentValidTimes = [];
+    currentDailyStats.forEach((stat) => {
+      if (
+        stat.dailyAdditionalTimeSpent &&
+        Array.isArray(stat.dailyAdditionalTimeSpent)
+      ) {
+        console.log(
+          `Day ${new Date(stat.date).toISOString().split("T")[0]}:`,
+          stat.dailyAdditionalTimeSpent
+        );
+        stat.dailyAdditionalTimeSpent.forEach((time) => {
+          const minutes = Math.round(time / 60);
+          console.log(
+            `  Time: ${time}s (${minutes}min) - Valid: ${
+              time >= 60 && time <= 600
+            }`
+          );
+          // Filter: between 0-15 minutes (0-900 seconds)
+          if (time >= 0 && time <= 900) {
+            currentValidTimes.push(time);
+          }
+        });
+      }
+    });
+
+    console.log("Current valid times:", currentValidTimes);
+    console.log("Current valid times count:", currentValidTimes.length);
+
+    const previousValidTimes = [];
+    previousDailyStats.forEach((stat) => {
+      if (
+        stat.dailyAdditionalTimeSpent &&
+        Array.isArray(stat.dailyAdditionalTimeSpent)
+      ) {
+        stat.dailyAdditionalTimeSpent.forEach((time) => {
+          // Filter: between 1-10 minutes (60-600 seconds)
+          if (time >= 0 && time <= 900) {
+            previousValidTimes.push(time);
+          }
+        });
+      }
+    });
+
+    console.log("Previous valid times count:", previousValidTimes.length);
+
+    // Calculate average in SECONDS
+    const currentAvgSeconds =
+      currentValidTimes.length > 0
+        ? Math.round(
+            currentValidTimes.reduce((sum, time) => sum + time, 0) /
+              currentValidTimes.length
+          )
+        : 0;
+
+    const previousAvgSeconds =
+      previousValidTimes.length > 0
+        ? Math.round(
+            previousValidTimes.reduce((sum, time) => sum + time, 0) /
+              previousValidTimes.length
+          )
+        : 0;
+
+    console.log(
+      "Current average seconds:",
+      currentAvgSeconds,
+      `(${Math.round(currentAvgSeconds / 60)} minutes)`
+    );
+    console.log(
+      "Previous average seconds:",
+      previousAvgSeconds,
+      `(${Math.round(previousAvgSeconds / 60)} minutes)`
+    );
+
+    const timeSpentChange =
+      previousAvgSeconds !== 0
+        ? Math.round(
+            ((currentAvgSeconds - previousAvgSeconds) / previousAvgSeconds) *
+              100
+          )
+        : currentAvgSeconds > 0
+        ? 100
+        : 0;
+
+    console.log("Time spent change:", timeSpentChange + "%");
+    console.log("=== END DEBUG ===");
+
+    // Calculate bounce rate
     const currentTotalViews = currentDailyStats.reduce(
       (sum, day) => sum + (day.gameViews || 0),
       0
@@ -230,7 +312,6 @@ export default function DashboardClient({ user, initialData }) {
       0
     );
 
-    // Sum up totals for previous period
     const previousTotalViews = previousDailyStats.reduce(
       (sum, day) => sum + (day.gameViews || 0),
       0
@@ -240,7 +321,6 @@ export default function DashboardClient({ user, initialData }) {
       0
     );
 
-    // Calculate bounce rates from totals
     const currentBounceRate =
       currentTotalViews > 0
         ? Math.round((currentTotalBounces / currentTotalViews) * 100)
@@ -251,11 +331,11 @@ export default function DashboardClient({ user, initialData }) {
         ? Math.round((previousTotalBounces / previousTotalViews) * 100)
         : 0;
 
-    // Calculate change (inverted: lower bounce rate = positive change)
     const bounceRateChange =
       previousBounceRate !== 0
         ? Math.round(
-            ((previousBounceRate - currentBounceRate) / previousBounceRate) * 100
+            ((previousBounceRate - currentBounceRate) / previousBounceRate) *
+              100
           )
         : 0;
 
@@ -268,18 +348,15 @@ export default function DashboardClient({ user, initialData }) {
           previousPeriodCoupons.generated
         ),
       },
-      used: {
-        current: currentPeriodCoupons.used,
-        previous: previousPeriodCoupons.used,
-        change: calculateChange(
-          currentPeriodCoupons.used,
-          previousPeriodCoupons.used
-        ),
+      avgTimeSpent: {
+        current: currentAvgSeconds,
+        previous: previousAvgSeconds,
+        change: timeSpentChange,
       },
       bounceRate: {
         current: currentBounceRate,
         previous: previousBounceRate,
-        change: bounceRateChange, // Using inverted change calculation
+        change: bounceRateChange,
       },
     };
   };
@@ -413,12 +490,12 @@ export default function DashboardClient({ user, initialData }) {
               project={project}
             />
             <StatCard
-              title="Coupons Used"
-              value={couponStats.used.current}
-              change={couponStats.used.change}
+              title="Avg. Time Spent"
+              value={couponStats.avgTimeSpent.current}
+              change={couponStats.avgTimeSpent.change}
               period={periodLabel}
               isLoading={isLoading}
-              type="couponUsed"
+              type="avgTimeSpent"
               stats={filteredStats}
               project={project}
             />
@@ -431,7 +508,7 @@ export default function DashboardClient({ user, initialData }) {
               type="bounceRate"
               stats={filteredStats}
               project={project}
-            />`
+            />
           </div>
 
           <div className="space-y-6">

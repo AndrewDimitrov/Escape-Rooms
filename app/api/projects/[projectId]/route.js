@@ -135,6 +135,7 @@ export async function PATCH(request, { params }) {
         discountType,
         discountValue,
         couponExpiryDays,
+        excludedReferrers,
       } = settings;
 
       // Validate discount type
@@ -199,6 +200,31 @@ export async function PATCH(request, { params }) {
             },
             { status: 400 }
           );
+        }
+      }
+
+      // Validate excluded referrers
+      if (excludedReferrers !== undefined) {
+        if (!Array.isArray(excludedReferrers)) {
+          return NextResponse.json(
+            {
+              error: "Excluded referrers must be an array",
+            },
+            { status: 400 }
+          );
+        }
+
+        // Validate each referrer URL format
+        const urlPattern = /^[a-zA-Z0-9][a-zA-Z0-9-_.]*\.[a-zA-Z]{2,}$/;
+        for (const referrer of excludedReferrers) {
+          if (referrer && !urlPattern.test(referrer)) {
+            return NextResponse.json(
+              {
+                error: `Invalid referrer URL format: ${referrer}`,
+              },
+              { status: 400 }
+            );
+          }
         }
       }
     }
