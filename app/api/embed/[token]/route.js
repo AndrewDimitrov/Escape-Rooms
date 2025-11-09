@@ -129,13 +129,13 @@ export async function GET(request, { params }) {
               const excludedLower = excluded.toLowerCase().trim();
               
               // Remove protocol if present
-              const cleanExcluded = excludedLower.replace(/^https?:\/\//, '');
+              const cleanExcluded = excludedLower.replace(/^https?:\\/\\//, '');
               
               // Check if it's a full URL with path
               if (cleanExcluded.includes('/')) {
                 // Full path matching - check if referrer starts with this path
                 return fullReferrer.startsWith(cleanExcluded) || 
-                      fullReferrer === cleanExcluded.replace(/\/$/, ''); // Handle trailing slash
+                      fullReferrer === cleanExcluded.replace(/\\/$/, ''); // Handle trailing slash
               } else {
                 // Domain-only matching - exact domain or subdomain
                 return referrerHostname === cleanExcluded || 
@@ -428,7 +428,7 @@ export async function GET(request, { params }) {
             font-size: 24px;
             color: white;
             border: 1px solid rgba(255, 255, 255, 0.15);
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 2px 6px rgba(255, 255, 255, 0.2);
             transition: all 0.3s ease;
             display: flex;
             align-items: center;
@@ -487,6 +487,8 @@ export async function GET(request, { params }) {
             justify-content: center;
             margin-bottom: 20px;
             flex-shrink: 0;
+            box-shadow: 0 2px 10px rgba(255, 255, 255, 0.2);
+            z-index: 100001;
           }
 
           #escape-game-container .inventory-slot {
@@ -1100,6 +1102,52 @@ export async function GET(request, { params }) {
                 font-size: calc(17px + 0.9vw);
             }
           }
+
+          #escape-game-container .scroll-hint-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 99999;
+            display: none;
+            opacity: 0;
+            cursor: pointer;
+          }
+
+          #escape-game-container .scroll-hint {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: white;
+          }
+
+          #escape-game-container .scroll-hint svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 15px;
+            margin-right: 4px;
+            fill: white;
+            animation: pulse 2s infinite;
+          }
+
+          #escape-game-container .scroll-hint p {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 0;
+            color: white;
+          }
+
+          @media (max-width: 768px) {
+            #escape-game-container .scroll-hint-overlay {
+              display: flex;
+              justify-content: center;
+              align-items: center;
+            }
+          }
         \`;
         document.head.appendChild(style);
 
@@ -1219,6 +1267,32 @@ export async function GET(request, { params }) {
           });
 
           trackingData.noInteraction = false;
+
+          if (window.innerWidth < 768) {
+            const scrollHint = document.querySelector('.scroll-hint-overlay');
+            if (scrollHint) {
+              // Instantly show (no transition)
+              scrollHint.style.opacity = '1';
+
+              const removeHint = () => {
+                // Add transition *only* when closing
+                scrollHint.style.transition = 'opacity 0.3s ease';
+                scrollHint.style.opacity = '0';
+
+                setTimeout(() => scrollHint.remove(), 300);
+                document.removeEventListener('click', removeHint);
+                document.removeEventListener('touchstart', removeHint);
+                document.removeEventListener('scroll', removeHint);
+              };
+
+              // Delay listener setup so first click doesn’t trigger it
+              setTimeout(() => {
+                document.addEventListener('click', removeHint);
+                document.addEventListener('touchstart', removeHint);
+                document.addEventListener('scroll', removeHint);
+              }, 100);
+            }
+          }
         }
 
         // Create game container
@@ -1231,7 +1305,20 @@ export async function GET(request, { params }) {
         // Create game content with empty background images initially
         container.innerHTML = \`
           <div id="escape-game">
-            <!-- Background layers with IDs - images will be set after preloading -->
+            <!-- Add this right after escape-game div opens -->
+            <div class="scroll-hint-overlay">
+              <div class="scroll-hint">
+                <svg fill="currentColor" viewBox="0 0 1000 1000" version="1.1" xmlns="http://www.w3.org/2000/svg">
+                  <g transform="translate(0.000000,511.000000) scale(0.100000,-0.100000)">
+                    <path d="M1296,4545.5L833.5,4083l474.7-474.7l472.7-472.7l122.2,122.3l122.2,122.2l-264.9,264.9l-264.9,264.9h1238.7h1236.7V4083v173.2H2744.6H1516l254.7,254.7l254.7,254.7l-122.2,122.2c-67.2,67.2-126.3,122.2-132.4,122.2C1764.6,5010,1550.7,4802.2,1296,4545.5z"></path>
+                    <path d="M8117.3,4887.8L7995,4765.5l254.7-254.7l254.7-254.7H7275.8H6049.3V4083v-173.2H7286h1238.7l-264.9-264.9L7995,3380.1l122.3-122.2l122.2-122.3l462.5,462.5c256.7,254.7,464.5,472.7,464.5,484.9c0,20.4-896.5,927-916.8,927C8243.6,5010,8184.5,4955,8117.3,4887.8z"></path>
+                    <path d="M4653.6,3003.1l-326-189.5l-6.1-1361l-6.1-1363l-690.7-489l-690.7-489l-2-853.7v-851.6l686.6-1098.2L4305.2-4790h199.7c110,0,199.7,4.1,199.7,8.2c0,4.1-319.9,521.6-713.1,1149.1l-713.1,1141v709v711.1l501.2,356.6c275,195.6,509.4,360.6,519.5,362.7c10.2,4.1,18.3-328,18.3-819.1v-827.2h173.2h173.2V309.7V2616l173.2,97.8l173.2,95.8l173.2-95.8l173.2-97.8V1175.6V-266.9h173.2h173.2V85.6V436l173.2,97.8c95.8,55,181.3,95.8,189.5,91.7c8.2-4.1,85.6-44.8,173.2-93.7l156.9-87.6V87.6v-354.5h171.1h171.1l12.2,63.1c6.1,34.6,12.2,144.7,12.2,242.5V218l165,97.8c91.7,53,175.2,95.8,191.5,95.8s97.8-40.7,185.4-93.7l161-93.7l-10.2-244.5l-10.2-246.5h179.3h177.3v179.3V89.6l167.1,91.7c91.7,50.9,175.2,89.6,185.4,85.6c10.2-2,91.7-46.9,179.3-97.8l161-93.7V-971.9v-1045.2l-346.4-925L7801.5-3865v-462.5V-4790h173.2h173.2v431.9v429.9l346.4,925l346.4,922.9v1177.6V273l-350.4,201.7l-350.4,201.7l-93.7-55c-50.9-30.6-130.4-73.3-175.2-97.8l-83.5-42.8l-334.1,169.1L7118.9,819l-71.3-38.7c-38.7-22.4-118.2-67.2-175.2-99.8l-103.9-57l-358.6,203.7l-358.6,205.8l-169.1-97.8l-169.1-99.8l-10.2,990.2l-10.2,988.1l-332.1,191.5c-181.3,105.9-342.3,191.5-356.5,189.5C4991.9,3194.7,4832.9,3109.1,4653.6,3003.1z"></path>
+                  </g>
+                </svg>
+                <p>Scroll horizontally to explore</p>
+              </div>
+            </div>
+            <!-- Rest of existing container content -->
             <div class="background-layer active" id="background-1"></div>
             <div class="background-layer" id="background-2"></div>
             <div class="background-layer" id="background-3"></div>
@@ -2047,7 +2134,8 @@ export async function GET(request, { params }) {
           }
 
           ${
-            !project.settings.timeSpentEnabled && !project.settings.exitIntentEnabled
+            !project.settings.timeSpentEnabled &&
+            !project.settings.exitIntentEnabled
               ? `setTimeout(() => {
                   if (isBlocked) return;
                   showGame();

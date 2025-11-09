@@ -91,7 +91,6 @@ export default function DashboardClient({ user, initialData }) {
           date: new Date(stat.date).toISOString(),
           pageViews: stat.pageViews || 0,
           gameViews: stat.gameViews || 0,
-          gameCompletions: stat.gameCompletions || 0,
           noInteraction: stat.noInteraction || 0,
         };
       })
@@ -132,11 +131,10 @@ export default function DashboardClient({ user, initialData }) {
         (acc, stat) => {
           acc.pageViews += stat.pageViews || 0;
           acc.gameViews += stat.gameViews || 0;
-          acc.gameCompletions += stat.gameCompletions || 0;
           acc.noInteraction += stat.noInteraction || 0;
           return acc;
         },
-        { pageViews: 0, gameViews: 0, gameCompletions: 0, noInteraction: 0 }
+        { pageViews: 0, gameViews: 0, noInteraction: 0 }
       );
 
     return periodStats;
@@ -210,11 +208,6 @@ export default function DashboardClient({ user, initialData }) {
         return statDate >= previousCutoff && statDate < currentCutoff;
       }) || [];
 
-    // DEBUG: Let's see what we're working with
-    console.log("=== DEBUG AVG TIME SPENT ===");
-    console.log("Current period days:", currentPeriodDays);
-    console.log("Current daily stats count:", currentDailyStats.length);
-
     // Collect and filter valid times (>= 15 minutes = 900 seconds)
     const currentValidTimes = [];
     currentDailyStats.forEach((stat) => {
@@ -222,17 +215,9 @@ export default function DashboardClient({ user, initialData }) {
         stat.dailyAdditionalTimeSpent &&
         Array.isArray(stat.dailyAdditionalTimeSpent)
       ) {
-        console.log(
-          `Day ${new Date(stat.date).toISOString().split("T")[0]}:`,
-          stat.dailyAdditionalTimeSpent
-        );
         stat.dailyAdditionalTimeSpent.forEach((time) => {
           const minutes = Math.round(time / 60);
-          console.log(
-            `  Time: ${time}s (${minutes}min) - Valid: ${
-              time >= 60 && time <= 600
-            }`
-          );
+
           // Filter: between 0-15 minutes (0-900 seconds)
           if (time >= 0 && time <= 900) {
             currentValidTimes.push(time);
@@ -240,9 +225,6 @@ export default function DashboardClient({ user, initialData }) {
         });
       }
     });
-
-    console.log("Current valid times:", currentValidTimes);
-    console.log("Current valid times count:", currentValidTimes.length);
 
     const previousValidTimes = [];
     previousDailyStats.forEach((stat) => {
@@ -258,8 +240,6 @@ export default function DashboardClient({ user, initialData }) {
         });
       }
     });
-
-    console.log("Previous valid times count:", previousValidTimes.length);
 
     // Calculate average in SECONDS
     const currentAvgSeconds =
@@ -278,17 +258,6 @@ export default function DashboardClient({ user, initialData }) {
           )
         : 0;
 
-    console.log(
-      "Current average seconds:",
-      currentAvgSeconds,
-      `(${Math.round(currentAvgSeconds / 60)} minutes)`
-    );
-    console.log(
-      "Previous average seconds:",
-      previousAvgSeconds,
-      `(${Math.round(previousAvgSeconds / 60)} minutes)`
-    );
-
     const timeSpentChange =
       previousAvgSeconds !== 0
         ? Math.round(
@@ -298,9 +267,6 @@ export default function DashboardClient({ user, initialData }) {
         : currentAvgSeconds > 0
         ? 100
         : 0;
-
-    console.log("Time spent change:", timeSpentChange + "%");
-    console.log("=== END DEBUG ===");
 
     // Calculate bounce rate
     const currentTotalViews = currentDailyStats.reduce(
@@ -420,18 +386,6 @@ export default function DashboardClient({ user, initialData }) {
         change: calculateChange(
           currentStats?.gameViews,
           previousStats?.gameViews
-        ),
-      },
-      completions: {
-        current: currentStats?.gameCompletions || 0,
-        previous: previousStats?.gameCompletions || 0,
-        trend: trendData.map((stat) => ({
-          date: stat.date,
-          value: stat.gameCompletions || 0,
-        })),
-        change: calculateChange(
-          currentStats?.gameCompletions,
-          previousStats?.gameCompletions
         ),
       },
     };

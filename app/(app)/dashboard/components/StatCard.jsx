@@ -29,6 +29,19 @@ export default function StatCard({
 }) {
   const [isHovering, setIsHovering] = useState(false);
 
+  const infoMap = {
+    avgTimeSpent: {
+      text: "Average time a user spent interacting with the game (min)",
+      width: "w-50",
+    },
+    bounceRate: {
+      text: "Users who viewed the game without any interaction (%)",
+      width: "w-48",
+    },
+  };
+
+  const info = infoMap[type];
+
   // Get timezone from project settings, fallback to UTC
   const timezone = project?.settings?.timezone || "UTC";
 
@@ -483,6 +496,50 @@ export default function StatCard({
               <h3 className="text-[var(--contrast-color)] text-sm font-medium">
                 {title}
               </h3>
+
+              {type === "couponGenerated" && (
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-4 w-4 text-[var(--secondary-text)] hover:text-[var(--text-primary)] transition-colors"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
+                </svg>
+              )}
+              {type === "couponGenerated" && (
+                <div className="absolute left-10 top-6 scale-0 transition-all text-center rounded bg-[var(--modal-bg)] p-2 text-xs text-[var(--text-primary)] border border-[var(--primary-border-color)] group-hover:scale-100 w-50">
+                  Number of coupons generated
+                </div>
+              )}
+
+              {type === "avgTimeSpent" && (
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-4 w-4 text-[var(--secondary-text)] hover:text-[var(--text-primary)] transition-colors"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
+                </svg>
+              )}
+              {type === "avgTimeSpent" && (
+                <div className="absolute left-5 top-6 scale-0 transition-all text-center rounded bg-[var(--modal-bg)] p-2 text-xs text-[var(--text-primary)] border border-[var(--primary-border-color)] group-hover:scale-100 w-50">
+                  Average time a user spent interacting with the game (min)
+                </div>
+              )}
 
               {type === "bounceRate" && (
                 <svg

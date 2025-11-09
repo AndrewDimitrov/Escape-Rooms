@@ -81,11 +81,7 @@ export default function AnalyticsCard({
         date: dateStr,
         pageViews: stat?.pageViews || 0,
         gameViews: stat?.gameViews || 0,
-        gameCompletions: stat?.gameCompletions || 0,
-        total:
-          (stat?.pageViews || 0) +
-          (stat?.gameViews || 0) +
-          (stat?.gameCompletions || 0),
+        total: (stat?.pageViews || 0) + (stat?.gameViews || 0),
       };
 
       filled.push(dailyData);
@@ -95,7 +91,6 @@ export default function AnalyticsCard({
     const previousTotals = {
       pageViews: 0,
       gameViews: 0,
-      gameCompletions: 0,
       total: 0,
     };
 
@@ -108,11 +103,7 @@ export default function AnalyticsCard({
       if (stat) {
         previousTotals.pageViews += stat.pageViews || 0;
         previousTotals.gameViews += stat.gameViews || 0;
-        previousTotals.gameCompletions += stat.gameCompletions || 0;
-        previousTotals.total +=
-          (stat.pageViews || 0) +
-          (stat.gameViews || 0) +
-          (stat.gameCompletions || 0);
+        previousTotals.total += (stat.pageViews || 0) + (stat.gameViews || 0);
       }
     }
 
@@ -124,9 +115,7 @@ export default function AnalyticsCard({
     if (!chartData.length) return [0, 5, 10, 15, 20, 25];
 
     const maxValue = Math.max(
-      ...chartData.map((d) =>
-        Math.max(d.pageViews, d.gameViews, d.gameCompletions)
-      )
+      ...chartData.map((d) => Math.max(d.pageViews, d.gameViews))
     );
 
     // If maxValue is 0, return default small scale
@@ -198,10 +187,9 @@ export default function AnalyticsCard({
     (acc, item) => ({
       pageViews: acc.pageViews + item.pageViews,
       gameViews: acc.gameViews + item.gameViews,
-      gameCompletions: acc.gameCompletions + item.gameCompletions,
       total: acc.total + item.total,
     }),
-    { pageViews: 0, gameViews: 0, gameCompletions: 0, total: 0 }
+    { pageViews: 0, gameViews: 0, total: 0 }
   );
 
   // Calculate growth percentages
@@ -216,10 +204,6 @@ export default function AnalyticsCard({
   const gameViewsGrowthPercentage = calculateGrowthPercentage(
     totals.gameViews,
     previousPeriodTotals?.gameViews
-  );
-  const gameCompletionsGrowthPercentage = calculateGrowthPercentage(
-    totals.gameCompletions,
-    previousPeriodTotals?.gameCompletions
   );
 
   // --- Formatting helpers ---
@@ -367,28 +351,6 @@ export default function AnalyticsCard({
                 )}
               </div>
             </div>
-            <div className="flex items-center justify-between gap-6">
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-1 bg-cyan-500 rounded"></div>
-                <span className="text-[var(--components-main-color)] text-xs">
-                  Game Completions
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-[var(--contrast-color)] font-medium">
-                  {formatValue(totals.gameCompletions)}
-                </span>
-                {formatChange(gameCompletionsGrowthPercentage) && (
-                  <span
-                    className={`text-xs font-medium px-1.5 py-1 pb-0.5 rounded ${getChangeColor(
-                      gameCompletionsGrowthPercentage
-                    )}`}
-                  >
-                    {formatChange(gameCompletionsGrowthPercentage)}
-                  </span>
-                )}
-              </div>
-            </div>
           </div>
         </div>
       </div>
@@ -411,17 +373,6 @@ export default function AnalyticsCard({
                 <linearGradient id="colorGameViews" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.4} />
                   <stop offset="95%" stopColor="#3B82F6" stopOpacity={0.1} />
-                </linearGradient>
-                {/* Game Completions gradient (light blue) */}
-                <linearGradient
-                  id="colorGameCompletions"
-                  x1="0"
-                  y1="0"
-                  x2="0"
-                  y2="1"
-                >
-                  <stop offset="5%" stopColor="#06B6D4" stopOpacity={0.4} />
-                  <stop offset="95%" stopColor="#06B6D4" stopOpacity={0.1} />
                 </linearGradient>
               </defs>
 
@@ -460,16 +411,6 @@ export default function AnalyticsCard({
                 tickLine={false}
                 width={50}
                 domain={[0, Math.max(...yMilestones)]}
-              />
-
-              {/* Game Completions - Light blue area */}
-              <Area
-                type="linear"
-                dataKey="gameCompletions"
-                stroke="#06B6D4"
-                fill="url(#colorGameCompletions)"
-                strokeWidth={2}
-                dot={false}
               />
 
               {/* Game Views - Blue area */}
@@ -544,17 +485,6 @@ export default function AnalyticsCard({
                           </div>
                           <span className="text-sm text-[var(--contrast-color)] font-medium">
                             {formatValue(data.gameViews)}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between gap-8">
-                          <div className="flex items-center gap-2">
-                            <div className="w-2 h-2 rounded-full bg-cyan-500"></div>
-                            <span className="text-xs text-[var(--components-main-color)]">
-                              Game Completions
-                            </span>
-                          </div>
-                          <span className="text-sm text-[var(--contrast-color)] font-medium">
-                            {formatValue(data.gameCompletions)}
                           </span>
                         </div>
                       </div>

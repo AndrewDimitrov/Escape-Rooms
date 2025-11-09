@@ -2,30 +2,6 @@
 
 import React from "react";
 
-// Storage keys
-export const STORAGE_KEYS = {
-  THEME: "theme",
-};
-
-// Theme management functions
-export const getInitialTheme = () => {
-  if (typeof window === "undefined") return "light";
-  try {
-    const saved = window.sessionStorage.getItem(STORAGE_KEYS.THEME);
-    return saved || "light";
-  } catch {
-    return "light";
-  }
-};
-
-export const setTheme = (theme) => {
-  if (typeof window === "undefined") return;
-  try {
-    window.sessionStorage.setItem(STORAGE_KEYS.THEME, theme);
-  } catch {}
-  document.documentElement.setAttribute("data-theme", theme);
-};
-
 // Documentation content
 export const docsContent = {
   "Getting Started": {
