@@ -358,12 +358,15 @@ export async function GET(request, { params }) {
             position: fixed;
             top: 50%;
             left: 50%;
-            /* transform will be set by JavaScript */
             display: none;
             z-index: 100000;
             border-radius: 12px;
             overflow: hidden;
             box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+          }
+
+          #escape-game-container.hide-scrollbar-added::-webkit-scrollbar {
+            display: none;
           }
 
           #escape-game-overlay {
@@ -1116,10 +1119,92 @@ export async function GET(request, { params }) {
             cursor: pointer;
           }
 
+          @media (max-width: 600px) {
+  #escape-game-fixed-ui {
+    pointer-events: none;
+  }
+  
+  #escape-game-fixed-ui > * {
+    pointer-events: auto;
+  }
+  
+  #escape-game-fixed-ui .scroll-hint-overlay {
+    display: flex !important;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+  }
+  
+  #escape-game-fixed-ui .message-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 999;
+  }
+  
+  #escape-game-fixed-ui .intro-message,
+  #escape-game-fixed-ui .success-message,
+  #escape-game-fixed-ui .time-up-message,
+  #escape-game-fixed-ui .how-to-escape {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 85%;
+    max-width: 400px;
+    max-height: 85vh;
+    overflow-y: auto;
+    z-index: 1000;
+  }
+  
+  #escape-game-fixed-ui .game-header {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 48px);
+    z-index: 100;
+  }
+  
+  #escape-game-fixed-ui .inventory {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+  }
+  
+  #escape-game-fixed-ui .nav-left {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 100;
+  }
+  
+  #escape-game-fixed-ui .nav-right {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%) rotateY(180deg);
+    z-index: 100;
+  }
+}
+  
           #escape-game-container .scroll-hint {
             position: absolute;
             top: 50%;
             left: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
             transform: translate(-50%, -50%);
             text-align: center;
             color: white;
@@ -1139,14 +1224,6 @@ export async function GET(request, { params }) {
             font-weight: 600;
             margin: 0;
             color: white;
-          }
-
-          @media (max-width: 768px) {
-            #escape-game-container .scroll-hint-overlay {
-              display: flex;
-              justify-content: center;
-              align-items: center;
-            }
           }
         \`;
         document.head.appendChild(style);
@@ -1258,6 +1335,41 @@ export async function GET(request, { params }) {
             introMessage.remove();
             introMessageOverlay.classList.add('hidden');
           }
+          if (window.innerWidth < 600) {
+            const scrollHint = document.querySelector('.scroll-hint-overlay');
+            if (scrollHint) {
+              // Show the scroll hint
+              scrollHint.style.display = 'flex';
+              scrollHint.style.opacity = '1';
+
+              const removeHint = () => {
+                // Add transition *only* when closing
+                scrollHint.style.transition = 'opacity 0.3s ease';
+                scrollHint.style.opacity = '0';
+
+                setTimeout(() => {
+                  scrollHint.style.display = 'none';
+                  scrollHint.remove();
+                }, 300);
+                document.removeEventListener('click', removeHint);
+                document.removeEventListener('touchstart', removeHint);
+                const container = document.getElementById('escape-game-container');
+                if (container) {
+                  container.removeEventListener('scroll', removeHint);
+                }
+              };
+
+              // Delay listener setup so first click doesn't trigger it
+              setTimeout(() => {
+                document.addEventListener('click', removeHint);
+                document.addEventListener('touchstart', removeHint);
+                const container = document.getElementById('escape-game-container');
+                if (container) {
+                  container.addEventListener('scroll', removeHint);
+                }
+              }, 100);
+            }
+          }
           
           // Enable navigation arrows
           const navButtons = document.querySelectorAll('.navigation-arrows');
@@ -1267,32 +1379,6 @@ export async function GET(request, { params }) {
           });
 
           trackingData.noInteraction = false;
-
-          if (window.innerWidth < 768) {
-            const scrollHint = document.querySelector('.scroll-hint-overlay');
-            if (scrollHint) {
-              // Instantly show (no transition)
-              scrollHint.style.opacity = '1';
-
-              const removeHint = () => {
-                // Add transition *only* when closing
-                scrollHint.style.transition = 'opacity 0.3s ease';
-                scrollHint.style.opacity = '0';
-
-                setTimeout(() => scrollHint.remove(), 300);
-                document.removeEventListener('click', removeHint);
-                document.removeEventListener('touchstart', removeHint);
-                document.removeEventListener('scroll', removeHint);
-              };
-
-              // Delay listener setup so first click doesn’t trigger it
-              setTimeout(() => {
-                document.addEventListener('click', removeHint);
-                document.addEventListener('touchstart', removeHint);
-                document.addEventListener('scroll', removeHint);
-              }, 100);
-            }
-          }
         }
 
         // Create game container
@@ -1301,7 +1387,31 @@ export async function GET(request, { params }) {
 
         const overlay = document.createElement('div');
         overlay.id = 'escape-game-overlay';
-        
+
+        // Create a wrapper to hold both the game and the fixed UI
+        const wrapper = document.createElement('div');
+        wrapper.id = 'escape-game-wrapper';
+        wrapper.style.cssText = \`
+          position: fixed;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          pointer-events: none;
+        \`;
+
+        // Create fixed UI container (sibling to game container)
+        const fixedUI = document.createElement('div');
+        fixedUI.id = 'escape-game-fixed-ui';
+        fixedUI.style.cssText = \`
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          pointer-events: none;
+          z-index: 100;
+        \`;
+
         // Create game content with empty background images initially
         container.innerHTML = \`
           <div id="escape-game">
@@ -1325,7 +1435,7 @@ export async function GET(request, { params }) {
             <div class="background-layer" id="background-3-completed"></div>
             <div class="background-layer" id="background-4"></div>
             <div class="background-layer" id="background-5"></div>
-            
+          
             <div class="game-header">
               <div class="game-timer" id="game-timer">0:55</div>
                 <button class="close-button" aria-label="Close">
@@ -1345,17 +1455,17 @@ export async function GET(request, { params }) {
                   </svg>
                 </button>            
               </div>
-            
+          
             <button class="navigation-arrows nav-left"></button>
             <button class="navigation-arrows nav-right"></button>
-            
+          
             <div class="message-overlay" id="message-overlay"></div>
 
             <div class="intro-message">
-              <h3>You’re locked in the house!</h3>
+              <h3>You're locked in the house!</h3>
               <div class="discount-info">
                 Escape within <span class="escape-timer">0:55</span> seconds
-                <p> to unlock 
+                <p> to unlock
                   <span style="font-weight: 700; color: #16A34A; text-decoration: underline wavy #16A34A;">
                   \${discountValue}\${discountType === "fixed" ? "$" : "%"}</span> discount.
                 </p>
@@ -1363,7 +1473,7 @@ export async function GET(request, { params }) {
               <button class="start-game-button" onclick="showEscapeInstructions()">How do I escape?</button>
               <button class="skip-intro" onclick="window.startEscapeGame()">Skip Intro</button>
             </div>
-            
+          
             <div class="game-content">
               <div class="game-area" id="game-area">
                 <div class="special-spot"></div>
@@ -1593,57 +1703,281 @@ export async function GET(request, { params }) {
         document.body.appendChild(overlay);
         document.body.appendChild(container);
 
-        function initGameScaler(containerId, baseWidth = 750, baseHeight = 750) {
-          const container = document.getElementById(containerId);
-          if (!container) return;
-          
-          function updateScale() {
-            // Get viewport dimensions
-            const viewportWidth = window.innerWidth;
-            const viewportHeight = window.innerHeight;
-                        
-            // Check if mobile
-            const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-            
-            // Use different scaling factors for mobile
-            const mobileScaleFactor = 0.95;
-            const desktopScaleFactor = 0.75;
-            const scaleFactor = isMobile ? mobileScaleFactor : desktopScaleFactor;
-            
-            // Calculate max dimensions
-            const maxWidth = viewportWidth * scaleFactor;
-            const maxHeight = viewportHeight * scaleFactor;
-            
-            const scaleX = maxWidth / baseWidth;
-            const scaleY = maxHeight / baseHeight;
-            
-            // Use the smaller scale to ensure it fits
-            const scale = Math.min(scaleX, scaleY, isMobile ? 1.5 : 1);
-                        
-            // Apply the scale transform
-            container.style.width = \`\${baseWidth}px\`;
-            container.style.height = \`\${baseHeight}px\`;
-            container.style.transform = \`translate(-50%, -50%) scale(\${scale})\`;
-            container.style.transformOrigin = 'center center';
-
-            // Force redraw
-            container.style.display = 'none';
-            container.offsetHeight;
-            container.style.display = 'flex';
-          }
-          
-          // Initial scale
-          updateScale();
-          
-          // Update on orientation change and resize
-          window.addEventListener('orientationchange', () => {
-            setTimeout(updateScale, 100);
-          });
-          
-          window.addEventListener('resize', () => {
-            requestAnimationFrame(updateScale);
-          });
+function initGameScaler(containerId, baseWidth = 750, baseHeight = 750) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  
+  function updateScale() {
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    const isMobile = viewportWidth < 600;
+    
+    if (!isMobile) {
+      // Desktop: use original scaling logic
+      const desktopScaleFactor = 0.75;
+      const maxWidth = viewportWidth * desktopScaleFactor;
+      const maxHeight = viewportHeight * desktopScaleFactor;
+      
+      const scaleX = maxWidth / baseWidth;
+      const scaleY = maxHeight / baseHeight;
+      const scale = Math.min(scaleX, scaleY, 1);
+      
+      container.style.width = \`\${baseWidth}px\`;
+      container.style.height = \`\${baseHeight}px\`;
+      container.style.transform = \`translate(-50%, -50%) scale(\${scale})\`;
+      container.style.transformOrigin = 'center center';
+      container.style.overflowX = 'visible';
+      container.style.overflowY = 'visible';
+      
+      if (container._touchScrollEnabled) {
+        container.removeEventListener('touchstart', container._handleTouchStart);
+        container.removeEventListener('touchmove', container._handleTouchMove);
+        container.removeEventListener('touchend', container._handleTouchEnd);
+        container.removeEventListener('scroll', container._handleScroll);
+        container._touchScrollEnabled = false;
+      }
+      
+      const innerContent = container.querySelector('.escape-game-inner-content');
+      if (innerContent && innerContent.children.length > 0) {
+        while (innerContent.firstChild) {
+          container.appendChild(innerContent.firstChild);
         }
+        innerContent.remove();
+      }
+      
+      // Reset UI positions
+      const uiSelectors = ['.game-header', '.inventory', '.nav-left', '.nav-right', 
+                          '.intro-message', '.success-message', '.time-up-message', 
+                          '.how-to-escape', '.message-overlay', '.scroll-hint-overlay'];
+      uiSelectors.forEach(selector => {
+        const el = container.querySelector(selector);
+        if (el) {
+          el.style.position = '';
+          el.style.left = '';
+          el.style.right = '';
+          el.style.top = '';
+          el.style.bottom = '';
+          el.style.transform = '';
+          el.style.width = '';
+        }
+      });
+      
+    } else {
+      // Mobile: scrollable with following UI
+      const spacing = 25;
+      const availableWidth = viewportWidth - spacing;
+      const availableHeight = viewportHeight - spacing;
+      
+      const visibleWidth = Math.min(availableWidth, availableHeight);
+      const scale = availableHeight / baseHeight;
+      const scaledGameWidth = baseWidth * scale;
+      
+      container.style.width = \`\${visibleWidth}px\`;
+      container.style.height = \`\${availableHeight}px\`;
+      container.style.transform = \`translate(-50%, -50%)\`;
+      container.style.transformOrigin = 'center center';
+      container.style.overflowX = 'scroll';
+      container.style.overflowY = 'hidden';
+      container.style.scrollbarWidth = 'none';
+      container.style.msOverflowStyle = 'none';
+      
+      if (!container.classList.contains('hide-scrollbar-added')) {
+        container.classList.add('hide-scrollbar-added');
+      }
+      
+      // Create inner content wrapper
+      let innerContent = container.querySelector('.escape-game-inner-content');
+      if (!innerContent) {
+        innerContent = document.createElement('div');
+        innerContent.className = 'escape-game-inner-content';
+        
+        const children = Array.from(container.children);
+        children.forEach(child => {
+          innerContent.appendChild(child);
+        });
+        
+        container.appendChild(innerContent);
+      }
+      
+      innerContent.style.width = \`\${baseWidth}px\`;
+      innerContent.style.height = \`\${baseHeight}px\`;
+      innerContent.style.transform = \`scale(\${scale})\`;
+      innerContent.style.transformOrigin = 'top left';
+      innerContent.style.minWidth = \`\${baseWidth}px\`;
+      innerContent.style.position = 'relative';
+      
+      // Function to update UI positions based on scroll
+      function updateUIPositions() {
+        const scrollLeft = container.scrollLeft;
+        const scrollRatio = scrollLeft / scale;
+        const viewportWidthInGameSpace = visibleWidth / scale;
+        
+        // Add small padding to keep elements fully inside (fix the 8px issue)
+        const padding = 8;
+        
+        // Clamp center position to keep UI within game bounds
+        const minCenterX = (viewportWidthInGameSpace / 2) + padding;
+        const maxCenterX = baseWidth - (viewportWidthInGameSpace / 2) - padding;
+        const centerX = Math.max(minCenterX, Math.min(maxCenterX, scrollRatio + (viewportWidthInGameSpace / 2)));
+        
+        // Clamp left edge
+        const leftEdge = Math.max(padding, scrollRatio);
+        const rightEdge = Math.min(baseWidth - padding, scrollRatio + viewportWidthInGameSpace);
+        
+        // Update header
+        const header = innerContent.querySelector('.game-header');
+        if (header) {
+          header.style.position = 'absolute';
+          header.style.left = \`\${centerX}px\`;
+          header.style.top = '12px';
+          header.style.transform = 'translateX(-50%)';
+          header.style.width = \`\${Math.min(viewportWidthInGameSpace - 48, baseWidth - 48)}px\`;
+        }
+        
+        // Update inventory
+        const inventory = innerContent.querySelector('.inventory');
+        if (inventory) {
+          inventory.style.position = 'absolute';
+          inventory.style.left = \`\${centerX}px\`;
+          inventory.style.bottom = '12px';
+          inventory.style.transform = 'translateX(-50%)';
+        }
+        
+        // Update nav left
+        const navLeft = innerContent.querySelector('.nav-left');
+        if (navLeft) {
+          const navLeftPos = Math.max(12 + padding, leftEdge + 12);
+          navLeft.style.position = 'absolute';
+          navLeft.style.left = \`\${navLeftPos}px\`;
+          navLeft.style.top = '50%';
+          navLeft.style.transform = 'translateY(-50%)';
+          navLeft.style.zIndex = '100';
+        }
+        
+        // Update nav right
+        const navRight = innerContent.querySelector('.nav-right');
+        if (navRight) {
+          const navRightPos = Math.min(baseWidth - 72 - padding, rightEdge - 72);
+          navRight.style.position = 'absolute';
+          navRight.style.left = \`\${navRightPos}px\`;
+          navRight.style.top = '50%';
+          navRight.style.transform = 'translateY(-50%) rotateY(180deg)';
+        }
+        
+        // Update popups (centered)
+        const popups = ['.intro-message', '.success-message', '.time-up-message', '.how-to-escape'];
+        popups.forEach(selector => {
+          const popup = innerContent.querySelector(selector);
+          if (popup) {
+            const popupWidth = Math.min(viewportWidthInGameSpace * 0.85, baseWidth * 0.85);
+            popup.style.position = 'absolute';
+            popup.style.left = \`\${centerX}px\`;
+            popup.style.top = '50%';
+            popup.style.transform = 'translate(-50%, -50%)';
+            popup.style.width = \`\${popupWidth}px\`;
+            popup.style.maxWidth = \`\${popupWidth}px\`;
+            popup.style.maxHeight = \`\${baseHeight * 0.85}px\`;
+            popup.style.overflowY = 'auto';
+          }
+        });
+        
+        // Update message overlay
+        const overlay = innerContent.querySelector('.message-overlay');
+        if (overlay) {
+          const overlayWidth = rightEdge - leftEdge;
+          overlay.style.position = 'absolute';
+          overlay.style.left = \`\${leftEdge}px\`;
+          overlay.style.top = '0';
+          overlay.style.width = \`\${overlayWidth}px\`;
+          overlay.style.height = \`\${baseHeight}px\`;
+        }
+        
+        // Update scroll hint overlay
+        const scrollHint = innerContent.querySelector('.scroll-hint-overlay');
+        if (scrollHint) {
+          const overlayWidth = rightEdge - leftEdge;
+          scrollHint.style.position = 'absolute';
+          scrollHint.style.left = \`\${leftEdge}px\`;
+          scrollHint.style.top = '0';
+          scrollHint.style.width = \`\${overlayWidth}px\`;
+          scrollHint.style.height = \`\${baseHeight}px\`;
+          scrollHint.style.display = 'none';
+          scrollHint.style.justifyContent = 'center';
+          scrollHint.style.alignItems = 'center';
+          scrollHint.style.zIndex = '9999';
+        }
+      }
+      
+      // Initial UI position
+      updateUIPositions();
+      
+      // Center scroll position
+      setTimeout(() => {
+        if (!container._hasBeenCentered) {
+          const scrollCenter = (scaledGameWidth - visibleWidth) / 2;
+          container.scrollLeft = scrollCenter;
+          container._hasBeenCentered = true;
+          updateUIPositions();
+        }
+      }, 0);
+      
+      // Update UI on scroll
+      container._handleScroll = () => {
+        updateUIPositions();
+      };
+      
+      if (!container._scrollListenerAdded) {
+        container.addEventListener('scroll', container._handleScroll, { passive: true });
+        container._scrollListenerAdded = true;
+      }
+      
+      // Enable touch scrolling
+      if (!container._touchScrollEnabled) {
+        let startX = 0;
+        let scrollLeft = 0;
+        let isScrolling = false;
+        
+        container._handleTouchStart = (e) => {
+          if (e.touches.length !== 1) return;
+          startX = e.touches[0].pageX;
+          scrollLeft = container.scrollLeft;
+          isScrolling = true;
+        };
+        
+        container._handleTouchMove = (e) => {
+          if (!isScrolling) return;
+          const x = e.touches[0].pageX;
+          const deltaX = startX - x;
+          container.scrollLeft = scrollLeft + deltaX;
+        };
+        
+        container._handleTouchEnd = () => {
+          isScrolling = false;
+        };
+        
+        container.addEventListener('touchstart', container._handleTouchStart, { passive: true });
+        container.addEventListener('touchmove', container._handleTouchMove, { passive: true });
+        container.addEventListener('touchend', container._handleTouchEnd, { passive: true });
+        
+        container._touchScrollEnabled = true;
+      }
+    }
+    
+    container.style.display = 'none';
+    container.offsetHeight;
+    container.style.display = 'flex';
+  }
+  
+  updateScale();
+  
+  window.addEventListener('orientationchange', () => {
+    setTimeout(updateScale, 100);
+  });
+  
+  window.addEventListener('resize', () => {
+    requestAnimationFrame(updateScale);
+  });
+}
 
         // Usage in your game code:
         // Call this after creating and appending your container to the DOM
@@ -1912,7 +2246,7 @@ export async function GET(request, { params }) {
                   // Create success message container
                   const successMessage = document.createElement('div');
                   successMessage.classList.add('success-message');
-
+                  
                   // Initial message content
                   successMessage.innerHTML = \`
                     <h3 class="success-title">Nice work!</h3>
