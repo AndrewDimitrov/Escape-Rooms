@@ -90,6 +90,7 @@ export async function GET(request, { params }) {
         let hasInteracted = false;
         let gameStartTime = null;
         let totalTimeSpent = 0;
+        let lockedScrollPosition = 0;
         let gameCompleted = false;
         let dataSent = false;
         let currentBackground = 1;
@@ -678,6 +679,10 @@ export async function GET(request, { params }) {
             transform: scale(0.95);
           }
 
+          #escape-game-container .no-transition {
+            transition: none !important;
+          }
+
           #escape-game-container .time-up-message {
             position: absolute;
             top: 48%;
@@ -1010,18 +1015,38 @@ export async function GET(request, { params }) {
             top: 25px;
             left: 50%;
             transform: translateX(-50%);
-            background: #f59e0b;
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
             color: #fff;
-            padding: 15px 22px;
-            border-radius: 10px;
-            font-size: 20px;
+            padding: 15px 22px 15px 20px;
+            border-radius: 12px;
+            font-size: 22px;
             font-weight: 700;
             z-index: 15;
-            box-shadow: 2px 8px 28px rgba(0, 0, 0, 0.75);
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.75), 0 0 0 2px rgba(255, 255, 255, 0.1);
             text-align: center;
             letter-spacing: 0.3px;
             animation: hint-fade-in 0.4s ease-out;
             backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 320px;
+          }
+
+          #escape-game-container .hint-message svg {
+            flex-shrink: 0;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+          }
+
+          @keyframes hint-fade-in {
+            from {
+              opacity: 0;
+              transform: translateX(-50%) translateY(-10px);
+            }
+            to {
+              opacity: 1;
+              transform: translateX(-50%) translateY(0);
+            }
           }
 
           /* Optional subtle animation */
@@ -1120,83 +1145,84 @@ export async function GET(request, { params }) {
           }
 
           @media (max-width: 600px) {
-  #escape-game-fixed-ui {
-    pointer-events: none;
-  }
-  
-  #escape-game-fixed-ui > * {
-    pointer-events: auto;
-  }
-  
-  #escape-game-fixed-ui .scroll-hint-overlay {
-    display: flex !important;
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    justify-content: center;
-    align-items: center;
-    z-index: 9999;
-  }
-  
-  #escape-game-fixed-ui .message-overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 999;
-  }
-  
-  #escape-game-fixed-ui .intro-message,
-  #escape-game-fixed-ui .success-message,
-  #escape-game-fixed-ui .time-up-message,
-  #escape-game-fixed-ui .how-to-escape {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    width: 85%;
-    max-width: 400px;
-    max-height: 85vh;
-    overflow-y: auto;
-    z-index: 1000;
-  }
-  
-  #escape-game-fixed-ui .game-header {
-    position: absolute;
-    top: 12px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: calc(100% - 48px);
-    z-index: 100;
-  }
-  
-  #escape-game-fixed-ui .inventory {
-    position: absolute;
-    bottom: 12px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 100;
-  }
-  
-  #escape-game-fixed-ui .nav-left {
-    position: absolute;
-    left: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 100;
-  }
-  
-  #escape-game-fixed-ui .nav-right {
-    position: absolute;
-    right: 12px;
-    top: 50%;
-    transform: translateY(-50%) rotateY(180deg);
-    z-index: 100;
-  }
-}
+            #escape-game-fixed-ui {
+              pointer-events: none;
+            }
+            
+            #escape-game-fixed-ui > * {
+              pointer-events: auto;
+            }
+            
+            #escape-game-fixed-ui .scroll-hint-overlay {
+              display: flex !important;
+              position: absolute;
+              top: 0;
+              left: 0;
+              width: 100%;
+              height: 100%;
+              justify-content: center;
+              align-items: center;
+              z-index: 99999;
+            }
+            
+            #escape-game-fixed-ui .message-overlay {
+              position: absolute;
+              top: 0;
+              left: 0;
+              width: 100%;
+              height: 100%;
+              z-index: 999;
+            }
+            
+            #escape-game-fixed-ui .intro-message,
+            #escape-game-fixed-ui #instructions-message,
+            #escape-game-fixed-ui .success-message,
+            #escape-game-fixed-ui .time-up-message,
+            #escape-game-fixed-ui .how-to-escape {
+              position: absolute;
+              left: 50%;
+              top: 50%;
+              transform: translate(-50%, -50%);
+              width: 85%;
+              max-width: 400px;
+              max-height: 85vh;
+              overflow-y: auto;
+              z-index: 1000;
+            }
+            
+            #escape-game-fixed-ui .game-header {
+              position: absolute;
+              top: 12px;
+              left: 50%;
+              transform: translateX(-50%);
+              width: calc(100% - 48px);
+              z-index: 100;
+            }
+            
+            #escape-game-fixed-ui .inventory {
+              position: absolute;
+              bottom: 12px;
+              left: 50%;
+              transform: translateX(-50%);
+              z-index: 100;
+            }
+            
+            #escape-game-fixed-ui .nav-left {
+              position: absolute;
+              left: 12px;
+              top: 50%;
+              transform: translateY(-50%);
+              z-index: 100;
+            }
+            
+            #escape-game-fixed-ui .nav-right {
+              position: absolute;
+              right: 12px;
+              top: 50%;
+              transform: translateY(-50%) rotateY(180deg);
+              z-index: 100;
+            }
+          }
   
           #escape-game-container .scroll-hint {
             position: absolute;
@@ -1329,12 +1355,19 @@ export async function GET(request, { params }) {
           startGameTimer();
           
           // Remove intro message
-          const introMessage = document.querySelector('.intro-message');
+          const introMessage = document.getElementById('intro-message');
+          const instructionsMessage = document.getElementById('instructions-message');
           const introMessageOverlay = document.querySelector('.message-overlay')
+
           if (introMessage) {
             introMessage.remove();
             introMessageOverlay.classList.add('hidden');
+            instructionsMessage.remove();
+            instructionsMessage.classList.add('hidden');
           }
+
+          enableHorizontalScroll();
+
           if (window.innerWidth < 600) {
             const scrollHint = document.querySelector('.scroll-hint-overlay');
             if (scrollHint) {
@@ -1461,7 +1494,8 @@ export async function GET(request, { params }) {
           
             <div class="message-overlay" id="message-overlay"></div>
 
-            <div class="intro-message">
+            <!-- Initial intro message -->
+            <div class="intro-message" id="intro-message">
               <h3>You're locked in the house!</h3>
               <div class="discount-info">
                 Escape within <span class="escape-timer">0:55</span> seconds
@@ -1473,7 +1507,44 @@ export async function GET(request, { params }) {
               <button class="start-game-button" onclick="showEscapeInstructions()">How do I escape?</button>
               <button class="skip-intro" onclick="window.startEscapeGame()">Skip Intro</button>
             </div>
-          
+
+            <!-- Preloaded instructions message (hidden) -->
+            <div class="intro-message" id="instructions-message" style="display: none; opacity: 0;">
+              <h3>How to Escape:</h3>
+              <div class="discount-info how-to-esacpe">
+                <p>🔍 <strong>Search</strong> for hidden clues</p>
+                <p>🎒 <strong>Collect items</strong> in your inventory</p>
+                <p>🚪 <strong>Use the key</strong> to unlock the door and escape!</p>
+                <p style="margin: 18px 0;">You have <span style="display: inline-block; margin-left: 0.3em; padding: 0.1em 0.2em; background-color: #F59E0B; color: white; font-weight: 700; font-size: 19px; border-radius: 4px;">0:55</span> seconds to escape!</p>
+              </div>
+              <button class="start-game-button" onclick="window.startEscapeGame()">Start Game!</button>
+            </div>
+
+            <!-- Preloaded success message (hidden) -->
+            <div class="message-overlay" id="success-overlay" style="display: none;">
+              <div class="success-message">
+                <h3 class="success-title">Nice work!</h3>
+                <div class="success-content">
+                  You've earned your discount! Ready to conquer a <i>real</i> escape room?
+                  <div id="code-container" class="code-container">
+                    <span class="code-text">GENERATE DISCOUNT CODE!</span>
+                  </div>
+                  <div class="discount-info" id="discount-info-display" style="font-size: 17px; display: none;"> 
+                    Your reward: <span class="discount-value" id="discount-value-display"></span> 
+                  </div>
+
+                  <button id="go-back-success" class="go-back" style="margin-top: 20px;">
+                    <span class="arrow">
+                      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path fill-rule="evenodd" clip-rule="evenodd" d="M11.7071 4.29289C12.0976 4.68342 12.0976 5.31658 11.7071 5.70711L6.41421 11H20C20.5523 11 21 11.4477 21 12C21 12.5523 20.5523 13 20 13H6.41421L11.7071 18.2929C12.0976 18.6834 12.0976 19.3166 11.7071 19.7071C11.3166 20.0976 10.6834 20.0976 10.2929 19.7071L3.29289 12.7071C3.10536 12.5196 3 12.2652 3 12C3 11.7348 3.10536 11.4804 3.29289 11.2929L10.2929 4.29289C10.6834 3.90237 11.3166 3.90237 11.7071 4.29289Z" fill="#000000"></path>
+                      </svg>
+                    </span>
+                    Back to website!
+                  </button>
+                </div>
+              </div>
+            </div>
+
             <div class="game-content">
               <div class="game-area" id="game-area">
                 <div class="special-spot"></div>
@@ -1512,6 +1583,332 @@ export async function GET(request, { params }) {
             </div>
           </div>
         \`;
+
+        function disableHorizontalScroll() {
+          if(window.innerWidth < 600) {
+            const container = document.getElementById('escape-game-container');
+            
+            // Save current scroll position
+            lockedScrollPosition = container.scrollLeft;
+            
+            // Disable scrolling
+            container.style.overflow = 'hidden';
+            container.style.touchAction = 'none';
+            
+            // Prevent programmatic scrolling
+            container._scrollLocked = true;
+            
+            // Add event listener to force scroll position
+            container._lockScrollHandler = () => {
+              if (container._scrollLocked) {
+                container.scrollLeft = lockedScrollPosition;
+              }
+            };
+            container.addEventListener('scroll', container._lockScrollHandler);
+          }
+        }
+
+        function enableHorizontalScroll() {
+          if(window.innerWidth < 600) {
+            const container = document.getElementById('escape-game-container');
+            
+            // Re-enable scrolling
+            container.style.overflow = 'scroll';
+            container.style.overflowY = 'hidden';
+            container.style.touchAction = 'auto';
+            
+            // Unlock scroll
+            container._scrollLocked = false;
+            
+            // Remove lock handler
+            if (container._lockScrollHandler) {
+              container.removeEventListener('scroll', container._lockScrollHandler);
+            }
+          }
+        }
+
+        function initGameScaler(containerId, baseWidth = 750, baseHeight = 750) {
+          const container = document.getElementById(containerId);
+          if (!container) return;
+          
+          function updateScale() {
+            const viewportWidth = window.innerWidth;
+            const viewportHeight = window.innerHeight;
+            const isMobile = viewportWidth < 600;
+            
+            if (!isMobile) {
+              // Desktop: use original scaling logic
+              const desktopScaleFactor = 0.75;
+              const maxWidth = viewportWidth * desktopScaleFactor;
+              const maxHeight = viewportHeight * desktopScaleFactor;
+              
+              const scaleX = maxWidth / baseWidth;
+              const scaleY = maxHeight / baseHeight;
+              const scale = Math.min(scaleX, scaleY, 1);
+              
+              container.style.width = \`\${baseWidth}px\`;
+              container.style.height = \`\${baseHeight}px\`;
+              container.style.transform = \`translate(-50%, -50%) scale(\${scale})\`;
+              container.style.transformOrigin = 'center center';
+              container.style.overflowX = 'visible';
+              container.style.overflowY = 'visible';
+              
+              if (container._touchScrollEnabled) {
+                container.removeEventListener('touchstart', container._handleTouchStart);
+                container.removeEventListener('touchmove', container._handleTouchMove);
+                container.removeEventListener('touchend', container._handleTouchEnd);
+                container.removeEventListener('scroll', container._handleScroll);
+                container._touchScrollEnabled = false;
+              }
+              
+              const innerContent = container.querySelector('.escape-game-inner-content');
+              if (innerContent && innerContent.children.length > 0) {
+                while (innerContent.firstChild) {
+                  container.appendChild(innerContent.firstChild);
+                }
+                innerContent.remove();
+              }
+              
+              // Reset UI positions
+              const uiSelectors = ['.game-header', '.inventory', '.nav-left', '.nav-right', 
+                                  '.intro-message', '#instructions-message', '.success-message', '.time-up-message', 
+                                  '.how-to-escape', '.message-overlay', '.scroll-hint-overlay'];
+              uiSelectors.forEach(selector => {
+                const el = container.querySelector(selector);
+                if (el) {
+                  el.style.position = '';
+                  el.style.left = '';
+                  el.style.right = '';
+                  el.style.top = '';
+                  el.style.bottom = '';
+                  el.style.transform = '';
+                  el.style.width = '';
+                }
+              });
+              
+            } else {
+              // Mobile: scrollable with following UI
+              const spacing = 25;
+              const availableWidth = viewportWidth - spacing;
+              const availableHeight = viewportHeight - spacing;
+              
+              const visibleWidth = Math.min(availableWidth, availableHeight);
+              const scale = availableHeight / baseHeight;
+              const scaledGameWidth = baseWidth * scale;
+              
+              container.style.width = \`\${visibleWidth}px\`;
+              container.style.height = \`\${availableHeight}px\`;
+              container.style.transform = \`translate(-50%, -50%)\`;
+              container.style.transformOrigin = 'center center';
+              container.style.overflowX = 'scroll';
+              container.style.overflowY = 'hidden';
+              container.style.scrollbarWidth = 'none';
+              container.style.msOverflowStyle = 'none';
+              
+              if (!container.classList.contains('hide-scrollbar-added')) {
+                container.classList.add('hide-scrollbar-added');
+              }
+              
+              // Create inner content wrapper
+              let innerContent = container.querySelector('.escape-game-inner-content');
+              if (!innerContent) {
+                innerContent = document.createElement('div');
+                innerContent.className = 'escape-game-inner-content';
+                
+                const children = Array.from(container.children);
+                children.forEach(child => {
+                  innerContent.appendChild(child);
+                });
+                
+                container.appendChild(innerContent);
+              }
+              
+              innerContent.style.width = \`\${baseWidth}px\`;
+              innerContent.style.height = \`\${baseHeight}px\`;
+              innerContent.style.transform = \`scale(\${scale})\`;
+              innerContent.style.transformOrigin = 'top left';
+              innerContent.style.minWidth = \`\${baseWidth}px\`;
+              innerContent.style.position = 'relative';
+              
+              // Function to update UI positions based on scroll
+              function updateUIPositions() {
+                const scrollLeft = container.scrollLeft;
+                const scrollRatio = scrollLeft / scale;
+                const viewportWidthInGameSpace = visibleWidth / scale;
+                
+                // Add small padding to keep elements fully inside (fix the 8px issue)
+                const padding = 0;
+                
+                // Clamp center position to keep UI within game bounds
+                const minCenterX = (viewportWidthInGameSpace / 2) + padding;
+                const maxCenterX = baseWidth - (viewportWidthInGameSpace / 2) - padding;
+                const centerX = Math.max(minCenterX, Math.min(maxCenterX, scrollRatio + (viewportWidthInGameSpace / 2)));
+                
+                // Clamp left edge
+                const leftEdge = Math.max(padding, scrollRatio);
+                const rightEdge = Math.min(baseWidth - padding, scrollRatio + viewportWidthInGameSpace);
+                
+                // Update header
+                const header = innerContent.querySelector('.game-header');
+                if (header) {
+                  header.style.position = 'absolute';
+                  header.style.left = \`\${centerX}px\`;
+                  header.style.top = '12px';
+                  header.style.transform = 'translateX(-50%)';
+                  header.style.width = \`\${Math.min(viewportWidthInGameSpace - 48, baseWidth - 48)}px\`;
+                }
+                
+                // Update inventory
+                const inventory = innerContent.querySelector('.inventory');
+                if (inventory) {
+                  inventory.style.position = 'absolute';
+                  inventory.style.left = \`\${centerX}px\`;
+                  inventory.style.bottom = '12px';
+                  inventory.style.transform = 'translateX(-50%)';
+                }
+                
+                // Update nav left
+                const navLeft = innerContent.querySelector('.nav-left');
+                if (navLeft) {
+                  const navLeftPos = Math.max(14 + padding, leftEdge + 14);
+                  navLeft.style.position = 'absolute';
+                  navLeft.style.left = \`\${navLeftPos}px\`;
+                }
+                
+                // Update nav right
+                const navRight = innerContent.querySelector('.nav-right');
+                if (navRight) {
+                  navRight.classList.add('no-transition');
+
+                  const navRightPos = Math.min(baseWidth - 92 - padding, rightEdge - 92);
+                  navRight.style.position = 'absolute';
+                  navRight.style.left = \`\${navRightPos}px\`;
+                  navRight.style.transform = 'rotateY(180deg)';
+
+                  void navRight.offsetHeight;
+                  navRight.classList.remove('no-transition');
+                }
+                
+                // Update popups (centered)
+                const popups = ['.intro-message', '#instructions-message', '.success-message', '.time-up-message', '.how-to-escape'];
+                popups.forEach(selector => {
+                  const popup = innerContent.querySelector(selector);
+                  if (popup) {
+                    const popupWidth = Math.min(viewportWidthInGameSpace * 0.85, baseWidth * 0.85);
+                    popup.style.position = 'absolute';
+                    popup.style.left = \`\${centerX}px\`;
+                    popup.style.top = '50%';
+                    popup.style.transform = 'translate(-50%, -50%)';
+                    popup.style.width = \`\${popupWidth}px\`;
+                    popup.style.maxWidth = \`\${popupWidth}px\`;
+                    popup.style.maxHeight = \`\${baseHeight * 0.85}px\`;
+                    popup.style.overflowY = 'auto';
+                  }
+                });
+                
+                // Update message overlay
+                const overlay = innerContent.querySelector('.message-overlay');
+                if (overlay) {
+                  const overlayWidth = rightEdge - leftEdge;
+                  overlay.style.position = 'absolute';
+                  overlay.style.left = \`\${leftEdge}px\`;
+                  overlay.style.top = '0';
+                  overlay.style.width = \`\${overlayWidth}px\`;
+                  overlay.style.height = \`\${baseHeight}px\`;
+                }
+                
+                // Update scroll hint overlay
+                const scrollHint = innerContent.querySelector('.scroll-hint-overlay');
+                if (scrollHint) {
+                  const overlayWidth = rightEdge - leftEdge;
+                  scrollHint.style.position = 'absolute';
+                  scrollHint.style.left = \`\${leftEdge}px\`;
+                  scrollHint.style.top = '0';
+                  scrollHint.style.width = \`\${overlayWidth}px\`;
+                  scrollHint.style.height = \`\${baseHeight}px\`;
+                  scrollHint.style.display = 'none';
+                  scrollHint.style.justifyContent = 'center';
+                  scrollHint.style.alignItems = 'center';
+                  scrollHint.style.zIndex = '99999';
+                }
+              }
+              
+              // Initial UI position
+              updateUIPositions();
+              
+              // Center scroll position
+              setTimeout(() => {
+                if (!container._hasBeenCentered) {
+                  const scrollCenter = (scaledGameWidth - visibleWidth) / 2;
+                  container.scrollLeft = scrollCenter;
+                  container._hasBeenCentered = true;
+                  updateUIPositions();
+                }
+              }, 0);
+              
+              // Update UI on scroll
+              container._handleScroll = () => {
+                updateUIPositions();
+              };
+              
+              if (!container._scrollListenerAdded) {
+                container.addEventListener('scroll', container._handleScroll, { passive: true });
+                container._scrollListenerAdded = true;
+              }
+              
+              // Enable touch scrolling
+              if (!container._touchScrollEnabled) {
+                let startX = 0;
+                let scrollLeft = 0;
+                let isScrolling = false;
+                
+                container._handleTouchStart = (e) => {
+                  if (e.touches.length !== 1) return;
+                  startX = e.touches[0].pageX;
+                  scrollLeft = container.scrollLeft;
+                  isScrolling = true;
+                };
+                
+                container._handleTouchMove = (e) => {
+                  if (!isScrolling) return;
+                  const x = e.touches[0].pageX;
+                  const deltaX = startX - x;
+                  container.scrollLeft = scrollLeft + deltaX;
+                };
+                
+                container._handleTouchEnd = () => {
+                  isScrolling = false;
+                };
+                
+                container.addEventListener('touchstart', container._handleTouchStart, { passive: true });
+                container.addEventListener('touchmove', container._handleTouchMove, { passive: true });
+                container.addEventListener('touchend', container._handleTouchEnd, { passive: true });
+                
+                container._touchScrollEnabled = true;
+              }
+            }
+            
+            if (container.style.display !== 'none') {
+              container.style.display = 'none';
+              container.offsetHeight;
+              container.style.display = 'flex';
+            }
+          }
+          
+          updateScale();
+          
+          window.addEventListener('orientationchange', () => {
+            setTimeout(updateScale, 100);
+          });
+          
+          window.addEventListener('resize', () => {
+            requestAnimationFrame(updateScale);
+          });
+        }
+
+        setTimeout(() => {
+          disableHorizontalScroll();
+        }, 100);
 
         // Make start function globally accessible
         window.startEscapeGame = startActualGame;
@@ -1603,28 +2000,21 @@ export async function GET(request, { params }) {
           container.classList.add('active');
         }
 
-        function showEscapeInstructions() {
-          const introMessage = document.querySelector('.intro-message');
+        function showEscapeInstructions() {        
+          const introMessage = document.getElementById('intro-message');
+          const instructionsMessage = document.getElementById('instructions-message');
           
           // Fade out current message
           introMessage.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
           introMessage.style.opacity = '0';
           
-          // After fade out, replace content
-          setTimeout(() => {
-            introMessage.innerHTML = \`
-            <h3>How to Escape:</h3>
-            <div class="discount-info how-to-esacpe">
-              <p>🔍 <strong>Search</strong> for hidden clues</p>
-              <p>🎒 <strong>Collect items</strong> in your inventory</p>
-              <p>🚪 <strong>Use the key</strong> to unlock the door and escape!</p>
-              <p style="margin: 18px 0;">You have <span style="display: inline-block; margin-left: 0.3em; padding: 0.1em 0.2em; background-color: #F59E0B; color: white; font-weight: 700; font-size: 19px; border-radius: 4px;">0:55</span> seconds to escape!</p>
-            </div>
-            <button class="start-game-button" onclick="window.startEscapeGame()">Start Game!</button>
-            \`;
+          introMessage.style.display = 'none';
+          instructionsMessage.style.display = 'block';
             
-            // Fade in new content
-            introMessage.style.opacity = '1';
+            // Fade in instructions
+            setTimeout(() => {
+              instructionsMessage.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+              instructionsMessage.style.opacity = '1';
           }, 200);
 
           trackingData.noInteraction = false;
@@ -1702,282 +2092,6 @@ export async function GET(request, { params }) {
         // Initialize game
         document.body.appendChild(overlay);
         document.body.appendChild(container);
-
-function initGameScaler(containerId, baseWidth = 750, baseHeight = 750) {
-  const container = document.getElementById(containerId);
-  if (!container) return;
-  
-  function updateScale() {
-    const viewportWidth = window.innerWidth;
-    const viewportHeight = window.innerHeight;
-    const isMobile = viewportWidth < 600;
-    
-    if (!isMobile) {
-      // Desktop: use original scaling logic
-      const desktopScaleFactor = 0.75;
-      const maxWidth = viewportWidth * desktopScaleFactor;
-      const maxHeight = viewportHeight * desktopScaleFactor;
-      
-      const scaleX = maxWidth / baseWidth;
-      const scaleY = maxHeight / baseHeight;
-      const scale = Math.min(scaleX, scaleY, 1);
-      
-      container.style.width = \`\${baseWidth}px\`;
-      container.style.height = \`\${baseHeight}px\`;
-      container.style.transform = \`translate(-50%, -50%) scale(\${scale})\`;
-      container.style.transformOrigin = 'center center';
-      container.style.overflowX = 'visible';
-      container.style.overflowY = 'visible';
-      
-      if (container._touchScrollEnabled) {
-        container.removeEventListener('touchstart', container._handleTouchStart);
-        container.removeEventListener('touchmove', container._handleTouchMove);
-        container.removeEventListener('touchend', container._handleTouchEnd);
-        container.removeEventListener('scroll', container._handleScroll);
-        container._touchScrollEnabled = false;
-      }
-      
-      const innerContent = container.querySelector('.escape-game-inner-content');
-      if (innerContent && innerContent.children.length > 0) {
-        while (innerContent.firstChild) {
-          container.appendChild(innerContent.firstChild);
-        }
-        innerContent.remove();
-      }
-      
-      // Reset UI positions
-      const uiSelectors = ['.game-header', '.inventory', '.nav-left', '.nav-right', 
-                          '.intro-message', '.success-message', '.time-up-message', 
-                          '.how-to-escape', '.message-overlay', '.scroll-hint-overlay'];
-      uiSelectors.forEach(selector => {
-        const el = container.querySelector(selector);
-        if (el) {
-          el.style.position = '';
-          el.style.left = '';
-          el.style.right = '';
-          el.style.top = '';
-          el.style.bottom = '';
-          el.style.transform = '';
-          el.style.width = '';
-        }
-      });
-      
-    } else {
-      // Mobile: scrollable with following UI
-      const spacing = 25;
-      const availableWidth = viewportWidth - spacing;
-      const availableHeight = viewportHeight - spacing;
-      
-      const visibleWidth = Math.min(availableWidth, availableHeight);
-      const scale = availableHeight / baseHeight;
-      const scaledGameWidth = baseWidth * scale;
-      
-      container.style.width = \`\${visibleWidth}px\`;
-      container.style.height = \`\${availableHeight}px\`;
-      container.style.transform = \`translate(-50%, -50%)\`;
-      container.style.transformOrigin = 'center center';
-      container.style.overflowX = 'scroll';
-      container.style.overflowY = 'hidden';
-      container.style.scrollbarWidth = 'none';
-      container.style.msOverflowStyle = 'none';
-      
-      if (!container.classList.contains('hide-scrollbar-added')) {
-        container.classList.add('hide-scrollbar-added');
-      }
-      
-      // Create inner content wrapper
-      let innerContent = container.querySelector('.escape-game-inner-content');
-      if (!innerContent) {
-        innerContent = document.createElement('div');
-        innerContent.className = 'escape-game-inner-content';
-        
-        const children = Array.from(container.children);
-        children.forEach(child => {
-          innerContent.appendChild(child);
-        });
-        
-        container.appendChild(innerContent);
-      }
-      
-      innerContent.style.width = \`\${baseWidth}px\`;
-      innerContent.style.height = \`\${baseHeight}px\`;
-      innerContent.style.transform = \`scale(\${scale})\`;
-      innerContent.style.transformOrigin = 'top left';
-      innerContent.style.minWidth = \`\${baseWidth}px\`;
-      innerContent.style.position = 'relative';
-      
-      // Function to update UI positions based on scroll
-      function updateUIPositions() {
-        const scrollLeft = container.scrollLeft;
-        const scrollRatio = scrollLeft / scale;
-        const viewportWidthInGameSpace = visibleWidth / scale;
-        
-        // Add small padding to keep elements fully inside (fix the 8px issue)
-        const padding = 8;
-        
-        // Clamp center position to keep UI within game bounds
-        const minCenterX = (viewportWidthInGameSpace / 2) + padding;
-        const maxCenterX = baseWidth - (viewportWidthInGameSpace / 2) - padding;
-        const centerX = Math.max(minCenterX, Math.min(maxCenterX, scrollRatio + (viewportWidthInGameSpace / 2)));
-        
-        // Clamp left edge
-        const leftEdge = Math.max(padding, scrollRatio);
-        const rightEdge = Math.min(baseWidth - padding, scrollRatio + viewportWidthInGameSpace);
-        
-        // Update header
-        const header = innerContent.querySelector('.game-header');
-        if (header) {
-          header.style.position = 'absolute';
-          header.style.left = \`\${centerX}px\`;
-          header.style.top = '12px';
-          header.style.transform = 'translateX(-50%)';
-          header.style.width = \`\${Math.min(viewportWidthInGameSpace - 48, baseWidth - 48)}px\`;
-        }
-        
-        // Update inventory
-        const inventory = innerContent.querySelector('.inventory');
-        if (inventory) {
-          inventory.style.position = 'absolute';
-          inventory.style.left = \`\${centerX}px\`;
-          inventory.style.bottom = '12px';
-          inventory.style.transform = 'translateX(-50%)';
-        }
-        
-        // Update nav left
-        const navLeft = innerContent.querySelector('.nav-left');
-        if (navLeft) {
-          const navLeftPos = Math.max(12 + padding, leftEdge + 12);
-          navLeft.style.position = 'absolute';
-          navLeft.style.left = \`\${navLeftPos}px\`;
-          navLeft.style.top = '50%';
-          navLeft.style.transform = 'translateY(-50%)';
-          navLeft.style.zIndex = '100';
-        }
-        
-        // Update nav right
-        const navRight = innerContent.querySelector('.nav-right');
-        if (navRight) {
-          const navRightPos = Math.min(baseWidth - 72 - padding, rightEdge - 72);
-          navRight.style.position = 'absolute';
-          navRight.style.left = \`\${navRightPos}px\`;
-          navRight.style.top = '50%';
-          navRight.style.transform = 'translateY(-50%) rotateY(180deg)';
-        }
-        
-        // Update popups (centered)
-        const popups = ['.intro-message', '.success-message', '.time-up-message', '.how-to-escape'];
-        popups.forEach(selector => {
-          const popup = innerContent.querySelector(selector);
-          if (popup) {
-            const popupWidth = Math.min(viewportWidthInGameSpace * 0.85, baseWidth * 0.85);
-            popup.style.position = 'absolute';
-            popup.style.left = \`\${centerX}px\`;
-            popup.style.top = '50%';
-            popup.style.transform = 'translate(-50%, -50%)';
-            popup.style.width = \`\${popupWidth}px\`;
-            popup.style.maxWidth = \`\${popupWidth}px\`;
-            popup.style.maxHeight = \`\${baseHeight * 0.85}px\`;
-            popup.style.overflowY = 'auto';
-          }
-        });
-        
-        // Update message overlay
-        const overlay = innerContent.querySelector('.message-overlay');
-        if (overlay) {
-          const overlayWidth = rightEdge - leftEdge;
-          overlay.style.position = 'absolute';
-          overlay.style.left = \`\${leftEdge}px\`;
-          overlay.style.top = '0';
-          overlay.style.width = \`\${overlayWidth}px\`;
-          overlay.style.height = \`\${baseHeight}px\`;
-        }
-        
-        // Update scroll hint overlay
-        const scrollHint = innerContent.querySelector('.scroll-hint-overlay');
-        if (scrollHint) {
-          const overlayWidth = rightEdge - leftEdge;
-          scrollHint.style.position = 'absolute';
-          scrollHint.style.left = \`\${leftEdge}px\`;
-          scrollHint.style.top = '0';
-          scrollHint.style.width = \`\${overlayWidth}px\`;
-          scrollHint.style.height = \`\${baseHeight}px\`;
-          scrollHint.style.display = 'none';
-          scrollHint.style.justifyContent = 'center';
-          scrollHint.style.alignItems = 'center';
-          scrollHint.style.zIndex = '9999';
-        }
-      }
-      
-      // Initial UI position
-      updateUIPositions();
-      
-      // Center scroll position
-      setTimeout(() => {
-        if (!container._hasBeenCentered) {
-          const scrollCenter = (scaledGameWidth - visibleWidth) / 2;
-          container.scrollLeft = scrollCenter;
-          container._hasBeenCentered = true;
-          updateUIPositions();
-        }
-      }, 0);
-      
-      // Update UI on scroll
-      container._handleScroll = () => {
-        updateUIPositions();
-      };
-      
-      if (!container._scrollListenerAdded) {
-        container.addEventListener('scroll', container._handleScroll, { passive: true });
-        container._scrollListenerAdded = true;
-      }
-      
-      // Enable touch scrolling
-      if (!container._touchScrollEnabled) {
-        let startX = 0;
-        let scrollLeft = 0;
-        let isScrolling = false;
-        
-        container._handleTouchStart = (e) => {
-          if (e.touches.length !== 1) return;
-          startX = e.touches[0].pageX;
-          scrollLeft = container.scrollLeft;
-          isScrolling = true;
-        };
-        
-        container._handleTouchMove = (e) => {
-          if (!isScrolling) return;
-          const x = e.touches[0].pageX;
-          const deltaX = startX - x;
-          container.scrollLeft = scrollLeft + deltaX;
-        };
-        
-        container._handleTouchEnd = () => {
-          isScrolling = false;
-        };
-        
-        container.addEventListener('touchstart', container._handleTouchStart, { passive: true });
-        container.addEventListener('touchmove', container._handleTouchMove, { passive: true });
-        container.addEventListener('touchend', container._handleTouchEnd, { passive: true });
-        
-        container._touchScrollEnabled = true;
-      }
-    }
-    
-    container.style.display = 'none';
-    container.offsetHeight;
-    container.style.display = 'flex';
-  }
-  
-  updateScale();
-  
-  window.addEventListener('orientationchange', () => {
-    setTimeout(updateScale, 100);
-  });
-  
-  window.addEventListener('resize', () => {
-    requestAnimationFrame(updateScale);
-  });
-}
 
         // Usage in your game code:
         // Call this after creating and appending your container to the DOM
@@ -2191,248 +2305,247 @@ function initGameScaler(containerId, baseWidth = 750, baseHeight = 750) {
             });
           });
 
-          // Game completion handler
-          specialSpot.onclick = async (e) => {
-            e.stopPropagation();
-            if (!gameActive || timerExpired || gameCompleted) return; // Prevent completion if time expired
-            
-            // Check if key is collected and selected in inventory
-            const hasKeyInInventory = Array.from(slots).some(slot => slot.classList.contains('key-slot'));
-            
-            if (background3Completed && keyCollected && hasKeyInInventory) {
-              gameCompleted = true;
-              
-              // Clear timer
-              if (gameTimer) {
-                clearInterval(gameTimer);
+let couponPromise = null;
+
+specialSpot.onclick = async (e) => {
+  e.stopPropagation();
+  if (!gameActive || timerExpired || gameCompleted) return;
+  
+  // Check if key is collected and selected in inventory
+  const hasKeyInInventory = Array.from(slots).some(slot => slot.classList.contains('key-slot'));
+  
+  if (background3Completed && keyCollected && hasKeyInInventory) {
+    gameCompleted = true;
+    
+    // Clear timer
+    if (gameTimer) {
+      clearInterval(gameTimer);
+    }
+
+    // Track final time spent (batched)
+    if (gameStartTime) {
+      const finalTime = Math.floor((Date.now() - gameStartTime) / 1000);
+      if (finalTime > 0) {
+        trackingData.timeSpent = finalTime;
+      }
+    }
+
+    // Start generating coupon immediately (don't await yet)
+    if (!couponPromise) {
+      couponPromise = fetch(\`\${serverOrigin}/api/projects/\${projectId}/statistics/coupons\`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      }).then(response => {
+        if (!response.ok) {
+          throw new Error(\`HTTP error! status: \${response.status}\`);
+        }
+        return response.json();
+      });
+    }
+
+    // Show success overlay immediately (preloaded HTML)
+    const successOverlay = document.getElementById('success-overlay');
+    successOverlay.style.display = 'flex';
+
+    disableHorizontalScroll();
+
+    // Setup back button handler
+    document.getElementById('go-back-success').onclick = () => {
+      const gameContainer = document.getElementById('escape-game-container');
+      const overlay = document.getElementById('escape-game-overlay');
+
+      gameContainer.style.display = 'none';
+      overlay.style.display = 'none';
+
+      // Re-enable scrolling
+      enableScroll();
+      
+      // Track final time if game was started but not completed
+      if (gameStartTime && !gameCompleted) {
+        const finalTime = Math.floor((Date.now() - gameStartTime) / 1000);
+        if (finalTime > 0) {
+          trackingData.timeSpent = finalTime;
+        }
+
+        trackingData.noInteraction = false;
+      }
+      
+      // Send batched data when closing
+      sendBatchedData(false);
+    };
+
+    let codeGenerated = false;
+
+    // Click handler for code generation
+    document.getElementById('code-container').onclick = async (e) => {
+      e.stopPropagation();
+      if (codeGenerated) return;
+      
+      const codeContainer = document.getElementById('code-container');
+      
+      // Change to generating state
+      codeContainer.style.background = 'rgba(245, 158, 11, 0.2)';
+      codeContainer.style.border = '1px solid rgba(245, 158, 11, 0.5)';
+      
+      // Generating animation
+      let dots = '';
+      const generatingInterval = setInterval(() => {
+        dots = dots.length >= 3 ? '' : dots + '.';
+        codeContainer.innerHTML = \`
+          <span style="font-size: 24px; color: #333;">
+            Generating your code\${dots}
+          </span>
+        \`;
+      }, 300);
+      
+      try {
+        // Wait for coupon to be generated
+        const data = await couponPromise;
+        
+        if (data.coupon) {
+          // Track game completion with coupon (immediate)
+          await trackEventImmediate('gameCompletion', {
+            couponId: data.coupon._id.toString()
+          });
+          
+          // Send batched data after successful completion
+          sendBatchedData(false);
+
+          // Show discount value
+          const discountInfoDisplay = document.getElementById('discount-info-display');
+          const discountValueDisplay = document.getElementById('discount-value-display');
+          discountValueDisplay.textContent = \`\${data.coupon.discountValue}\${data.coupon.discountType === "fixed" ? "$" : "%"} discount!\`;
+          discountInfoDisplay.style.display = 'block';
+
+          clearInterval(generatingInterval);
+          
+          // Show random characters first (hacker effect)
+          const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+          const finalCode = data.coupon.code;
+          let currentCode = '';
+          let iterations = 0;
+          const maxIterations = 20;
+          
+          const scrambleInterval = setInterval(() => {
+            currentCode = '';
+            for (let i = 0; i < finalCode.length; i++) {
+              if (iterations > i * 2) {
+                currentCode += finalCode[i];
+              } else {
+                currentCode += chars[Math.floor(Math.random() * chars.length)];
               }
-
-              try {
-                // Track final time spent (batched)
-                if (gameStartTime) {
-                  const finalTime = Math.floor((Date.now() - gameStartTime) / 1000);
-                  if (finalTime > 0) {
-                    trackingData.timeSpent = finalTime;
-                  }
-                }
-
-                // Generate coupon
-                const response = await fetch(\`\${serverOrigin}/api/projects/\${projectId}/statistics/coupons\`, {
-                  method: 'POST',
-                  headers: {
-                    'Content-Type': 'application/json'
-                  }
-                });
-
-                if (!response.ok) {
-                  throw new Error(\`HTTP error! status: \${response.status}\`);
-                }
-
-                const data = await response.json();
-                
-                if (data.coupon) {
-                  // Track game completion with coupon (immediate)
-                  await trackEventImmediate('gameCompletion', {
-                    couponId: data.coupon._id.toString()
-                  });
-                  
-                  // Send batched data after successful completion
-                  sendBatchedData(false);
-
-                  // Create overlay
-                  const successMessageOverlay = document.createElement('div');
-                  successMessageOverlay.classList.add('message-overlay');
-
-                  // Create success message container
-                  const successMessage = document.createElement('div');
-                  successMessage.classList.add('success-message');
-                  
-                  // Initial message content
-                  successMessage.innerHTML = \`
-                    <h3 class="success-title">Nice work!</h3>
-                    <div class="success-content">
-                      You've earned your discount! Ready to conquer a <i>real</i> escape room?
-                      <div id="code-container" class="code-container">
-                        <span class="code-text">GENERATE DISCOUNT CODE!</span>
-                      </div>
-                      <div class="discount-info" style="font-size: 17px"> 
-                        Your reward: <span class="discount-value">\${data.coupon.discountValue}\${data.coupon.discountType === "fixed" ? "$" : "%"} discount!</span> 
-                      </div>
-
-                      <button id="go-back-success" class="go-back" style="margin-top: 20px;">
-                        <span class="arrow">
-                          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                            <path fill-rule="evenodd" clip-rule="evenodd" d="M11.7071 4.29289C12.0976 4.68342 12.0976 5.31658 11.7071 5.70711L6.41421 11H20C20.5523 11 21 11.4477 21 12C21 12.5523 20.5523 13 20 13H6.41421L11.7071 18.2929C12.0976 18.6834 12.0976 19.3166 11.7071 19.7071C11.3166 20.0976 10.6834 20.0976 10.2929 19.7071L3.29289 12.7071C3.10536 12.5196 3 12.2652 3 12C3 11.7348 3.10536 11.4804 3.29289 11.2929L10.2929 4.29289C10.6834 3.90237 11.3166 3.90237 11.7071 4.29289Z" fill="#000000"></path>
-                          </svg>
-                        </span>
-                        Back to website!
-                      </button>
-                    </div>
-                  \`;
-
-                  successMessageOverlay.appendChild(successMessage);
-
-                  document.getElementById('escape-game').appendChild(successMessageOverlay);
-
-                  document.getElementById('go-back-success').onclick = () => {
-                    const gameContainer = document.getElementById('escape-game-container');
-                    const overlay = document.getElementById('escape-game-overlay');
-
-                    gameContainer.style.display = 'none';
-                    overlay.style.display = 'none';
-
-                    // Re-enable scrolling
-                    enableScroll();
-                    
-                    // Track final time if game was started but not completed
-                    if (gameStartTime && !gameCompleted) {
-                      const finalTime = Math.floor((Date.now() - gameStartTime) / 1000);
-                      if (finalTime > 0) {
-                        trackingData.timeSpent = finalTime;
-                      }
-
-                      trackingData.noInteraction = false;
-                    }
-                    
-                    // Send batched data when closing
-                    sendBatchedData(false);
-                  };
-
-                  let codeGenerated = false;
-
-                  // Click handler for code generation
-                  document.getElementById('code-container').onclick = (e) => {
-                    e.stopPropagation();
-                    if (codeGenerated) return;
-                    
-                    const codeContainer = document.getElementById('code-container');
-                    
-                    // Change to generating state
-                    codeContainer.style.background = 'rgba(245, 158, 11, 0.2)';
-                    codeContainer.style.border = '1px solid rgba(245, 158, 11, 0.5)';
-                    
-                    // Generating animation
-                    let dots = '';
-                    const generatingInterval = setInterval(() => {
-                      dots = dots.length >= 3 ? '' : dots + '.';
-                      codeContainer.innerHTML = \`
-                        <span style="font-size: 24px; color: #333;">
-                          Generating your code\${dots}
-                        </span>
-                      \`;
-                    }, 300);
-                    
-                    // Show random characters first (hacker effect)
-                    setTimeout(() => {
-                      clearInterval(generatingInterval);
-                      
-                      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-                      const finalCode = data.coupon.code;
-                      let currentCode = '';
-                      let iterations = 0;
-                      const maxIterations = 20;
-                      
-                      const scrambleInterval = setInterval(() => {
-                        currentCode = '';
-                        for (let i = 0; i < finalCode.length; i++) {
-                          if (iterations > i * 2) {
-                            currentCode += finalCode[i];
-                          } else {
-                            currentCode += chars[Math.floor(Math.random() * chars.length)];
-                          }
-                        }
-                        
-                        codeContainer.innerHTML = \`
-                          <strong style="font-size: 24px; color: #333; font-family: 'Courier New', monospace;">
-                            \${currentCode}
-                          </strong>
-                        \`;
-                        
-                        iterations++;
-                        
-                        if (iterations > maxIterations) {
-                          clearInterval(scrambleInterval);
-                          
-                          // Final reveal
-                          codeContainer.style.background = 'rgba(245, 158, 11, 0.3)';
-                          codeContainer.style.border = '2px solid #F59E0B';
-                          codeContainer.style.cursor = 'unset';
-                          codeContainer.style.position = 'relative';
-                          codeContainer.innerHTML = \`
-                            <div>
-                              <div style="font-size: 14px; color: #F59E0B; margin-bottom: 5px; font-weight: 600;">YOUR DISCOUNT CODE</div>
-                              <strong id="code-text" style="font-size: 24px; color: #333; font-family: 'Courier New', monospace; font-weight: 800; user-select: text;">
-                                \${finalCode}
-                              </strong>
-                            </div>
-                            <button id="copy-button" class="copy-button" aria-label="Copy to clipboard">
-                              <svg id="clipboard-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M14.3498 2H9.64977C8.60977 2 7.75977 2.84 7.75977 3.88V4.82C7.75977 5.86 8.59977 6.7 9.63977 6.7H14.3498C15.3898 6.7 16.2298 5.86 16.2298 4.82V3.88C16.2398 2.84 15.3898 2 14.3498 2Z" fill="#292D32"></path> <path d="M17.2391 4.81949C17.2391 6.40949 15.9391 7.70949 14.3491 7.70949H9.64906C8.05906 7.70949 6.75906 6.40949 6.75906 4.81949C6.75906 4.25949 6.15906 3.90949 5.65906 4.16949C4.24906 4.91949 3.28906 6.40949 3.28906 8.11949V17.5295C3.28906 19.9895 5.29906 21.9995 7.75906 21.9995H16.2391C18.6991 21.9995 20.7091 19.9895 20.7091 17.5295V8.11949C20.7091 6.40949 19.7491 4.91949 18.3391 4.16949C17.8391 3.90949 17.2391 4.25949 17.2391 4.81949ZM12.3791 16.9495H7.99906C7.58906 16.9495 7.24906 16.6095 7.24906 16.1995C7.24906 15.7895 7.58906 15.4495 7.99906 15.4495H12.3791C12.7891 15.4495 13.1291 15.7895 13.1291 16.1995C13.1291 16.6095 12.7891 16.9495 12.3791 16.9495ZM14.9991 12.9495H7.99906C7.58906 12.9495 7.24906 12.6095 7.24906 12.1995C7.24906 11.7895 7.58906 11.4495 7.99906 11.4495H14.9991C15.4091 11.4495 15.7491 11.7895 15.7491 12.1995C15.7491 12.6095 15.4091 12.9495 14.9991 12.9495Z" fill="#292D32"></path> </g></svg>
-                              <svg id="copied-icon" class="hidden" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M14.3498 2H9.64977C8.60977 2 7.75977 2.84 7.75977 3.88V4.82C7.75977 5.86 8.59977 6.7 9.63977 6.7H14.3498C15.3898 6.7 16.2298 5.86 16.2298 4.82V3.88C16.2398 2.84 15.3898 2 14.3498 2Z" fill="#292D32"></path> <path d="M17.2391 4.81949C17.2391 6.40949 15.9391 7.70949 14.3491 7.70949H9.64906C8.05906 7.70949 6.75906 6.40949 6.75906 4.81949C6.75906 4.25949 6.15906 3.90949 5.65906 4.16949C4.24906 4.91949 3.28906 6.40949 3.28906 8.11949V17.5295C3.28906 19.9895 5.29906 21.9995 7.75906 21.9995H16.2391C18.6991 21.9995 20.7091 19.9895 20.7091 17.5295V8.11949C20.7091 6.40949 19.7491 4.91949 18.3391 4.16949C17.8391 3.90949 17.2391 4.25949 17.2391 4.81949ZM15.3391 12.7295L11.3391 16.7295C11.1891 16.8795 10.9991 16.9495 10.8091 16.9495C10.6191 16.9495 10.4291 16.8795 10.2791 16.7295L8.77906 15.2295C8.48906 14.9395 8.48906 14.4595 8.77906 14.1695C9.06906 13.8795 9.54906 13.8795 9.83906 14.1695L10.8091 15.1395L14.2791 11.6695C14.5691 11.3795 15.0491 11.3795 15.3391 11.6695C15.6291 11.9595 15.6291 12.4395 15.3391 12.7295Z" fill="#292D32"></path> </g></svg>
-                            </button>
-                          \`;
-                          
-                          codeGenerated = true;
-
-                          const copyButton = document.getElementById('copy-button');
-                          const clipboardIcon = document.getElementById('clipboard-icon');
-                          const copiedIcon = document.getElementById('copied-icon');
-                          const codeText = document.getElementById('code-text');
-
-                          copyButton.addEventListener('click', async () => {
-                            try {
-                              await navigator.clipboard.writeText(codeText.textContent);
-
-                              clipboardIcon.classList.add('hidden');
-                              copiedIcon.classList.remove('hidden');
-
-                              setTimeout(() => {
-                                clipboardIcon.classList.remove('hidden');
-                                copiedIcon.classList.add('hidden');
-                              }, 2000);
-
-                            } catch (err) {
-                              console.error('Failed to copy: ', err);
-                              alert('Failed to copy code. Please select and copy manually.');
-                            }
-                          });
-                        }
-                      }, 100);
-                    }, 1500);
-                  };
-
-                  // Add both elements to the game
-                  document.getElementById('escape-game').appendChild(successMessageOverlay);
-                  document.getElementById('escape-game').appendChild(successMessage);
-                }
-              } catch (error) {
-                console.error('Error completing game:', error);
-                gameCompleted = false;
-                gameStartTime = Date.now(); // Resume timing if game completion fails
-              }
-            } else {
-              // Show specific hint messages
-              let hintText = '';
-              if (!background3Completed) {
-                hintText = 'I need a key to leave.';
-              } else if (!keyCollected) {
-                hintText = 'Collect the key from the safe first!';
-              } else if (!hasKeyInInventory) {
-                hintText = 'Make sure the key is selected in your inventory!';
-              }
-              
-              const hintMessage = document.createElement('div');
-              hintMessage.classList.add('hint-message');
-              hintMessage.textContent = hintText;
-              
-              document.getElementById('escape-game').appendChild(hintMessage);
-              
-              setTimeout(() => {
-                if (hintMessage.parentNode) {
-                  hintMessage.remove();
-                }
-              }, 300000);
             }
-          };
+            
+            codeContainer.innerHTML = \`
+              <strong style="font-size: 24px; color: #333; font-family: 'Courier New', monospace;">
+                \${currentCode}
+              </strong>
+            \`;
+            
+            iterations++;
+            
+            if (iterations > maxIterations) {
+              clearInterval(scrambleInterval);
+              
+              // Final reveal
+              codeContainer.style.background = 'rgba(245, 158, 11, 0.3)';
+              codeContainer.style.border = '2px solid #F59E0B';
+              codeContainer.style.cursor = 'unset';
+              codeContainer.style.position = 'relative';
+              codeContainer.innerHTML = \`
+                <div>
+                  <div style="font-size: 14px; color: #F59E0B; margin-bottom: 5px; font-weight: 600;">YOUR DISCOUNT CODE</div>
+                  <strong id="code-text" style="font-size: 24px; color: #333; font-family: 'Courier New', monospace; font-weight: 800; user-select: text;">
+                    \${finalCode}
+                  </strong>
+                </div>
+                <button id="copy-button" class="copy-button" aria-label="Copy to clipboard">
+                  <svg id="clipboard-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <rect x="8" y="2" width="8" height="4" rx="1" ry="1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <svg id="copied-icon" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M20 6L9 17l-5-5" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              \`;
+              
+              codeGenerated = true;
+
+              const copyButton = document.getElementById('copy-button');
+              const clipboardIcon = document.getElementById('clipboard-icon');
+              const copiedIcon = document.getElementById('copied-icon');
+              const codeText = document.getElementById('code-text');
+
+              copyButton.addEventListener('click', async () => {
+                try {
+                  await navigator.clipboard.writeText(codeText.textContent);
+
+                  clipboardIcon.classList.add('hidden');
+                  copiedIcon.classList.remove('hidden');
+
+                  setTimeout(() => {
+                    clipboardIcon.classList.remove('hidden');
+                    copiedIcon.classList.add('hidden');
+                  }, 2000);
+
+                } catch (err) {
+                  console.error('Failed to copy: ', err);
+                  alert('Failed to copy code. Please select and copy manually.');
+                }
+              });
+            }
+          }, 100);
+        }
+      } catch (error) {
+        console.error('Error completing game:', error);
+        clearInterval(generatingInterval);
+        codeContainer.innerHTML = \`
+          <span style="font-size: 18px; color: #DC2626;">
+            Error generating code. Please try again.
+          </span>
+        \`;
+        gameCompleted = false;
+        gameStartTime = Date.now();
+      }
+    };
+  } else {
+    // Remove any existing hint message first
+    const existingHint = document.querySelector('.hint-message');
+    if (existingHint) {
+      existingHint.remove();
+    }
+
+    // Show specific hint messages
+    let hintText = '';
+    if (!background3Completed) {
+      hintText = 'I need a key to leave';
+    } else if (!keyCollected) {
+      hintText = 'Collect the key from the safe';
+    } else if (!hasKeyInInventory) {
+      hintText = 'Make sure the key is selected in your inventory!';
+    }
+
+    const hintMessage = document.createElement('div');
+    hintMessage.classList.add('hint-message');
+    
+    // Add lightbulb SVG and text
+    hintMessage.innerHTML = \`
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M12 7C9.23858 7 7 9.23858 7 12C7 13.3613 7.54402 14.5955 8.42651 15.4972C8.77025 15.8484 9.05281 16.2663 9.14923 16.7482L9.67833 19.3924C9.86537 20.3272 10.6862 21 11.6395 21H12.3605C13.3138 21 14.1346 20.3272 14.3217 19.3924L14.8508 16.7482C14.9472 16.2663 15.2297 15.8484 15.5735 15.4972C16.456 14.5955 17 13.3613 17 12C17 9.23858 14.7614 7 12 7Z" stroke="#ffffff" stroke-width="2"></path> <path d="M12 4V3" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> <path d="M18 6L19 5" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> <path d="M20 12H21" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> <path d="M4 12H3" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> <path d="M5 5L6 6" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> <path d="M10 17H14" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg>
+      <span>\${hintText}</span>
+    \`;
+    
+    document.getElementById('escape-game').appendChild(hintMessage);
+    
+    setTimeout(() => {
+      if (hintMessage.parentNode) {
+        hintMessage.remove();
+      }
+    }, 3000);
+  }
+};
         }
 
         // Setup all trigger methods

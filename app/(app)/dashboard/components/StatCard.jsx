@@ -29,19 +29,6 @@ export default function StatCard({
 }) {
   const [isHovering, setIsHovering] = useState(false);
 
-  const infoMap = {
-    avgTimeSpent: {
-      text: "Average time a user spent interacting with the game (min)",
-      width: "w-50",
-    },
-    bounceRate: {
-      text: "Users who viewed the game without any interaction (%)",
-      width: "w-48",
-    },
-  };
-
-  const info = infoMap[type];
-
   // Get timezone from project settings, fallback to UTC
   const timezone = project?.settings?.timezone || "UTC";
 
@@ -537,7 +524,8 @@ export default function StatCard({
               )}
               {type === "avgTimeSpent" && (
                 <div className="absolute left-5 top-6 scale-0 transition-all text-center rounded bg-[var(--modal-bg)] p-2 text-xs text-[var(--text-primary)] border border-[var(--primary-border-color)] group-hover:scale-100 w-50">
-                  Average time a user spent interacting with the game (min)
+                  Average time from opening the game to receiving a coupon or
+                  closing (min)
                 </div>
               )}
 
