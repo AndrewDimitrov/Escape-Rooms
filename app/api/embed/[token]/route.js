@@ -292,7 +292,7 @@ export async function GET(request, { params }) {
                     <path fill-rule="evenodd" clip-rule="evenodd" d="M11.7071 4.29289C12.0976 4.68342 12.0976 5.31658 11.7071 5.70711L6.41421 11H20C20.5523 11 21 11.4477 21 12C21 12.5523 20.5523 13 20 13H6.41421L11.7071 18.2929C12.0976 18.6834 12.0976 19.3166 11.7071 19.7071C11.3166 20.0976 10.6834 20.0976 10.2929 19.7071L3.29289 12.7071C3.10536 12.5196 3 12.2652 3 12C3 11.7348 3.10536 11.4804 3.29289 11.2929L10.2929 4.29289C10.6834 3.90237 11.3166 3.90237 11.7071 4.29289Z" fill="#000000"></path>
                   </svg>
                 </span>
-                Back to website!
+                Back to website
               </button>
             </div>
           \`;
@@ -457,6 +457,11 @@ export async function GET(request, { params }) {
             box-sizing: border-box;
             padding: 0;
             line-height: 1;
+          }
+
+          #escape-game-container .x-svg {
+            width: 26px;
+            height: 26px;
           }
 
           #escape-game-container .close-button:hover {
@@ -663,6 +668,14 @@ export async function GET(request, { params }) {
             -webkit-user-drag: none;
           }
 
+          #escape-game-container .nav-right.mobile-mode {
+            transform: rotateY(180deg);
+          }
+
+          #escape-game-container .nav-right.mobile-mode:hover {
+            transform: scale(1.1) rotateY(180deg) !important;
+          }
+
           #escape-game-container .nav-left {
             left: 24px;
           }
@@ -830,6 +843,7 @@ export async function GET(request, { params }) {
             display: flex;
             justify-content: center;
             align-items: center;
+            gap: 6px;
           }
 
           #escape-game-container .start-game-button:hover, #escape-game-container .go-back:hover {
@@ -843,10 +857,8 @@ export async function GET(request, { params }) {
           }
 
           #escape-game-container .go-back .arrow {
-            position: absolute;
-            left: 23.2%;
-            width: 22px;
-            height: 22px;
+            width: 24px;
+            height: 26px;
             transition: transform 200ms ease-in-out;
             filter: brightness(0) invert(1);
             stroke: white;
@@ -1114,11 +1126,6 @@ export async function GET(request, { params }) {
               font-size: 16px;
             }
 
-            #escape-game-container .go-back .arrow {
-              width: 26px;
-              height: 26px;
-            }
-
             #escape-game-container .safe-code {
               translate(calc(-50% - 119px), calc(-50% - 95px));
             }
@@ -1142,6 +1149,111 @@ export async function GET(request, { params }) {
             display: none;
             opacity: 0;
             cursor: pointer;
+          }
+
+          @media (max-width: 600px) and (max-height: 775px) {
+            #escape-game-container .game-timer {
+              padding: 8px 16px;
+              font-size: 18px;
+            }
+
+            #escape-game-container .game-header {
+              padding: 16px;
+            }
+
+            #escape-game-container .close-button {
+              width: 36px;
+              height: 36px;
+            }
+
+            #escape-game-container .x-svg {
+              width: 20px;
+              height: 20px;
+            }
+
+            #escape-game-container .intro-message h3 {
+              font-size: 20px;
+            }
+
+            #escape-game-container .discount-info {
+              font-size: 18px;
+            }
+
+            #escape-game-container .start-game-button, #escape-game-container #go-back-success {
+              padding: 8px 0;
+            }
+
+            #escape-game-container .go-back .arrow {
+              width: 22px;
+              height: 20px;
+            }
+
+            #escape-game-container .success-title {
+              font-size: 24px;
+            }
+
+            #escape-game-container .success-content {
+              font-size: 18px;
+            }
+
+            #escape-game-container .inventory-slot {
+              width: 40px;
+              height: 40px;
+            }
+
+            #escape-game-container .inventory {
+              padding: 12px;
+              gap: 12px;
+              margin-bottom: 12px;
+            }
+
+            #escape-game-container .navigation-arrows {
+              width: 64px;
+            }
+
+            #escape-game-container .special-spot {
+              width: 150px;
+              height: 240px;
+              transform: translate(calc(-50% - 187px), calc(-50% + 14px));
+            }
+
+            #escape-game-container .secret-area-fridge {
+              width: 45px;
+              height: 45px;
+              transform: translate(calc(-50% + 207px), calc(-50% - 44px));
+            }
+
+            #escape-game-container .secret-area {
+              width: 52px;
+              height: 42px;
+              transform: translate(calc(-50% + 153px), calc(-50% + 53px));
+            }
+
+            #escape-game-container .safe-code {
+              width: 140px;
+              height: 28px;
+              transform: translate(calc(-50% - 89px), calc(-50% - 78px));
+              font-size: calc(22px + 0.9vw);
+            }
+
+            #escape-game-container .background-grid {
+              width: 107px;
+              height: 126px;
+              transform: translate(calc(-50% + 74px), calc(-50% + -7px));
+            }
+
+            #escape-game-container .key-image-wrapper {
+              width: 20px;
+              height: 20px;
+              translate: calc(-50% + 155px) calc(-50% + 58px);
+            }
+
+            #escape-game-container .return-spot, #escape-game-container .return-spot-fridge {
+              width: 48px;
+              height: 48px;
+              transform: translate(calc(-50% - 239px), calc(-50% - 168px));
+              font-size: 29px;
+            }
           }
 
           @media (max-width: 600px) {
@@ -1250,6 +1362,11 @@ export async function GET(request, { params }) {
             font-weight: 600;
             margin: 0;
             color: white;
+          }
+
+          #escape-game-container .go-back .arrow {
+            width: 22px;
+            height: 20px;
           }
         \`;
         document.head.appendChild(style);
@@ -1474,14 +1591,13 @@ export async function GET(request, { params }) {
                 <button class="close-button" aria-label="Close">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
-                    width="26"
-                    height="26"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
                     stroke-width="3"
                     stroke-linecap="round"
                     stroke-linejoin="round"
+                    class="x-svg"
                   >
                     <line x1="18" y1="6" x2="6" y2="18" />
                     <line x1="6" y1="6" x2="18" y2="18" />
@@ -1525,7 +1641,7 @@ export async function GET(request, { params }) {
               <div class="success-message">
                 <h3 class="success-title">Nice work!</h3>
                 <div class="success-content">
-                  You've earned your discount! Ready to conquer a <i>real</i> escape room?
+                  You've won a discount! Ready to conquer a <i>real</i> escape room?
                   <div id="code-container" class="code-container">
                     <span class="code-text">GENERATE DISCOUNT CODE!</span>
                   </div>
@@ -1539,7 +1655,7 @@ export async function GET(request, { params }) {
                         <path fill-rule="evenodd" clip-rule="evenodd" d="M11.7071 4.29289C12.0976 4.68342 12.0976 5.31658 11.7071 5.70711L6.41421 11H20C20.5523 11 21 11.4477 21 12C21 12.5523 20.5523 13 20 13H6.41421L11.7071 18.2929C12.0976 18.6834 12.0976 19.3166 11.7071 19.7071C11.3166 20.0976 10.6834 20.0976 10.2929 19.7071L3.29289 12.7071C3.10536 12.5196 3 12.2652 3 12C3 11.7348 3.10536 11.4804 3.29289 11.2929L10.2929 4.29289C10.6834 3.90237 11.3166 3.90237 11.7071 4.29289Z" fill="#000000"></path>
                       </svg>
                     </span>
-                    Back to website!
+                    Back to website
                   </button>
                 </div>
               </div>
@@ -1686,6 +1802,11 @@ export async function GET(request, { params }) {
                 }
               });
               
+              const navRight = container.querySelector('.nav-right');
+              if (navRight) {
+                navRight.classList.add('mobile-mode');
+                navRight.style.transform = '';
+              }
             } else {
               // Mobile: scrollable with following UI
               const spacing = 25;
@@ -1737,7 +1858,7 @@ export async function GET(request, { params }) {
                 const viewportWidthInGameSpace = visibleWidth / scale;
                 
                 // Add small padding to keep elements fully inside (fix the 8px issue)
-                const padding = 0;
+                const padding = 8;
                 
                 // Clamp center position to keep UI within game bounds
                 const minCenterX = (viewportWidthInGameSpace / 2) + padding;
@@ -1778,9 +1899,14 @@ export async function GET(request, { params }) {
                 // Update nav right
                 const navRight = innerContent.querySelector('.nav-right');
                 if (navRight) {
+                  navRight.classList.remove('mobile-mode');
                   navRight.classList.add('no-transition');
 
-                  const navRightPos = Math.min(baseWidth - 92 - padding, rightEdge - 92);
+                  // Check if we're in the small screen range
+                  const isSmallScreen = viewportHeight < 775 && isMobile;
+                  const arrowWidth = isSmallScreen ? 80 : 92; // Use 64px for small screens, 92px otherwise
+                  
+                  const navRightPos = Math.min(baseWidth - arrowWidth - padding, rightEdge - arrowWidth);
                   navRight.style.position = 'absolute';
                   navRight.style.left = \`\${navRightPos}px\`;
                   navRight.style.transform = 'rotateY(180deg)';
@@ -1800,7 +1926,7 @@ export async function GET(request, { params }) {
                     popup.style.top = '50%';
                     popup.style.transform = 'translate(-50%, -50%)';
                     popup.style.width = \`\${popupWidth}px\`;
-                    popup.style.maxWidth = \`\${popupWidth}px\`;
+                    popup.style.maxWidth = \`\${popupWidth * 0.9}px\`;
                     popup.style.maxHeight = \`\${baseHeight * 0.85}px\`;
                     popup.style.overflowY = 'auto';
                   }
@@ -1811,9 +1937,9 @@ export async function GET(request, { params }) {
                 if (overlay) {
                   const overlayWidth = rightEdge - leftEdge;
                   overlay.style.position = 'absolute';
-                  overlay.style.left = \`\${leftEdge}px\`;
+                  overlay.style.left = \`\${leftEdge - 1}px\`;
                   overlay.style.top = '0';
-                  overlay.style.width = \`\${overlayWidth}px\`;
+                  overlay.style.width = \`\${overlayWidth + 10}px\`;
                   overlay.style.height = \`\${baseHeight}px\`;
                 }
                 
@@ -1822,15 +1948,27 @@ export async function GET(request, { params }) {
                 if (scrollHint) {
                   const overlayWidth = rightEdge - leftEdge;
                   scrollHint.style.position = 'absolute';
-                  scrollHint.style.left = \`\${leftEdge}px\`;
+                  scrollHint.style.left = \`\${leftEdge - 1}px\`;
                   scrollHint.style.top = '0';
-                  scrollHint.style.width = \`\${overlayWidth}px\`;
+                  scrollHint.style.width = \`\${overlayWidth + 10}px\`;
                   scrollHint.style.height = \`\${baseHeight}px\`;
                   scrollHint.style.display = 'none';
                   scrollHint.style.justifyContent = 'center';
                   scrollHint.style.alignItems = 'center';
-                  scrollHint.style.zIndex = '99999';
+                  scrollHint.style.zIndex = '100000';
                 }
+
+                ['.return-spot', '.return-spot-fridge'].forEach(selector => {
+                  const element = innerContent.querySelector(selector);
+                  if (element) {
+                    const leftPos = Math.max(32 + padding, leftEdge + 32);
+                    element.style.position = 'absolute';
+                    element.style.left = \`\${leftPos}px\`;
+                    element.style.top = '100px';
+                    element.style.transform = 'translateX(-50%)';
+                    element.style.transition = 'none';
+                  }
+                });              
               }
               
               // Initial UI position
@@ -1844,7 +1982,7 @@ export async function GET(request, { params }) {
                   container._hasBeenCentered = true;
                   updateUIPositions();
                 }
-              }, 0);
+              }, 50);
               
               // Update UI on scroll
               container._handleScroll = () => {
@@ -2095,7 +2233,18 @@ export async function GET(request, { params }) {
 
         // Usage in your game code:
         // Call this after creating and appending your container to the DOM
-        initGameScaler('escape-game-container', 800, 800);
+        const viewportHeight = window.innerHeight;
+        const isMobile = window.innerWidth < 600;
+
+        let gameWidth = 750;
+        let gameHeight = 750;
+
+        if (isMobile && viewportHeight < 775) {
+          gameWidth = 600;
+          gameHeight = 600;
+        }
+
+        initGameScaler('escape-game-container', gameWidth, gameHeight);
         
         // Wait for preloading to complete before initializing
         preloadBackgrounds()
