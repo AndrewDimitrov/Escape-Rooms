@@ -64,6 +64,7 @@ export default function OnboardingClient({ user }) {
               discountType: project.settings?.discountType ?? "fixed",
               discountValue: project.settings?.discountValue ?? 5,
               couponExpiryDays: project.settings?.couponExpiryDays ?? 1,
+              couponCode: project.settings?.couponCode ?? "",
             });
 
             // Set verification status and embed token
@@ -118,6 +119,7 @@ export default function OnboardingClient({ user }) {
     discountType: "fixed",
     discountValue: 5,
     couponExpiryDays: 1,
+    couponCode: "",
   });
 
   // Manual refresh function with cooldown
@@ -336,6 +338,14 @@ export default function OnboardingClient({ user }) {
         );
       }
 
+      if (!formData.couponCode || formData.couponCode.trim() === "") {
+        throw new Error("Please enter a coupon code");
+      }
+
+      if (!/^\S+$/.test(formData.couponCode)) {
+        throw new Error("Coupon code cannot contain spaces");
+      }
+
       // Build settings object conditionally
       const settings = {
         exitIntentEnabled: formData.exitIntentEnabled,
@@ -343,6 +353,7 @@ export default function OnboardingClient({ user }) {
         discountType: formData.discountType,
         discountValue: parseInt(formData.discountValue),
         couponExpiryDays: parseInt(formData.couponExpiryDays),
+        couponCode: formData.couponCode.trim(),
         excludedReferrers: formData.excludedReferrers
           .map((r) => r.trim())
           .filter((r) => r.length > 0),
@@ -1096,6 +1107,27 @@ export default function OnboardingClient({ user }) {
                         className="bg-[var(--modal-secondary-bg)] border border-[var(--modal-border)] text-[var(--contrast-color)] px-4 py-3 rounded-lg w-full focus:outline-none focus:ring-2 focus:ring-green-500 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [-moz-appearance:textfield] disabled:cursor-not-allowed"
                       />
                     </div>
+                  </div>
+
+                  <div className="space-y-1 mt-6 text-center">
+                    <label className="block text-sm font-medium text-[var(--contrast-color)]">
+                      Coupon Code:
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g. ESCAPE50"
+                      value={formData.couponCode || ""}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          couponCode: e.target.value
+                            .replace(/\s/g, "")
+                            .toUpperCase(),
+                        })
+                      }
+                      className="bg-[var(--modal-secondary-bg)] border border-[var(--modal-border)] text-[var(--contrast-color)] px-4 py-3 rounded-lg w-full uppercase focus:outline-none focus:ring-2 focus:ring-green-500 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [-moz-appearance:textfield] disabled:cursor-not-allowed"
+                    />
                   </div>
                 </div>
 

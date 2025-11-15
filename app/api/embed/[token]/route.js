@@ -82,8 +82,8 @@ export async function GET(request, { params }) {
 
         // Game state
         const projectId = "${project._id.toString()}";
-        const discountValue = "${project.discountValue || 10}";
-        const discountType = "${project.discountType || "percent"}";
+        const discountValue = "${project.settings.discountValue || 10}";
+        const discountType = "${project.settings.discountType || "percent"}";
         let gameStarted = false;
         let selectedItem = null;
         let collectedItems = [];
@@ -93,9 +93,10 @@ export async function GET(request, { params }) {
         let lockedScrollPosition = 0;
         let gameCompleted = false;
         let dataSent = false;
-        let currentBackground = 1;
+        let currentBackground = 2;
         let gameActive = false; // Game timer active
-        let timeRemaining = 55000; // 55 seconds
+        let timeRemaining = 55; // 55 seconds
+        let timerPaused = false;
         let gameTimer = null;
         let timerExpired = false;
         let keyTaken = false;
@@ -260,16 +261,18 @@ export async function GET(request, { params }) {
         function startGameTimer() {
           gameActive = true;
           gameTimer = setInterval(() => {
-            timeRemaining--;
-            updateTimerDisplay();
-            
-            if (timeRemaining <= 0) {
-              clearInterval(gameTimer);
-              gameActive = false;
-              timerExpired = true;
+            if (!timerPaused) {  // Only decrement if not paused
+              timeRemaining--;
+              updateTimerDisplay();
               
-              // Show time up message
-              showTimeUpMessage();
+              if (timeRemaining <= 0) {
+                clearInterval(gameTimer);
+                gameActive = false;
+                timerExpired = true;
+                
+                // Show time up message
+                showTimeUpMessage();
+              }
             }
           }, 1000);
         }
@@ -362,8 +365,9 @@ export async function GET(request, { params }) {
             display: none;
             z-index: 100000;
             border-radius: 12px;
-            overflow: hidden;
+            overflow: visible;
             box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            clip-path: inset(0 round 12px); /* This clips with rounded corners */
           }
 
           #escape-game-container.hide-scrollbar-added::-webkit-scrollbar {
@@ -489,26 +493,21 @@ export async function GET(request, { params }) {
 
           #escape-game-container .inventory {
             display: flex;
-            gap: 10px;
-            background: rgba(0, 0, 0, 0.8);
-            padding: 15px;
-            border-radius: 8px;
             justify-content: center;
-            margin-bottom: 20px;
-            flex-shrink: 0;
-            box-shadow: 0 2px 10px rgba(255, 255, 255, 0.2);
+            margin-bottom: 32px;
             z-index: 100001;
           }
 
           #escape-game-container .inventory-slot {
-            width: 50px;
-            height: 50px;
+            width: 85px;
+            height: 85px;
             border: 2px solid rgba(255, 255, 255, 0.3);
             border-radius: 8px;
             display: flex;
             align-items: center;
             justify-content: center;
             background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0px 1px 24px rgb(0, 0, 0, 0.5);
             transition: all 0.3s ease;
             flex-shrink: 0;
           }
@@ -517,25 +516,18 @@ export async function GET(request, { params }) {
             cursor: pointer;
           }
 
-          #escape-game-container .inventory-slot.filled {
-            background: rgba(79, 70, 229, 0.8);
-            border-color: #4F46E5;
-            box-shadow: 0 4px 8px rgba(79, 70, 229, 0.3);
-          }
-
-          #escape-game-container .inventory-slot.key-slot {
+          #escape-game-container .inventory-slot.selected {
             border-color: rgba(255, 215, 0, 0.8);
             background: rgba(255, 215, 0, 0.1);
-            box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
           }
 
           #escape-game-container .special-spot {
             position: absolute;
-            width: 200px;
-            height: 326px;
+            width: 190px;
+            height: 308px;
             top: 50%;
             left: 50%;
-            transform: translate(calc(-50% - 248px), calc(-50% + 28px));
+            transform: translate(calc(-50% - 232px), calc(-50% + 36px));
             opacity: 0;
             cursor: pointer;
           }
@@ -543,11 +535,11 @@ export async function GET(request, { params }) {
           /* 3x4 Grid for background 4 */
           #escape-game-container .background-grid {
             position: absolute;
-            width: 140px;
-            height: 168px;
+            width: 132px;
+            height: 156px;
             top: 50%;
             left: 50%;
-            transform: translate(calc(-50% + 99px), calc(-50% + -3px));
+            transform: translate(calc(-50% + 93px), calc(-50% + 9px));
             display: none;
             grid-template-columns: repeat(3, 1fr);
             grid-template-rows: repeat(4, 1fr);
@@ -565,12 +557,12 @@ export async function GET(request, { params }) {
 
           #escape-game-container .safe-code {
             position: absolute;
-            width: 190px;
+            width: 180px;
             height: 34px;
             top: 50%;
             left: 50%;
-            transform: translate(calc(-50% - 119px), calc(-50% - 94px));
-            font-size: calc(22px + 0.9vw);
+            transform: translate(calc(-50% - 111px), calc(-50% - 79px));
+            font-size: calc(20px + 0.9vw);
             font-weight: 800;
             font-family: 'Courier New', Courier, monospace;
             align-items: center;
@@ -614,22 +606,22 @@ export async function GET(request, { params }) {
 
           #escape-game-container .secret-area-fridge {
             position: absolute;
-            width: 60px;
-            height: 60px;
+            width: 56px;
+            height: 56px;
             top: 50%;
             left: 50%;
-            transform: translate(calc(-50% + 274px), calc(-50% - 50px));
+            transform: translate(calc(-50% + 259px), calc(-50% - 37px));
             background: transparent;
             cursor: pointer;
           }
 
           #escape-game-container .secret-area {
             position: absolute;
-            width: 66px;
-            height: 52px;
+            width: 62px;
+            height: 50px;
             top: 50%;
             left: 50%;
-            transform: translate(calc(-50% + 203px), calc(-50% + 81px));
+            transform: translate(calc(-50% + 191px), calc(-50% + 84px));
             z-index: 1;
             background: transparent;
             cursor: pointer;
@@ -658,7 +650,7 @@ export async function GET(request, { params }) {
 
           #escape-game-container .nav-left, #escape-game-container .nav-right {
             position: absolute;
-            top: 75%;
+            top: 78%;
             z-index: 99999;
             cursor: pointer;
             width: 80px;
@@ -677,11 +669,11 @@ export async function GET(request, { params }) {
           }
 
           #escape-game-container .nav-left {
-            left: 24px;
+            left: 32px;
           }
 
           #escape-game-container .nav-right {
-            right: 24px;
+            right: 32px;
           }
 
           #escape-game-container .nav-left:hover, #escape-game-container .nav-right:hover {
@@ -786,6 +778,7 @@ export async function GET(request, { params }) {
           #escape-game-container .discount-info {
             font-size: 20px;
             font-weight: 600;
+            margin-bottom: 10px;
             color: black;
           }
 
@@ -800,12 +793,12 @@ export async function GET(request, { params }) {
 
           #escape-game-container .escape-timer {
             display: inline-block;
-            margin-left: 0.3em;
+            margin-left: 0.1em;
             padding: 0.1em 0.2em;
             background-color: #F59E0B;
             color: white;
             font-weight: 700;
-            font-size: 19px;
+            font-size: 22px;
             border-radius: 4px;
           }
 
@@ -825,6 +818,11 @@ export async function GET(request, { params }) {
               display: flex;
               justify-content: center;
               align-items: center;
+          }
+
+          #escape-game-container .leave-button {
+            background: #FF3B30;
+            box-shadow: 0 6px #d50000;
           }
 
           #escape-game-container .go-back {
@@ -854,6 +852,16 @@ export async function GET(request, { params }) {
           #escape-game-container .start-game-button:active, #escape-game-container .go-back:active {
             transform: translateY(6px);
             box-shadow: 0 0 #cd8500;
+          }
+
+          #escape-game-container .leave-button:hover {
+            transform: translateY(4px);
+            box-shadow: 0 2px #d50000;
+          }
+
+          #escape-game-container .leave-button:active {
+            transform: translateY(6px);
+            box-shadow: 0 0 #d50000;
           }
 
           #escape-game-container .go-back .arrow {
@@ -981,7 +989,7 @@ export async function GET(request, { params }) {
             height: 22px;
             top: 50%;
             left: 50%;
-            translate: calc(-50% + 206px) calc(-50% + 85px);
+            translate: calc(-50% + 194px) calc(-50% + 81px);
             rotate: 75deg;
           }
 
@@ -1022,56 +1030,132 @@ export async function GET(request, { params }) {
             display: none !important;
           }
 
-          #escape-game-container .hint-message {
-            position: absolute;
-            top: 25px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-            color: #fff;
-            padding: 15px 22px 15px 20px;
-            border-radius: 12px;
-            font-size: 22px;
-            font-weight: 700;
-            z-index: 15;
-            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.75), 0 0 0 2px rgba(255, 255, 255, 0.1);
-            text-align: center;
-            letter-spacing: 0.3px;
-            animation: hint-fade-in 0.4s ease-out;
-            backdrop-filter: blur(4px);
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            min-width: 320px;
-          }
+#escape-game-container .hint-message {
+  position: absolute;
+  top: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  color: #fbbf24;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-size: 19px;
+  font-weight: 600;
+  z-index: 15;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(251, 191, 36, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  text-align: center;
+  letter-spacing: 0.3px;
+  animation: hint-slide-in 0.5s 
+    cubic-bezier(0.34, 1.56, 0.64, 1);
+  backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 90%;
+  width: auto;
+  min-width: 280px;
+  border: 1px solid rgba(251, 191, 36, 0.15);
+}
 
-          #escape-game-container .hint-message svg {
-            flex-shrink: 0;
-            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
-          }
+#escape-game-container .hint-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+  border-radius: 8px;
+  color: #0f172a;
+  flex-shrink: 0;
+  box-shadow: 0 3px 10px rgba(251, 191, 36, 0.4);
+  animation: hint-pulse 2s ease-in-out infinite;
+}
 
-          @keyframes hint-fade-in {
-            from {
-              opacity: 0;
-              transform: translateX(-50%) translateY(-10px);
-            }
-            to {
-              opacity: 1;
-              transform: translateX(-50%) translateY(0);
-            }
-          }
+#escape-game-container .hint-icon svg {
+  width: 24px;
+  height: 24px;
+}
 
-          /* Optional subtle animation */
-          @keyframes hint-fade-in {
-            from {
-              opacity: 0;
-              transform: translate(-50%, -10px);
-            }
-            to {
-              opacity: 1;
-              transform: translate(-50%, 0);
-            }
-          }
+#escape-game-container .hint-text {
+  flex: 1;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  line-height: 1.3;
+  padding-right: 8px;
+}
+
+#escape-game-container .hint-fade-out {
+  animation: hint-slide-out 0.3s ease-in forwards;
+}
+
+@media (max-width: 600px) {
+  #escape-game-container .hint-message {
+    padding: 8px 14px;
+    font-size: 16px;
+    gap: 8px;
+    max-width: min-content;
+  }
+  
+  #escape-game-container .hint-icon {
+    width: 28px;
+    height: 28px;
+  }
+  
+  #escape-game-container .hint-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+@media (max-width: 400px) {
+  #escape-game-container .hint-message {
+    padding: 7px 12px;
+    font-size: 12px;
+    gap: 7px;
+  }
+  
+  #escape-game-container .hint-icon {
+    width: 26px;
+    height: 26px;
+  }
+  
+  #escape-game-container .hint-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+@keyframes hint-slide-in {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-15px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
+@keyframes hint-slide-out {
+  0% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-12px) scale(0.95);
+  }
+}
+
+@keyframes hint-pulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 3px 10px rgba(251, 191, 36, 0.4);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 5px 16px rgba(251, 191, 36, 0.6);
+  }
+}
 
 
           @media (max-width: 768px) {
@@ -1301,6 +1385,10 @@ export async function GET(request, { params }) {
               overflow-y: auto;
               z-index: 1000;
             }
+
+            #escape-game-container .escape-timer {
+              font-size: 19px;
+            }
             
             #escape-game-fixed-ui .game-header {
               position: absolute;
@@ -1363,11 +1451,6 @@ export async function GET(request, { params }) {
             margin: 0;
             color: white;
           }
-
-          #escape-game-container .go-back .arrow {
-            width: 22px;
-            height: 20px;
-          }
         \`;
         document.head.appendChild(style);
 
@@ -1382,8 +1465,10 @@ export async function GET(request, { params }) {
           if (currentBackground === 3 && background3Completed) {
             document.getElementById('background-3-completed').classList.add('active');
             secretArea.classList.add('hidden');
-            if(!keyTaken) {
-              keyImage.style.display = 'block';
+            
+            // Automatically collect the key to inventory when game is finished
+            if (!keyTaken && !keyCollected) {
+              autoCollectKey();
             }
           } else {
             document.getElementById(\`background-\${currentBackground}\`).classList.add('active');
@@ -1419,9 +1504,9 @@ export async function GET(request, { params }) {
             returnSpotFridge.style.display = currentBackground === 5 ? 'flex' : 'none';
           }
           
-          // Show key image only in completed background 3
+          // Never show key image since it's auto-collected
           if (keyImage) {
-            keyImage.style.display = (currentBackground === 3 && background3Completed) ? 'block' : 'none';
+            keyImage.style.display = 'none';
           }
           
           // Show special spot only in background 1
@@ -1437,6 +1522,13 @@ export async function GET(request, { params }) {
               btn.style.display = 'flex';
             }
           });
+
+          if (currentBackground === 4 || currentBackground === 5) {
+            const hintMessage = document.querySelector('.hint-message');
+            if (hintMessage) {
+              hintMessage.remove();
+            }
+          }
         }
 
         // Function to navigate backgrounds
@@ -1616,8 +1708,12 @@ export async function GET(request, { params }) {
               <div class="discount-info">
                 Escape within <span class="escape-timer">0:55</span> seconds
                 <p> to unlock
-                  <span style="font-weight: 700; color: #16A34A; text-decoration: underline wavy #16A34A;">
-                  \${discountValue}\${discountType === "fixed" ? "$" : "%"}</span> discount.
+                  <span style="font-weight: 700; color: #16A34A; font-size: 1.1em; position: relative; display: inline-block; padding-bottom: 4px;">
+                  \${discountValue}\${discountType === "fixed" ? "$" : "%"}
+                  <svg style="position: absolute; bottom: 2px; left: 0; width: 100%; height: 4px;" viewBox="0 0 100 4" preserveAspectRatio="none">
+                    <line x1="0" y1="2" x2="100" y2="2" stroke="#16A34A" stroke-width="3" stroke-dasharray="15,12" stroke-linecap="butt"/>
+                  </svg>
+                  </span> discount.
                 </p>
               </div>
               <button class="start-game-button" onclick="showEscapeInstructions()">How do I escape?</button>
@@ -1628,12 +1724,22 @@ export async function GET(request, { params }) {
             <div class="intro-message" id="instructions-message" style="display: none; opacity: 0;">
               <h3>How to Escape:</h3>
               <div class="discount-info how-to-esacpe">
-                <p>🔍 <strong>Search</strong> for hidden clues</p>
-                <p>🎒 <strong>Collect items</strong> in your inventory</p>
-                <p>🚪 <strong>Use the key</strong> to unlock the door and escape!</p>
-                <p style="margin: 18px 0;">You have <span style="display: inline-block; margin-left: 0.3em; padding: 0.1em 0.2em; background-color: #F59E0B; color: white; font-weight: 700; font-size: 19px; border-radius: 4px;">0:55</span> seconds to escape!</p>
+                <p>🔍 <strong>Click</strong> objects to interact</p>
+                <p>➡️ <strong>Use the arrows</strong> to switch rooms</p>
+                <p>🧩 <strong>Solve puzzles</strong> to find the key</p>
+                <p>🚪 <strong>Click the door</strong> to escape</p>                
+                <p style="margin: 18px 0;">You have <span  class="escape-timer">0:55</span> seconds!</p>
               </div>
               <button class="start-game-button" onclick="window.startEscapeGame()">Start Game!</button>
+            </div>
+
+            <!-- Preloaded confirmation dialog (hidden) -->
+            <div class="intro-message hidden" id="leave-confirmation">
+              <h3>Leave Game?</h3>
+              <div style="display: flex; gap: 12px; justify-content: center; margin-top: 20px;">
+                <button class="start-game-button" id="stay-button" style="flex: 1;">Stay</button>
+                <button class="start-game-button leave-button" id="leave-button" style="flex: 1;">Leave</button>
+              </div>
             </div>
 
             <!-- Preloaded success message (hidden) -->
@@ -1692,9 +1798,7 @@ export async function GET(request, { params }) {
               </div>
 
               <div class="inventory">
-                <div class="inventory-slot" data-slot="1"></div>
-                <div class="inventory-slot" data-slot="2"></div>
-                <div class="inventory-slot" data-slot="3"></div>
+                <div class="inventory-slot"></div>
               </div>
             </div>
           </div>
@@ -1760,7 +1864,11 @@ export async function GET(request, { params }) {
               
               const scaleX = maxWidth / baseWidth;
               const scaleY = maxHeight / baseHeight;
-              const scale = Math.min(scaleX, scaleY, 1);
+              let scale = Math.min(scaleX, scaleY, 1);
+
+              if (Math.abs(scale - 0.8) < 0.01) {
+                scale = 0.8;
+              }
               
               container.style.width = \`\${baseWidth}px\`;
               container.style.height = \`\${baseHeight}px\`;
@@ -1788,7 +1896,7 @@ export async function GET(request, { params }) {
               // Reset UI positions
               const uiSelectors = ['.game-header', '.inventory', '.nav-left', '.nav-right', 
                                   '.intro-message', '#instructions-message', '.success-message', '.time-up-message', 
-                                  '.how-to-escape', '.message-overlay', '.scroll-hint-overlay'];
+                                  '.how-to-escape', '.message-overlay', '.scroll-hint-overlay', '.hint-message'];
               uiSelectors.forEach(selector => {
                 const el = container.querySelector(selector);
                 if (el) {
@@ -1852,7 +1960,7 @@ export async function GET(request, { params }) {
               innerContent.style.position = 'relative';
               
               // Function to update UI positions based on scroll
-              function updateUIPositions() {
+              container._updateUIPositions = function() {
                 const scrollLeft = container.scrollLeft;
                 const scrollRatio = scrollLeft / scale;
                 const viewportWidthInGameSpace = visibleWidth / scale;
@@ -1968,25 +2076,30 @@ export async function GET(request, { params }) {
                     element.style.transform = 'translateX(-50%)';
                     element.style.transition = 'none';
                   }
-                });              
+                });
+                
+const hintMessage = innerContent.querySelector('.hint-message');
+if (hintMessage) {
+  hintMessage.style.position = 'absolute';
+  hintMessage.style.left = \`\${centerX}px\`;
+  hintMessage.style.top = '105px';
+}
               }
               
               // Initial UI position
-              updateUIPositions();
-              
+              container._updateUIPositions();
+
               // Center scroll position
               setTimeout(() => {
-                if (!container._hasBeenCentered) {
-                  const scrollCenter = (scaledGameWidth - visibleWidth) / 2;
-                  container.scrollLeft = scrollCenter;
-                  container._hasBeenCentered = true;
-                  updateUIPositions();
-                }
+                const scrollCenter = (scaledGameWidth - visibleWidth) / 2;
+                container.scrollLeft = scrollCenter;
+                container._hasBeenCentered = true;
+                container._updateUIPositions();
               }, 50);
-              
+
               // Update UI on scroll
               container._handleScroll = () => {
-                updateUIPositions();
+                container._updateUIPositions();
               };
               
               if (!container._scrollListenerAdded) {
@@ -2293,9 +2406,24 @@ export async function GET(request, { params }) {
           let gridSequence = [];
 
           closeButton.onclick = () => {
+            // Show confirmation dialog if game has started but not completed
+            if (gameActive && !gameCompleted) {
+              const leaveConfirmation = document.getElementById('leave-confirmation');
+              const messageOverlay = document.querySelector('.message-overlay');
+              
+              timerPaused = true;
+
+              // Show overlay and confirmation
+              messageOverlay.classList.remove('hidden');
+              leaveConfirmation.classList.remove('hidden');
+              
+              return; // Don't close yet
+            }
+            
+            // If game not started or already completed, close immediately
             gameContainer.style.display = 'none';
             overlay.style.display = 'none';
-      
+
             // Re-enable scrolling
             enableScroll();
             
@@ -2322,6 +2450,42 @@ export async function GET(request, { params }) {
             e.stopPropagation();
             hasInteracted = true;
             navigateBackground('right');
+          };
+
+          document.getElementById('stay-button').onclick = () => {
+            const leaveConfirmation = document.getElementById('leave-confirmation');
+            const messageOverlay = document.querySelector('.message-overlay');
+            
+            leaveConfirmation.classList.add('hidden');
+            messageOverlay.classList.add('hidden');
+
+            timerPaused = false;
+          };
+
+          // Handle Leave button
+          document.getElementById('leave-button').onclick = () => {
+            const leaveConfirmation = document.getElementById('leave-confirmation');
+            const messageOverlay = document.querySelector('.message-overlay');
+            
+            leaveConfirmation.classList.add('hidden');
+            messageOverlay.classList.add('hidden');
+            
+            gameContainer.style.display = 'none';
+            overlay.style.display = 'none';
+            
+            // Re-enable scrolling
+            enableScroll();
+            
+            // Track final time
+            if (gameStartTime && !gameCompleted) {
+              const finalTime = Math.floor((Date.now() - gameStartTime) / 1000);
+              if (finalTime > 0) {
+                trackingData.timeSpent = finalTime;
+              }
+            }
+            
+            // Send batched data when closing
+            sendBatchedData(false);
           };
 
           // Secret area click listener (background 3 to background 4)
@@ -2400,301 +2564,326 @@ export async function GET(request, { params }) {
           });
 
           // Key image click listener
+          let selectedSlot = null;
           function toggleInventorySlot(slot) {
-            // If the slot already contains a key (i.e., it's filled)
-            if (slot.classList.contains('filled')) {
-              // Remove the 'filled' and 'key-slot' classes to "un-collect" the key
-              slot.classList.remove('filled');
-              slot.classList.remove('key-slot');
+            // Only allow selection if the slot is filled
+            if (!slot.classList.contains('filled')) {
+              return; // Do nothing if slot is empty
+            }
+            
+            // If this slot is already selected, deselect it
+            if (slot.classList.contains('selected')) {
+              slot.classList.remove('selected');
+              selectedSlot = null;
             } else {
-              // Otherwise, add the key to the inventory slot
-              slot.classList.add('filled');
-              slot.classList.add('key-slot');
+              // Deselect previously selected slot if any
+              if (selectedSlot) {
+                selectedSlot.classList.remove('selected');
+              }
+              
+              // Select this slot
+              slot.classList.add('selected');
+              selectedSlot = slot;
             }
           }
-
-          // Key image click event handler (key collection)
-          keyImage.onclick = (e) => {
-            e.stopPropagation();
-            if (!gameActive || keyCollected) return;
-
-            hasInteracted = true;
-
-            keyImage.remove();
-
-            // Find the first empty slot
-            const emptySlot = Array.from(slots).find(slot => !slot.classList.contains('filled'));
-            if (emptySlot) {
-              // Add the key to the inventory
-              emptySlot.classList.add('filled');
-              emptySlot.classList.add('key-slot');
-              emptySlot.classList.add('used-inventory');
-
-              // Clone the key image into the inventory slot
-              if (preloadedImages.key) {
-                const keyImg = preloadedImages.key.cloneNode();
-                keyImg.style.width = '90%';
-                keyImg.style.height = '90%';
-                keyImg.style.objectFit = 'contain';
-                keyImg.style.webkitUserDrag = 'none';
-                emptySlot.appendChild(keyImg);
-              }
-
-              // Mark the key as collected
-              keyCollected = true;
-              keyTaken = true;
-              collectedItems.push('key');
-            }
-          };
 
           // Add event listeners to inventory slots to allow toggling
           slots.forEach(slot => {
             slot.addEventListener('click', () => {
-              toggleInventorySlot(slot);  // Toggle the inventory slot when clicked
+              toggleInventorySlot(slot);
             });
           });
 
-let couponPromise = null;
+          let couponPromise = null;
 
-specialSpot.onclick = async (e) => {
-  e.stopPropagation();
-  if (!gameActive || timerExpired || gameCompleted) return;
-  
-  // Check if key is collected and selected in inventory
-  const hasKeyInInventory = Array.from(slots).some(slot => slot.classList.contains('key-slot'));
-  
-  if (background3Completed && keyCollected && hasKeyInInventory) {
-    gameCompleted = true;
-    
-    // Clear timer
-    if (gameTimer) {
-      clearInterval(gameTimer);
-    }
-
-    // Track final time spent (batched)
-    if (gameStartTime) {
-      const finalTime = Math.floor((Date.now() - gameStartTime) / 1000);
-      if (finalTime > 0) {
-        trackingData.timeSpent = finalTime;
-      }
-    }
-
-    // Start generating coupon immediately (don't await yet)
-    if (!couponPromise) {
-      couponPromise = fetch(\`\${serverOrigin}/api/projects/\${projectId}/statistics/coupons\`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        }
-      }).then(response => {
-        if (!response.ok) {
-          throw new Error(\`HTTP error! status: \${response.status}\`);
-        }
-        return response.json();
-      });
-    }
-
-    // Show success overlay immediately (preloaded HTML)
-    const successOverlay = document.getElementById('success-overlay');
-    successOverlay.style.display = 'flex';
-
-    disableHorizontalScroll();
-
-    // Setup back button handler
-    document.getElementById('go-back-success').onclick = () => {
-      const gameContainer = document.getElementById('escape-game-container');
-      const overlay = document.getElementById('escape-game-overlay');
-
-      gameContainer.style.display = 'none';
-      overlay.style.display = 'none';
-
-      // Re-enable scrolling
-      enableScroll();
-      
-      // Track final time if game was started but not completed
-      if (gameStartTime && !gameCompleted) {
-        const finalTime = Math.floor((Date.now() - gameStartTime) / 1000);
-        if (finalTime > 0) {
-          trackingData.timeSpent = finalTime;
-        }
-
-        trackingData.noInteraction = false;
-      }
-      
-      // Send batched data when closing
-      sendBatchedData(false);
-    };
-
-    let codeGenerated = false;
-
-    // Click handler for code generation
-    document.getElementById('code-container').onclick = async (e) => {
-      e.stopPropagation();
-      if (codeGenerated) return;
-      
-      const codeContainer = document.getElementById('code-container');
-      
-      // Change to generating state
-      codeContainer.style.background = 'rgba(245, 158, 11, 0.2)';
-      codeContainer.style.border = '1px solid rgba(245, 158, 11, 0.5)';
-      
-      // Generating animation
-      let dots = '';
-      const generatingInterval = setInterval(() => {
-        dots = dots.length >= 3 ? '' : dots + '.';
-        codeContainer.innerHTML = \`
-          <span style="font-size: 24px; color: #333;">
-            Generating your code\${dots}
-          </span>
-        \`;
-      }, 300);
-      
-      try {
-        // Wait for coupon to be generated
-        const data = await couponPromise;
-        
-        if (data.coupon) {
-          // Track game completion with coupon (immediate)
-          await trackEventImmediate('gameCompletion', {
-            couponId: data.coupon._id.toString()
-          });
-          
-          // Send batched data after successful completion
-          sendBatchedData(false);
-
-          // Show discount value
-          const discountInfoDisplay = document.getElementById('discount-info-display');
-          const discountValueDisplay = document.getElementById('discount-value-display');
-          discountValueDisplay.textContent = \`\${data.coupon.discountValue}\${data.coupon.discountType === "fixed" ? "$" : "%"} discount!\`;
-          discountInfoDisplay.style.display = 'block';
-
-          clearInterval(generatingInterval);
-          
-          // Show random characters first (hacker effect)
-          const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-          const finalCode = data.coupon.code;
-          let currentCode = '';
-          let iterations = 0;
-          const maxIterations = 20;
-          
-          const scrambleInterval = setInterval(() => {
-            currentCode = '';
-            for (let i = 0; i < finalCode.length; i++) {
-              if (iterations > i * 2) {
-                currentCode += finalCode[i];
-              } else {
-                currentCode += chars[Math.floor(Math.random() * chars.length)];
+          specialSpot.onclick = async (e) => {
+            e.stopPropagation();
+            if (!gameActive || timerExpired || gameCompleted) return;
+            
+            // Check if key is collected and selected in inventory
+            const hasKeyInInventory = Array.from(slots).some(slot => slot.classList.contains('selected'));
+            
+            if (background3Completed && keyCollected && hasKeyInInventory) {
+              gameCompleted = true;
+              
+              // Clear timer
+              if (gameTimer) {
+                clearInterval(gameTimer);
               }
-            }
-            
-            codeContainer.innerHTML = \`
-              <strong style="font-size: 24px; color: #333; font-family: 'Courier New', monospace;">
-                \${currentCode}
-              </strong>
-            \`;
-            
-            iterations++;
-            
-            if (iterations > maxIterations) {
-              clearInterval(scrambleInterval);
-              
-              // Final reveal
-              codeContainer.style.background = 'rgba(245, 158, 11, 0.3)';
-              codeContainer.style.border = '2px solid #F59E0B';
-              codeContainer.style.cursor = 'unset';
-              codeContainer.style.position = 'relative';
-              codeContainer.innerHTML = \`
-                <div>
-                  <div style="font-size: 14px; color: #F59E0B; margin-bottom: 5px; font-weight: 600;">YOUR DISCOUNT CODE</div>
-                  <strong id="code-text" style="font-size: 24px; color: #333; font-family: 'Courier New', monospace; font-weight: 800; user-select: text;">
-                    \${finalCode}
-                  </strong>
-                </div>
-                <button id="copy-button" class="copy-button" aria-label="Copy to clipboard">
-                  <svg id="clipboard-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                    <rect x="8" y="2" width="8" height="4" rx="1" ry="1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
-                  <svg id="copied-icon" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M20 6L9 17l-5-5" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
-                </button>
-              \`;
-              
-              codeGenerated = true;
 
-              const copyButton = document.getElementById('copy-button');
-              const clipboardIcon = document.getElementById('clipboard-icon');
-              const copiedIcon = document.getElementById('copied-icon');
-              const codeText = document.getElementById('code-text');
-
-              copyButton.addEventListener('click', async () => {
-                try {
-                  await navigator.clipboard.writeText(codeText.textContent);
-
-                  clipboardIcon.classList.add('hidden');
-                  copiedIcon.classList.remove('hidden');
-
-                  setTimeout(() => {
-                    clipboardIcon.classList.remove('hidden');
-                    copiedIcon.classList.add('hidden');
-                  }, 2000);
-
-                } catch (err) {
-                  console.error('Failed to copy: ', err);
-                  alert('Failed to copy code. Please select and copy manually.');
+              // Track final time spent (batched)
+              if (gameStartTime) {
+                const finalTime = Math.floor((Date.now() - gameStartTime) / 1000);
+                if (finalTime > 0) {
+                  trackingData.timeSpent = finalTime;
                 }
-              });
-            }
-          }, 100);
-        }
-      } catch (error) {
-        console.error('Error completing game:', error);
-        clearInterval(generatingInterval);
-        codeContainer.innerHTML = \`
-          <span style="font-size: 18px; color: #DC2626;">
-            Error generating code. Please try again.
-          </span>
-        \`;
-        gameCompleted = false;
-        gameStartTime = Date.now();
-      }
-    };
-  } else {
-    // Remove any existing hint message first
-    const existingHint = document.querySelector('.hint-message');
-    if (existingHint) {
-      existingHint.remove();
-    }
+              }
 
-    // Show specific hint messages
-    let hintText = '';
-    if (!background3Completed) {
-      hintText = 'I need a key to leave';
-    } else if (!keyCollected) {
-      hintText = 'Collect the key from the safe';
-    } else if (!hasKeyInInventory) {
-      hintText = 'Make sure the key is selected in your inventory!';
-    }
+              // Start generating coupon immediately (don't await yet)
+              if (!couponPromise) {
+                couponPromise = fetch(\`\${serverOrigin}/api/projects/\${projectId}/statistics/coupons\`, {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json'
+                  }
+                }).then(response => {
+                  if (!response.ok) {
+                    throw new Error(\`HTTP error! status: \${response.status}\`);
+                  }
+                  return response.json();
+                });
+              }
 
-    const hintMessage = document.createElement('div');
-    hintMessage.classList.add('hint-message');
-    
-    // Add lightbulb SVG and text
-    hintMessage.innerHTML = \`
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M12 7C9.23858 7 7 9.23858 7 12C7 13.3613 7.54402 14.5955 8.42651 15.4972C8.77025 15.8484 9.05281 16.2663 9.14923 16.7482L9.67833 19.3924C9.86537 20.3272 10.6862 21 11.6395 21H12.3605C13.3138 21 14.1346 20.3272 14.3217 19.3924L14.8508 16.7482C14.9472 16.2663 15.2297 15.8484 15.5735 15.4972C16.456 14.5955 17 13.3613 17 12C17 9.23858 14.7614 7 12 7Z" stroke="#ffffff" stroke-width="2"></path> <path d="M12 4V3" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> <path d="M18 6L19 5" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> <path d="M20 12H21" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> <path d="M4 12H3" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> <path d="M5 5L6 6" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> <path d="M10 17H14" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg>
-      <span>\${hintText}</span>
-    \`;
-    
-    document.getElementById('escape-game').appendChild(hintMessage);
-    
-    setTimeout(() => {
-      if (hintMessage.parentNode) {
-        hintMessage.remove();
-      }
-    }, 3000);
+              // Show success overlay immediately (preloaded HTML)
+              const successOverlay = document.getElementById('success-overlay');
+              successOverlay.style.display = 'flex';
+
+              disableHorizontalScroll();
+
+              // Setup back button handler
+              document.getElementById('go-back-success').onclick = () => {
+                const gameContainer = document.getElementById('escape-game-container');
+                const overlay = document.getElementById('escape-game-overlay');
+
+                gameContainer.style.display = 'none';
+                overlay.style.display = 'none';
+
+                // Re-enable scrolling
+                enableScroll();
+                
+                // Track final time if game was started but not completed
+                if (gameStartTime && !gameCompleted) {
+                  const finalTime = Math.floor((Date.now() - gameStartTime) / 1000);
+                  if (finalTime > 0) {
+                    trackingData.timeSpent = finalTime;
+                  }
+
+                  trackingData.noInteraction = false;
+                }
+                
+                // Send batched data when closing
+                sendBatchedData(false);
+              };
+
+              let codeGenerated = false;
+
+              // Click handler for code generation
+              document.getElementById('code-container').onclick = async (e) => {
+                e.stopPropagation();
+                if (codeGenerated) return;
+                
+                const codeContainer = document.getElementById('code-container');
+                
+                // Change to generating state
+                codeContainer.style.background = 'rgba(245, 158, 11, 0.2)';
+                codeContainer.style.border = '1px solid rgba(245, 158, 11, 0.5)';
+                
+                // Generating animation
+                let dots = '';
+                const generatingInterval = setInterval(() => {
+                  dots = dots.length >= 3 ? '' : dots + '.';
+                  codeContainer.innerHTML = \`
+                    <span style="font-size: 24px; color: #333;">
+                      Generating your code\${dots}
+                    </span>
+                  \`;
+                }, 300);
+                
+                try {
+                  // Wait for coupon to be generated
+                  const data = await couponPromise;
+                  
+                  if (data.coupon) {
+                    // Track game completion with coupon (immediate)
+                    await trackEventImmediate('gameCompletion', {
+                      couponId: data.coupon._id.toString()
+                    });
+                    
+                    // Send batched data after successful completion
+                    sendBatchedData(false);
+
+                    // Show discount value
+                    const discountInfoDisplay = document.getElementById('discount-info-display');
+                    const discountValueDisplay = document.getElementById('discount-value-display');
+                    discountValueDisplay.textContent = \`\${data.coupon.discountValue}\${data.coupon.discountType === "fixed" ? "$" : "%"} discount!\`;
+                    discountInfoDisplay.style.display = 'block';
+
+                    clearInterval(generatingInterval);
+                    
+                    // Show random characters first (hacker effect)
+                    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+                    const finalCode = data.coupon.code;
+                    let currentCode = '';
+                    let iterations = 0;
+                    const maxIterations = 20;
+                    
+                    const scrambleInterval = setInterval(() => {
+                      currentCode = '';
+                      for (let i = 0; i < finalCode.length; i++) {
+                        if (iterations > i * 2) {
+                          currentCode += finalCode[i];
+                        } else {
+                          currentCode += chars[Math.floor(Math.random() * chars.length)];
+                        }
+                      }
+                      
+                      codeContainer.innerHTML = \`
+                        <strong style="font-size: 24px; color: #333; font-family: 'Courier New', monospace;">
+                          \${currentCode}
+                        </strong>
+                      \`;
+                      
+                      iterations++;
+                      
+                      if (iterations > maxIterations) {
+                        clearInterval(scrambleInterval);
+                        
+                        // Final reveal
+                        codeContainer.style.background = 'rgba(245, 158, 11, 0.3)';
+                        codeContainer.style.border = '2px solid #F59E0B';
+                        codeContainer.style.cursor = 'unset';
+                        codeContainer.style.position = 'relative';
+                        codeContainer.innerHTML = \`
+                          <div>
+                            <div style="font-size: 14px; color: #F59E0B; margin-bottom: 5px; font-weight: 600;">YOUR DISCOUNT CODE</div>
+                            <strong id="code-text" style="font-size: 24px; color: #333; font-family: 'Courier New', monospace; font-weight: 800; user-select: text;">
+                              \${finalCode}
+                            </strong>
+                          </div>
+                          <button id="copy-button" class="copy-button" aria-label="Copy to clipboard">
+                            <svg id="clipboard-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                              <rect x="8" y="2" width="8" height="4" rx="1" ry="1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <svg id="copied-icon" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                              <path d="M20 6L9 17l-5-5" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                          </button>
+                        \`;
+                        
+                        codeGenerated = true;
+
+                        const copyButton = document.getElementById('copy-button');
+                        const clipboardIcon = document.getElementById('clipboard-icon');
+                        const copiedIcon = document.getElementById('copied-icon');
+                        const codeText = document.getElementById('code-text');
+
+                        copyButton.addEventListener('click', async () => {
+                          try {
+                            await navigator.clipboard.writeText(codeText.textContent);
+
+                            clipboardIcon.classList.add('hidden');
+                            copiedIcon.classList.remove('hidden');
+
+                            setTimeout(() => {
+                              clipboardIcon.classList.remove('hidden');
+                              copiedIcon.classList.add('hidden');
+                            }, 2000);
+
+                          } catch (err) {
+                            console.error('Failed to copy: ', err);
+                            alert('Failed to copy code. Please select and copy manually.');
+                          }
+                        });
+                      }
+                    }, 100);
+                  }
+                } catch (error) {
+                  console.error('Error completing game:', error);
+                  clearInterval(generatingInterval);
+                  codeContainer.innerHTML = \`
+                    <span style="font-size: 18px; color: #DC2626;">
+                      Error generating code. Please try again.
+                    </span>
+                  \`;
+                  gameCompleted = false;
+                  gameStartTime = Date.now();
+                }
+              };
+            } else {
+              // Remove any existing hint message first
+              const existingHint = document.querySelector('.hint-message');
+if (existingHint) {
+  existingHint.remove();
+}
+
+// Show specific hint messages
+let hintText = '';
+if (!background3Completed) {
+  hintText = 'I need a key to leave';
+} else if (!hasKeyInInventory) {
+  hintText = 'Make sure the key is selected in your inventory!';
+}
+
+const hintMessage = document.createElement('div');
+hintMessage.classList.add('hint-message');
+
+// Add lightbulb SVG and text with animated glow effect
+hintMessage.innerHTML = \`
+  <div class="hint-icon">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 7C9.23858 7 7 9.23858 7 12C7 13.3613 7.54402 14.5955 8.42651 15.4972C8.77025 15.8484 9.05281 16.2663 9.14923 16.7482L9.67833 19.3924C9.86537 20.3272 10.6862 21 11.6395 21H12.3605C13.3138 21 14.1346 20.3272 14.3217 19.3924L14.8508 16.7482C14.9472 16.2663 15.2297 15.8484 15.5735 15.4972C16.456 14.5955 17 13.3613 17 12C17 9.23858 14.7614 7 12 7Z" stroke="currentColor" stroke-width="2"></path>
+      <path d="M12 4V3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+      <path d="M18 6L19 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+      <path d="M20 12H21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+      <path d="M4 12H3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+      <path d="M5 5L6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+      <path d="M10 17H14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+    </svg>
+  </div>
+  <span class="hint-text">\${hintText}</span>
+\`;
+
+document.getElementById('escape-game').appendChild(hintMessage);
+
+const container = document.getElementById('escape-game-container');
+if (container._updateUIPositions) {
+  container._updateUIPositions();
+}
+
+
+setTimeout(() => {
+  if (hintMessage.parentNode) {
+    hintMessage.classList.add('hint-fade-out');
+    setTimeout(() => hintMessage.remove(), 300);
   }
-};
+}, 3000);
+            }
+          };
+        }
+
+        function autoCollectKey() {
+          if (!gameActive || keyCollected) return;
+
+          const slots = document.querySelectorAll('.inventory-slot');
+          hasInteracted = true;
+
+          // Find the first empty slot
+          const emptySlot = Array.from(slots).find(slot => !slot.classList.contains('filled'));
+          if (emptySlot) {
+            // Add the key to the inventory
+            emptySlot.classList.add('filled');
+            emptySlot.classList.add('key-slot');
+            emptySlot.classList.add('used-inventory');
+            selectedSlot = emptySlot;
+            emptySlot.classList.add('selected');
+
+            // Clone the key image into the inventory slot
+            if (preloadedImages.key) {
+              const keyImg = preloadedImages.key.cloneNode();
+              keyImg.style.width = '90%';
+              keyImg.style.height = '90%';
+              keyImg.style.objectFit = 'contain';
+              keyImg.style.webkitUserDrag = 'none';
+              keyImg.style.filter = 'drop-shadow(0 0 0 black)';
+              emptySlot.appendChild(keyImg);
+            }
+
+            // Mark the key as collected
+            keyCollected = true;
+            keyTaken = true;
+            collectedItems.push('key');
+          }
         }
 
         // Setup all trigger methods

@@ -136,14 +136,23 @@ statisticsSchema.methods.generateCoupon = async function (
   discountType = "fixed",
   discountValue = 10,
   expiryDays = 7,
+  customCode = "",
   location = { country: "default" }
 ) {
-  const { createCoupon } = await import("@/lib/couponGenerator");
+  const code = customCode;
 
-  // Create and add the new coupon
-  const newCoupon = createCoupon(discountType, discountValue, expiryDays);
+  const expiresAt = new Date(Date.now() + expiryDays * 24 * 60 * 60 * 1000);
 
-  newCoupon.locations = location || { country: "default" };
+  const newCoupon = {
+    code, // This will be "GOONER" if customCode was provided
+    discountType,
+    discountValue,
+    expiresAt,
+    isUsed: false,
+    usedAt: null,
+    locations: location || { country: "default" },
+    createdAt: new Date(),
+  };
 
   this.coupons.push(newCoupon);
   await this.save();

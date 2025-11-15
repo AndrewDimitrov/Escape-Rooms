@@ -209,6 +209,7 @@ export async function POST(request) {
         discountType: settings?.discountType ?? "fixed",
         discountValue: settings?.discountValue ?? 10,
         couponExpiryDays: settings?.couponExpiryDays ?? 7,
+        couponCode: settings?.couponCode ?? "",
         timezone,
       },
       embedToken: crypto.randomUUID(),

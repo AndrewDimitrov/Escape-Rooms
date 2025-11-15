@@ -77,6 +77,12 @@ const projectSchema = new mongoose.Schema(
         default: 7,
         min: 1,
       },
+      couponCode: {
+        type: String,
+        default: "",
+        trim: true,
+        uppercase: true,
+      },
       timezone: {
         type: String,
         required: true,

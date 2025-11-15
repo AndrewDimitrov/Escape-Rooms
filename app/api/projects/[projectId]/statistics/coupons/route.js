@@ -61,7 +61,8 @@ export async function POST(request, { params }) {
     const newCoupon = await stats.generateCoupon(
       project.settings.discountType,
       project.settings.discountValue,
-      project.settings.couponExpiryDays
+      project.settings.couponExpiryDays,
+      project.settings.couponCode
     );
 
     return NextResponse.json(

@@ -136,6 +136,7 @@ export async function PATCH(request, { params }) {
         discountValue,
         couponExpiryDays,
         excludedReferrers,
+        couponCode, // ADD THIS
       } = settings;
 
       // Validate discount type
@@ -221,6 +222,26 @@ export async function PATCH(request, { params }) {
             return NextResponse.json(
               {
                 error: `Invalid referrer URL format: ${referrer}`,
+              },
+              { status: 400 }
+            );
+          }
+        }
+
+        if (couponCode !== undefined) {
+          const trimmedCode = couponCode.trim().toUpperCase();
+          if (trimmedCode && !/^[A-Z0-9]+$/.test(trimmedCode)) {
+            return NextResponse.json(
+              {
+                error: "Coupon code can only contain letters and numbers",
+              },
+              { status: 400 }
+            );
+          }
+          if (trimmedCode.length > 20) {
+            return NextResponse.json(
+              {
+                error: "Coupon code cannot exceed 20 characters",
               },
               { status: 400 }
             );

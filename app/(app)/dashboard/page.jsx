@@ -8,8 +8,7 @@ import User from "@/models/User";
 
 export const metadata = {
   title: "Dashboard",
-  description:
-    "View insights and track your escape room stats.",
+  description: "View insights and track your escape room stats.",
 };
 
 async function getProjectStats(projectId) {
@@ -112,6 +111,7 @@ export default async function DashboardPage({ searchParams }) {
       discounType: project.settings.discounType || "fixed",
       discountValue: project.settings.discountValue || 10,
       couponExpiryDays: project.settings.couponExpiryDays || 7,
+      couponCode: project.settings.couponCode || "",
       timezone: project.settings.timezone || "UTC",
     },
     embedToken: project.embedToken || null,
