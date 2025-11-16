@@ -95,7 +95,7 @@ export async function GET(request, { params }) {
         let dataSent = false;
         let currentBackground = 2;
         let gameActive = false; // Game timer active
-        let timeRemaining = 55; // 55 seconds
+        let timeRemaining = 55000; // 55 seconds
         let timerPaused = false;
         let gameTimer = null;
         let timerExpired = false;
@@ -495,7 +495,7 @@ export async function GET(request, { params }) {
             display: flex;
             justify-content: center;
             margin-bottom: 32px;
-            z-index: 100001;
+            z-index: 99998;
           }
 
           #escape-game-container .inventory-slot {
@@ -590,7 +590,7 @@ export async function GET(request, { params }) {
             color: white;
             font-family: system-ui, sans-serif;
             transition: all 0.25s ease-in-out;
-            z-index: 100001;
+            z-index: 99998;
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
           }
 
@@ -926,36 +926,153 @@ export async function GET(request, { params }) {
             color: black;
           }
 
-          #escape-game-container .code-container {
-            background: linear-gradient(145deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 0.1));
-            color: #333;
-            padding: 20px 0;
-            border-radius: 12px;
-            margin: 12px 0;
-            margin-bottom: 3px;
-            display: flex;
+          #escape-game-container .code-section {
+            margin: 24px 0 6px 0;
+            display: grid;
             align-items: center;
-            justify-content: center;
-            font-family: 'Courier New', monospace;
-            border: 1px solid rgba(245, 158, 11, 0.4);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
+          }
+
+          #escape-game-container .arrow-prompt {
+            position: absolute;
+            top: -22px;
+            left: 23%;
+            transform: translateX(-50%);
+            margin-left: -60px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 16px;
+            z-index: 1;
+          }
+
+          #escape-game-container .prompt-text {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Arial Rounded MT Bold', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: #F59E0B;
+            white-space: nowrap;
+          }
+
+          #escape-game-container .arrow-svg {
+            width: 60px;
+            height: auto;
+            fill: #F59E0B;
+            opacity: 0.8;
+            transform: rotate(264deg) scaleX(0.5);
+            animation: wiggle-arrow 2s ease-in-out infinite;
+            margin-top: -6px;
+          }
+
+          #escape-game-container .code-container {
+            background: linear-gradient(to bottom, #FFFFFF, #F9FAFB);
+            padding: 18px 40px;
+            border-radius: 12px;
+            border: 3px dashed #6B7280;
             cursor: pointer;
-            user-select
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            width: auto;
+            margin-top: 8px;
+            animation: subtle-pulse 3s ease-in-out infinite;
+          }
+
+          @keyframes subtle-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.01); }
           }
 
           #escape-game-container .code-container:hover {
-            transform: translateY(-4px);  /* Slight lift on hover */
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);  /* Stronger shadow on hover */
+            border-color: #F59E0B;
+            box-shadow: 0 4px 16px rgba(245, 158, 11, 0.12);
           }
 
           #escape-game-container .code-text {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Arial Rounded MT Bold', sans-serif;
+            font-size: 19px;
+            font-weight: 600;
+            color: #1F2937;
+            text-align: center;
+            display: block;
+          }
+
+
+          #escape-game-container .generating-text {
+            font-size: 28px;
+            color: #1F2937;
+            font-weight: 600;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Arial Rounded MT Bold', sans-serif;
+          }
+
+          #escape-game-container .scramble-text {
+            font-size: 28px;
+            font-weight: 600;
+            color: #1F2937;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Arial Rounded MT Bold', sans-serif;
+            letter-spacing: 3px;
+          }
+
+          #escape-game-container .code-reveal-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            width: 100%;
+          }
+
+          #escape-game-container .code-content {
+            text-align: center;
+          }
+
+          #escape-game-container .code-label {
+            font-size: 12px;
+            color: #6B7280;
+            margin-bottom: 4px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
             text-transform: uppercase;
-            font-size: 26px;
-            color: #F59E0B;
-            font-weight: bold;
-            letter-spacing: 1px;
-            text-shadow: #000 0px 0px 1px, #000 0px 0px 1px, #000 0px 0px 1px, #000 0px 0px 1px, #000 0px 0px 1px, #000 0px 0px 1px;
+          }
+
+          #escape-game-container .final-code {
+            font-size: 28px;
+            color: #1F2937;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Arial Rounded MT Bold', sans-serif;
+            font-weight: 700;
+            user-select: text;
+            letter-spacing: 3px;
+          }
+
+          #escape-game-container .copy-button {
+            background: transparent;
+            border: 2px solid #9CA3AF;
+            padding: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+          }
+
+          #escape-game-container .copy-button:hover {
+            border-color: #10B981;
+          }
+
+          #escape-game-container .copy-icon {
+            width: 20px;
+            height: 20px;
+          }
+
+          #escape-game-container .hidden {
+            display: none;
+          }
+
+          #escape-game-container .error-text {
+            font-size: 18px;
+            color: #DC2626;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Arial Rounded MT Bold', sans-serif;
+            font-weight: 600;
           }
 
           #escape-game-container .discount-info {
@@ -1030,132 +1147,95 @@ export async function GET(request, { params }) {
             display: none !important;
           }
 
-#escape-game-container .hint-message {
-  position: absolute;
-  top: 26px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-  color: #fbbf24;
-  padding: 10px 16px;
-  border-radius: 12px;
-  font-size: 19px;
-  font-weight: 600;
-  z-index: 15;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(251, 191, 36, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  text-align: center;
-  letter-spacing: 0.3px;
-  animation: hint-slide-in 0.5s 
-    cubic-bezier(0.34, 1.56, 0.64, 1);
-  backdrop-filter: blur(12px);
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  max-width: 90%;
-  width: auto;
-  min-width: 280px;
-  border: 1px solid rgba(251, 191, 36, 0.15);
-}
+          #escape-game-container .hint-message {
+            position: absolute;
+            top: 26px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: #fbbf24;
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 19px;
+            font-weight: 600;
+            z-index: 15;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(251, 191, 36, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            text-align: center;
+            letter-spacing: 0.3px;
+            animation: hint-slide-in 0.5s 
+              cubic-bezier(0.34, 1.56, 0.64, 1);
+            backdrop-filter: blur(12px);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            max-width: 90%;
+            width: auto;
+            min-width: 280px;
+            border: 1px solid rgba(251, 191, 36, 0.15);
+          }
 
-#escape-game-container .hint-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
-  border-radius: 8px;
-  color: #0f172a;
-  flex-shrink: 0;
-  box-shadow: 0 3px 10px rgba(251, 191, 36, 0.4);
-  animation: hint-pulse 2s ease-in-out infinite;
-}
+          #escape-game-container .hint-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            border-radius: 8px;
+            color: #0f172a;
+            flex-shrink: 0;
+            box-shadow: 0 3px 10px rgba(251, 191, 36, 0.4);
+            animation: hint-pulse 2s ease-in-out infinite;
+          }
 
-#escape-game-container .hint-icon svg {
-  width: 24px;
-  height: 24px;
-}
+          #escape-game-container .hint-icon svg {
+            width: 24px;
+            height: 24px;
+          }
 
-#escape-game-container .hint-text {
-  flex: 1;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
-  line-height: 1.3;
-  padding-right: 8px;
-}
+          #escape-game-container .hint-text {
+            flex: 1;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+            line-height: 1.3;
+            padding-right: 8px;
+          }
 
-#escape-game-container .hint-fade-out {
-  animation: hint-slide-out 0.3s ease-in forwards;
-}
+          #escape-game-container .hint-fade-out {
+            animation: hint-slide-out 0.3s ease-in forwards;
+          }
 
-@media (max-width: 600px) {
-  #escape-game-container .hint-message {
-    padding: 8px 14px;
-    font-size: 16px;
-    gap: 8px;
-    max-width: min-content;
-  }
-  
-  #escape-game-container .hint-icon {
-    width: 28px;
-    height: 28px;
-  }
-  
-  #escape-game-container .hint-icon svg {
-    width: 18px;
-    height: 18px;
-  }
-}
+          @keyframes hint-slide-in {
+            0% {
+              opacity: 0;
+              transform: translateX(-50%) translateY(-15px) scale(0.92);
+            }
+            100% {
+              opacity: 1;
+              transform: translateX(-50%) translateY(0) scale(1);
+            }
+          }
 
-@media (max-width: 400px) {
-  #escape-game-container .hint-message {
-    padding: 7px 12px;
-    font-size: 12px;
-    gap: 7px;
-  }
-  
-  #escape-game-container .hint-icon {
-    width: 26px;
-    height: 26px;
-  }
-  
-  #escape-game-container .hint-icon svg {
-    width: 16px;
-    height: 16px;
-  }
-}
+          @keyframes hint-slide-out {
+            0% {
+              opacity: 1;
+              transform: translateX(-50%) translateY(0) scale(1);
+            }
+            100% {
+              opacity: 0;
+              transform: translateX(-50%) translateY(-12px) scale(0.95);
+            }
+          }
 
-@keyframes hint-slide-in {
-  0% {
-    opacity: 0;
-    transform: translateX(-50%) translateY(-15px) scale(0.92);
-  }
-  100% {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0) scale(1);
-  }
-}
-
-@keyframes hint-slide-out {
-  0% {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0) scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: translateX(-50%) translateY(-12px) scale(0.95);
-  }
-}
-
-@keyframes hint-pulse {
-  0%, 100% {
-    transform: scale(1);
-    box-shadow: 0 3px 10px rgba(251, 191, 36, 0.4);
-  }
-  50% {
-    transform: scale(1.05);
-    box-shadow: 0 5px 16px rgba(251, 191, 36, 0.6);
-  }
-}
+          @keyframes hint-pulse {
+            0%, 100% {
+              transform: scale(1);
+              box-shadow: 0 1px 8px rgba(251, 191, 36, 0.4);
+            }
+            50% {
+              transform: scale(1.05);
+              box-shadow: 0 3px 14px rgba(251, 191, 36, 0.6);
+            }
+          }
 
 
           @media (max-width: 768px) {
@@ -1198,7 +1278,7 @@ export async function GET(request, { params }) {
             }
 
             #escape-game-container .code-text {
-              font-size: 30px;
+              font-size: 28px;
             }
 
             #escape-game-container .copy-button svg {
@@ -1217,7 +1297,6 @@ export async function GET(request, { params }) {
 
           @media (min-width: 1550px) {
             #escape-game-container .safe-code {
-                transform: translate(calc(-50% - 119px), calc(-50% - 98px));
                 font-size: calc(17px + 0.9vw);
             }
           }
@@ -1233,111 +1312,6 @@ export async function GET(request, { params }) {
             display: none;
             opacity: 0;
             cursor: pointer;
-          }
-
-          @media (max-width: 600px) and (max-height: 775px) {
-            #escape-game-container .game-timer {
-              padding: 8px 16px;
-              font-size: 18px;
-            }
-
-            #escape-game-container .game-header {
-              padding: 16px;
-            }
-
-            #escape-game-container .close-button {
-              width: 36px;
-              height: 36px;
-            }
-
-            #escape-game-container .x-svg {
-              width: 20px;
-              height: 20px;
-            }
-
-            #escape-game-container .intro-message h3 {
-              font-size: 20px;
-            }
-
-            #escape-game-container .discount-info {
-              font-size: 18px;
-            }
-
-            #escape-game-container .start-game-button, #escape-game-container #go-back-success {
-              padding: 8px 0;
-            }
-
-            #escape-game-container .go-back .arrow {
-              width: 22px;
-              height: 20px;
-            }
-
-            #escape-game-container .success-title {
-              font-size: 24px;
-            }
-
-            #escape-game-container .success-content {
-              font-size: 18px;
-            }
-
-            #escape-game-container .inventory-slot {
-              width: 40px;
-              height: 40px;
-            }
-
-            #escape-game-container .inventory {
-              padding: 12px;
-              gap: 12px;
-              margin-bottom: 12px;
-            }
-
-            #escape-game-container .navigation-arrows {
-              width: 64px;
-            }
-
-            #escape-game-container .special-spot {
-              width: 150px;
-              height: 240px;
-              transform: translate(calc(-50% - 187px), calc(-50% + 14px));
-            }
-
-            #escape-game-container .secret-area-fridge {
-              width: 45px;
-              height: 45px;
-              transform: translate(calc(-50% + 207px), calc(-50% - 44px));
-            }
-
-            #escape-game-container .secret-area {
-              width: 52px;
-              height: 42px;
-              transform: translate(calc(-50% + 153px), calc(-50% + 53px));
-            }
-
-            #escape-game-container .safe-code {
-              width: 140px;
-              height: 28px;
-              transform: translate(calc(-50% - 89px), calc(-50% - 78px));
-              font-size: calc(22px + 0.9vw);
-            }
-
-            #escape-game-container .background-grid {
-              width: 107px;
-              height: 126px;
-              transform: translate(calc(-50% + 74px), calc(-50% + -7px));
-            }
-
-            #escape-game-container .key-image-wrapper {
-              width: 20px;
-              height: 20px;
-              translate: calc(-50% + 155px) calc(-50% + 58px);
-            }
-
-            #escape-game-container .return-spot, #escape-game-container .return-spot-fridge {
-              width: 48px;
-              height: 48px;
-              transform: translate(calc(-50% - 239px), calc(-50% - 168px));
-              font-size: 29px;
-            }
           }
 
           @media (max-width: 600px) {
@@ -1369,6 +1343,25 @@ export async function GET(request, { params }) {
               height: 100%;
               z-index: 999;
             }
+
+            #escape-game-container .game-timer {
+              padding: 9px 20px 10px 20px;;
+              font-size: 20px;
+            }
+
+            #escape-game-container .game-header {
+              padding: 16px;
+            }
+
+            #escape-game-container .close-button {
+              width: 42px;
+              height: 42px;
+            }
+
+            #escape-game-container .x-svg {
+              width: 23px;
+              height: 23px;
+            }
             
             #escape-game-fixed-ui .intro-message,
             #escape-game-fixed-ui #instructions-message,
@@ -1398,21 +1391,18 @@ export async function GET(request, { params }) {
               width: calc(100% - 48px);
               z-index: 100;
             }
-            
-            #escape-game-fixed-ui .inventory {
-              position: absolute;
-              bottom: 12px;
-              left: 50%;
-              transform: translateX(-50%);
-              z-index: 100;
-            }
-            
+
             #escape-game-fixed-ui .nav-left {
               position: absolute;
               left: 12px;
               top: 50%;
               transform: translateY(-50%);
               z-index: 100;
+            }
+
+            #escape-game-container .inventory-slot {
+              width: 75px;
+              height: 75px;
             }
             
             #escape-game-fixed-ui .nav-right {
@@ -1421,6 +1411,135 @@ export async function GET(request, { params }) {
               top: 50%;
               transform: translateY(-50%) rotateY(180deg);
               z-index: 100;
+            }
+
+            #escape-game-container .special-spot {
+              transform: translate(calc(-50% - 232px), calc(-50% + 19px));
+            }
+
+            #escape-game-container .secret-area-fridge {
+              transform: translate(calc(-50% + 259px), calc(-50% - 54px));
+            }
+
+            #escape-game-container .secret-area {
+              transform: translate(calc(-50% + 191px), calc(-50% + 68px));
+            }
+
+            #escape-game-container .safe-code {
+              transform: translate(calc(-50% - 111px), calc(-50% - 96px));
+            }
+
+            #escape-game-container .background-grid {
+              transform: translate(calc(-50% + 93px), calc(-50% + -8px));
+            }
+
+            #escape-game-container .return-spot, #escape-game-container .return-spot-fridge {
+              width: 52px;
+              height: 52px;
+              font-size: 29px;
+            }
+
+            #escape-game-container .hint-message {
+              padding: 8px 14px;
+              font-size: 16px;
+              gap: 8px;
+              max-width: min-content;
+              min-width: 71vw;
+            }
+            
+            #escape-game-container .hint-icon {
+              width: 28px;
+              height: 28px;
+            }
+            
+            #escape-game-container .hint-icon svg {
+              width: 18px;
+              height: 18px;
+            }
+
+            #escape-game-container .arrow-prompt {
+              left: 110px;
+            }
+          }
+
+          @media (max-width: 600px) and (max-height: 775px) {
+            #escape-game-container .intro-message h3 {
+              font-size: 20px;
+            }
+
+            #escape-game-container .discount-info {
+              font-size: 18px;
+            }
+
+            #escape-game-container .start-game-button, #escape-game-container #go-back-success {
+              padding: 8px 0;
+            }
+
+            #escape-game-container .go-back .arrow {
+              width: 22px;
+              height: 20px;
+            }
+
+            #escape-game-container .success-title {
+              font-size: 24px;
+            }
+
+            #escape-game-container .success-content {
+              font-size: 18px;
+            }
+
+            #escape-game-container .inventory {
+              padding: 12px;
+              gap: 12px;
+              margin-bottom: 12px;
+            }
+
+            #escape-game-container .navigation-arrows {
+              width: 64px;
+            }
+
+            #escape-game-container .special-spot {
+              width: 152px;
+              height: 246px;
+              transform: translate(calc(-50% - 186px), calc(-50% + 15px));
+            }
+
+            #escape-game-container .secret-area-fridge {
+              width: 45px;
+              height: 45px;
+              transform: translate(calc(-50% + 206px), calc(-50% - 44px));            
+            }
+
+            #escape-game-container .secret-area {
+              width: 52px;
+              height: 42px;
+              transform: translate(calc(-50% + 153px), calc(-50% + 53px));
+            }
+
+            #escape-game-container .safe-code {
+              width: 140px;
+              height: 28px;
+              transform: translate(calc(-50% - 89px), calc(-50% - 78px));
+              font-size: calc(22px + 0.9vw);
+            }
+
+            #escape-game-container .background-grid {
+              width: 105px;
+              height: 126px;
+              transform: translate(calc(-50% + 74px), calc(-50% + -7px));
+            }
+
+            #escape-game-container .key-image-wrapper {
+              width: 20px;
+              height: 20px;
+              translate: calc(-50% + 155px) calc(-50% + 58px);
+            }
+
+            #escape-game-container .return-spot, #escape-game-container .return-spot-fridge {
+              width: 48px;
+              height: 48px;
+              transform: translate(calc(-50% - 239px), calc(-50% - 168px));
+              font-size: 29px;
             }
           }
   
@@ -1748,10 +1867,30 @@ export async function GET(request, { params }) {
                 <h3 class="success-title">Nice work!</h3>
                 <div class="success-content">
                   You've won a discount! Ready to conquer a <i>real</i> escape room?
-                  <div id="code-container" class="code-container">
-                    <span class="code-text">GENERATE DISCOUNT CODE!</span>
+                  <div class="code-section">
+                    <div class="arrow-prompt">
+                      <span class="prompt-text">Click here!</span>
+                      <svg
+                        class="arrow-svg"
+                        viewBox="0 0 219 41"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <g clipPath="url(#clip0_3_248)">
+                          <path d="M21.489 29.4305C36.9333 31.3498 51.3198 33.0559 65.7063 34.9753C66.7641 35.1885 67.6104 36.4681 69.9376 38.3875C63.1675 39.2406 57.8783 40.3069 52.5892 40.5201C38.6259 40.9467 24.8741 40.9467 10.9107 40.9467C9.21821 40.9467 7.5257 41.1599 5.83317 40.7334C0.332466 39.6671 -1.57164 36.0416 1.39028 31.1365C2.87124 28.7906 4.56377 26.658 6.46786 24.7386C13.6611 17.4876 21.0659 10.4499 28.4707 3.41224C29.7401 2.13265 31.6442 1.49285 34.183 0C34.6061 10.8765 23.8162 13.8622 21.489 22.3927C23.3931 21.9662 25.0856 21.7529 26.5666 21.3264C83.6894 5.54486 140.601 7.25099 197.3 22.606C203.224 24.0988 208.936 26.4447 214.649 28.5773C217.61 29.6437 220.149 31.9896 218.457 35.6151C216.976 39.2406 214.014 39.2406 210.629 37.7477C172.759 20.6866 132.561 18.7672 91.9404 19.407C70.7838 19.6203 50.0504 21.9662 29.5285 26.8713C26.9897 27.5111 24.4509 28.3641 21.489 29.4305Z"></path>
+                        </g>
+                        <defs>
+                          <clipPath id="clip0_3_248">
+                            <rect width="219" height="41"></rect>
+                          </clipPath>
+                        </defs>
+                      </svg>
+                    </div>
+                    <div id="code-container" class="code-container">
+                      <span class="code-text">Reveal Your Discount Code</span>
+                    </div>
                   </div>
-                  <div class="discount-info" id="discount-info-display" style="font-size: 17px; display: none;"> 
+                  <div class="discount-info" id="discount-info-display" style="font-size: 18px; display: none;"> 
                     Your reward: <span class="discount-value" id="discount-value-display"></span> 
                   </div>
 
@@ -1967,15 +2106,17 @@ export async function GET(request, { params }) {
                 
                 // Add small padding to keep elements fully inside (fix the 8px issue)
                 const padding = 8;
-                
-                // Clamp center position to keep UI within game bounds
-                const minCenterX = (viewportWidthInGameSpace / 2) + padding;
-                const maxCenterX = baseWidth - (viewportWidthInGameSpace / 2) - padding;
-                const centerX = Math.max(minCenterX, Math.min(maxCenterX, scrollRatio + (viewportWidthInGameSpace / 2)));
-                
-                // Clamp left edge
-                const leftEdge = Math.max(padding, scrollRatio);
-                const rightEdge = Math.min(baseWidth - padding, scrollRatio + viewportWidthInGameSpace);
+
+                // Calculate center without aggressive clamping - let it reach the edges
+                const viewportCenterInGameSpace = scrollRatio + (viewportWidthInGameSpace / 2);
+                const centerX = Math.max(
+                  viewportWidthInGameSpace / 2, 
+                  Math.min(baseWidth - (viewportWidthInGameSpace / 2), viewportCenterInGameSpace)
+                );
+
+                // For edge elements, calculate positions that follow viewport edges
+                const leftEdgeForUI = Math.max(0, scrollRatio);
+                const rightEdgeForUI = Math.min(baseWidth, scrollRatio + viewportWidthInGameSpace);
                 
                 // Update header
                 const header = innerContent.querySelector('.game-header');
@@ -1984,7 +2125,7 @@ export async function GET(request, { params }) {
                   header.style.left = \`\${centerX}px\`;
                   header.style.top = '12px';
                   header.style.transform = 'translateX(-50%)';
-                  header.style.width = \`\${Math.min(viewportWidthInGameSpace - 48, baseWidth - 48)}px\`;
+                  header.style.width = \`\${Math.min(viewportWidthInGameSpace - 36, baseWidth - 36)}px\`;
                 }
                 
                 // Update inventory
@@ -1999,7 +2140,7 @@ export async function GET(request, { params }) {
                 // Update nav left
                 const navLeft = innerContent.querySelector('.nav-left');
                 if (navLeft) {
-                  const navLeftPos = Math.max(14 + padding, leftEdge + 14);
+                  const navLeftPos = Math.max(leftEdgeForUI + 14 + padding, 14 + padding);
                   navLeft.style.position = 'absolute';
                   navLeft.style.left = \`\${navLeftPos}px\`;
                 }
@@ -2012,9 +2153,9 @@ export async function GET(request, { params }) {
 
                   // Check if we're in the small screen range
                   const isSmallScreen = viewportHeight < 775 && isMobile;
-                  const arrowWidth = isSmallScreen ? 80 : 92; // Use 64px for small screens, 92px otherwise
+                  const arrowWidth = isSmallScreen ? 80 : 92; // Use 80px for small screens, 92px otherwise
                   
-                  const navRightPos = Math.min(baseWidth - arrowWidth - padding, rightEdge - arrowWidth);
+                  const navRightPos = Math.min(rightEdgeForUI - arrowWidth - padding, baseWidth - arrowWidth - padding);
                   navRight.style.position = 'absolute';
                   navRight.style.left = \`\${navRightPos}px\`;
                   navRight.style.transform = 'rotateY(180deg)';
@@ -2043,9 +2184,9 @@ export async function GET(request, { params }) {
                 // Update message overlay
                 const overlay = innerContent.querySelector('.message-overlay');
                 if (overlay) {
-                  const overlayWidth = rightEdge - leftEdge;
+                  const overlayWidth = rightEdgeForUI - leftEdgeForUI;
                   overlay.style.position = 'absolute';
-                  overlay.style.left = \`\${leftEdge - 1}px\`;
+                  overlay.style.left = \`\${leftEdgeForUI - 1}px\`;
                   overlay.style.top = '0';
                   overlay.style.width = \`\${overlayWidth + 10}px\`;
                   overlay.style.height = \`\${baseHeight}px\`;
@@ -2054,9 +2195,9 @@ export async function GET(request, { params }) {
                 // Update scroll hint overlay
                 const scrollHint = innerContent.querySelector('.scroll-hint-overlay');
                 if (scrollHint) {
-                  const overlayWidth = rightEdge - leftEdge;
+                  const overlayWidth = rightEdgeForUI - leftEdgeForUI;
                   scrollHint.style.position = 'absolute';
-                  scrollHint.style.left = \`\${leftEdge - 1}px\`;
+                  scrollHint.style.left = \`\${leftEdgeForUI - 1}px\`;
                   scrollHint.style.top = '0';
                   scrollHint.style.width = \`\${overlayWidth + 10}px\`;
                   scrollHint.style.height = \`\${baseHeight}px\`;
@@ -2069,21 +2210,21 @@ export async function GET(request, { params }) {
                 ['.return-spot', '.return-spot-fridge'].forEach(selector => {
                   const element = innerContent.querySelector(selector);
                   if (element) {
-                    const leftPos = Math.max(32 + padding, leftEdge + 32);
+                    const leftPos = Math.max(leftEdgeForUI + 22 + padding, 22 + padding);
                     element.style.position = 'absolute';
                     element.style.left = \`\${leftPos}px\`;
-                    element.style.top = '100px';
+                    element.style.top = '98px';
                     element.style.transform = 'translateX(-50%)';
                     element.style.transition = 'none';
                   }
                 });
                 
-const hintMessage = innerContent.querySelector('.hint-message');
-if (hintMessage) {
-  hintMessage.style.position = 'absolute';
-  hintMessage.style.left = \`\${centerX}px\`;
-  hintMessage.style.top = '105px';
-}
+                const hintMessage = innerContent.querySelector('.hint-message');
+                if (hintMessage) {
+                  hintMessage.style.position = 'absolute';
+                  hintMessage.style.left = \`\${centerX}px\`;
+                  hintMessage.style.top = '90px';
+                }
               }
               
               // Initial UI position
@@ -2231,6 +2372,8 @@ if (hintMessage) {
         function showGame() {
           if (gameStarted) return;
           
+          document.getElementById('escape-game-container').style.visibility = 'visible';
+          document.getElementById('escape-game-container').style.pointerEvents = 'auto';
           gameStarted = true;
           gameStartTime = Date.now();
           trackingData.gameView = true;
@@ -2667,27 +2810,43 @@ if (hintMessage) {
 
               let codeGenerated = false;
 
-              // Click handler for code generation
               document.getElementById('code-container').onclick = async (e) => {
                 e.stopPropagation();
                 if (codeGenerated) return;
                 
                 const codeContainer = document.getElementById('code-container');
+                const arrowPrompt = document.querySelector('.arrow-prompt');
                 
-                // Change to generating state
-                codeContainer.style.background = 'rgba(245, 158, 11, 0.2)';
-                codeContainer.style.border = '1px solid rgba(245, 158, 11, 0.5)';
+                // Disable clicking immediately
+                codeGenerated = true;
+                
+                // Remove animation and reset styling to match original
+                codeContainer.style.animation = 'none';
+                codeContainer.style.transform = 'scale(1)';
+                codeContainer.style.cursor = 'auto';
+                codeContainer.classList.remove('hover');
+                
+                // Fade out arrow and text
+                if (arrowPrompt) {
+                  arrowPrompt.style.transition = 'opacity 0.3s ease';
+                  arrowPrompt.style.opacity = '0';
+                  setTimeout(() => {
+                    arrowPrompt.style.display = 'none';
+                  }, 300);
+                }
                 
                 // Generating animation
                 let dots = '';
                 const generatingInterval = setInterval(() => {
                   dots = dots.length >= 3 ? '' : dots + '.';
                   codeContainer.innerHTML = \`
-                    <span style="font-size: 24px; color: #333;">
-                      Generating your code\${dots}
+                    <span class="generating-text">
+                      Generating\${dots}
                     </span>
                   \`;
                 }, 300);
+
+
                 
                 try {
                   // Wait for coupon to be generated
@@ -2728,7 +2887,7 @@ if (hintMessage) {
                       }
                       
                       codeContainer.innerHTML = \`
-                        <strong style="font-size: 24px; color: #333; font-family: 'Courier New', monospace;">
+                        <strong class="scramble-text">
                           \${currentCode}
                         </strong>
                       \`;
@@ -2739,29 +2898,23 @@ if (hintMessage) {
                         clearInterval(scrambleInterval);
                         
                         // Final reveal
-                        codeContainer.style.background = 'rgba(245, 158, 11, 0.3)';
-                        codeContainer.style.border = '2px solid #F59E0B';
-                        codeContainer.style.cursor = 'unset';
-                        codeContainer.style.position = 'relative';
+                        codeContainer.style.cursor = 'default';
                         codeContainer.innerHTML = \`
-                          <div>
-                            <div style="font-size: 14px; color: #F59E0B; margin-bottom: 5px; font-weight: 600;">YOUR DISCOUNT CODE</div>
-                            <strong id="code-text" style="font-size: 24px; color: #333; font-family: 'Courier New', monospace; font-weight: 800; user-select: text;">
-                              \${finalCode}
-                            </strong>
+                          <div class="code-reveal-container">
+                            <div class="code-content">
+                              <div class="code-label">Your Discount Code: </div>
+                              <strong id="code-text" class="final-code">
+                                \${finalCode}
+                              </strong>
+                            </div>
+                            <button id="copy-button" class="copy-button" aria-label="Copy to clipboard">
+                              <svg id="clipboard-icon" width="20" height="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M16 4h2a2 2 0 012 2v4M8 4H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2v-2"></path> <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect> <path d="M21 14H11"></path> <path d="M15 10l-4 4 4 4"></path> </g></svg>
+                              <svg id="copied-icon" class="copy-icon hidden" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M20 6L9 17l-5-5" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                              </svg>
+                            </button>
                           </div>
-                          <button id="copy-button" class="copy-button" aria-label="Copy to clipboard">
-                            <svg id="clipboard-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                              <rect x="8" y="2" width="8" height="4" rx="1" ry="1" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                            <svg id="copied-icon" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                              <path d="M20 6L9 17l-5-5" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                          </button>
                         \`;
-                        
-                        codeGenerated = true;
 
                         const copyButton = document.getElementById('copy-button');
                         const clipboardIcon = document.getElementById('clipboard-icon');
@@ -2792,10 +2945,16 @@ if (hintMessage) {
                   console.error('Error completing game:', error);
                   clearInterval(generatingInterval);
                   codeContainer.innerHTML = \`
-                    <span style="font-size: 18px; color: #DC2626;">
+                    <span class="error-text">
                       Error generating code. Please try again.
                     </span>
                   \`;
+                  codeGenerated = false;
+                  codeContainer.style.pointerEvents = 'auto';
+                  if (arrowPrompt) {
+                    arrowPrompt.style.opacity = '1';
+                    arrowPrompt.style.display = 'flex';
+                  }
                   gameCompleted = false;
                   gameStartTime = Date.now();
                 }
@@ -2803,51 +2962,51 @@ if (hintMessage) {
             } else {
               // Remove any existing hint message first
               const existingHint = document.querySelector('.hint-message');
-if (existingHint) {
-  existingHint.remove();
-}
+              if (existingHint) {
+                existingHint.remove();
+              }
 
-// Show specific hint messages
-let hintText = '';
-if (!background3Completed) {
-  hintText = 'I need a key to leave';
-} else if (!hasKeyInInventory) {
-  hintText = 'Make sure the key is selected in your inventory!';
-}
+              // Show specific hint messages
+              let hintText = '';
+              if (!background3Completed) {
+                hintText = 'I need a key to leave';
+              } else if (!hasKeyInInventory) {
+                hintText = 'Make sure the key is selected in your inventory!';
+              }
 
-const hintMessage = document.createElement('div');
-hintMessage.classList.add('hint-message');
+              const hintMessage = document.createElement('div');
+              hintMessage.classList.add('hint-message');
 
-// Add lightbulb SVG and text with animated glow effect
-hintMessage.innerHTML = \`
-  <div class="hint-icon">
-    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M12 7C9.23858 7 7 9.23858 7 12C7 13.3613 7.54402 14.5955 8.42651 15.4972C8.77025 15.8484 9.05281 16.2663 9.14923 16.7482L9.67833 19.3924C9.86537 20.3272 10.6862 21 11.6395 21H12.3605C13.3138 21 14.1346 20.3272 14.3217 19.3924L14.8508 16.7482C14.9472 16.2663 15.2297 15.8484 15.5735 15.4972C16.456 14.5955 17 13.3613 17 12C17 9.23858 14.7614 7 12 7Z" stroke="currentColor" stroke-width="2"></path>
-      <path d="M12 4V3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
-      <path d="M18 6L19 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
-      <path d="M20 12H21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
-      <path d="M4 12H3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
-      <path d="M5 5L6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
-      <path d="M10 17H14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
-    </svg>
-  </div>
-  <span class="hint-text">\${hintText}</span>
-\`;
+              // Add lightbulb SVG and text with animated glow effect
+              hintMessage.innerHTML = \`
+                <div class="hint-icon">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 7C9.23858 7 7 9.23858 7 12C7 13.3613 7.54402 14.5955 8.42651 15.4972C8.77025 15.8484 9.05281 16.2663 9.14923 16.7482L9.67833 19.3924C9.86537 20.3272 10.6862 21 11.6395 21H12.3605C13.3138 21 14.1346 20.3272 14.3217 19.3924L14.8508 16.7482C14.9472 16.2663 15.2297 15.8484 15.5735 15.4972C16.456 14.5955 17 13.3613 17 12C17 9.23858 14.7614 7 12 7Z" stroke="currentColor" stroke-width="2"></path>
+                    <path d="M12 4V3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                    <path d="M18 6L19 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                    <path d="M20 12H21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                    <path d="M4 12H3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                    <path d="M5 5L6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                    <path d="M10 17H14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                  </svg>
+                </div>
+                <span class="hint-text">\${hintText}</span>
+              \`;
 
-document.getElementById('escape-game').appendChild(hintMessage);
+              document.getElementById('escape-game').appendChild(hintMessage);
 
-const container = document.getElementById('escape-game-container');
-if (container._updateUIPositions) {
-  container._updateUIPositions();
-}
+              const container = document.getElementById('escape-game-container');
+              if (container._updateUIPositions) {
+                container._updateUIPositions();
+              }
 
 
-setTimeout(() => {
-  if (hintMessage.parentNode) {
-    hintMessage.classList.add('hint-fade-out');
-    setTimeout(() => hintMessage.remove(), 300);
-  }
-}, 3000);
+              setTimeout(() => {
+                if (hintMessage.parentNode) {
+                  hintMessage.classList.add('hint-fade-out');
+                  setTimeout(() => hintMessage.remove(), 300);
+                }
+              }, 30000000);
             }
           };
         }
@@ -2883,11 +3042,55 @@ setTimeout(() => {
             keyCollected = true;
             keyTaken = true;
             collectedItems.push('key');
+
+            const existingHint = document.querySelector('.hint-message');
+            if (existingHint) {
+              existingHint.remove();
+            }
+
+            const hintMessage = document.createElement('div');
+            hintMessage.classList.add('hint-message');
+            
+            hintMessage.innerHTML = \`
+              <div class="hint-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 7C9.23858 7 7 9.23858 7 12C7 13.3613 7.54402 14.5955 8.42651 15.4972C8.77025 15.8484 9.05281 16.2663 9.14923 16.7482L9.67833 19.3924C9.86537 20.3272 10.6862 21 11.6395 21H12.3605C13.3138 21 14.1346 20.3272 14.3217 19.3924L14.8508 16.7482C14.9472 16.2663 15.2297 15.8484 15.5735 15.4972C16.456 14.5955 17 13.3613 17 12C17 9.23858 14.7614 7 12 7Z" stroke="currentColor" stroke-width="2"></path>
+                  <path d="M12 4V3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                  <path d="M18 6L19 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                  <path d="M20 12H21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                  <path d="M4 12H3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                  <path d="M5 5L6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                  <path d="M10 17H14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+              </div>
+              <span class="hint-text">Key added to inventory!</span>
+            \`;
+            
+            document.getElementById('escape-game').appendChild(hintMessage);
+            
+            // Update positions for mobile if needed
+            const container = document.getElementById('escape-game-container');
+            if (container._updateUIPositions) {
+              container._updateUIPositions();
+            }
+            
+            setTimeout(() => {
+              if (hintMessage.parentNode) {
+                hintMessage.classList.add('hint-fade-out');
+                setTimeout(() => hintMessage.remove(), 300);
+              }
+            }, 3500);
           }
         }
 
         // Setup all trigger methods
         function setupTriggers() {
+          const container = document.getElementById('escape-game-container');
+          
+          // Hide BOTH initially
+          container.style.visibility = 'hidden';
+          container.style.pointerEvents = 'none';
+          
           ${
             project.settings.exitIntentEnabled
               ? `
@@ -2906,25 +3109,15 @@ setTimeout(() => {
           let timeSpent = 0;
           const interval = setInterval(() => {
             if (isBlocked) return;
-
+            
             if (!gameStarted) {
+              timeSpent++;
               if (timeSpent >= ${project.settings.timeSpentSeconds}) {
                 showGame();
                 clearInterval(interval);
               }
-              timeSpent++;
             }
           }, 1000);`
-              : ""
-          }
-
-          ${
-            !project.settings.timeSpentEnabled &&
-            !project.settings.exitIntentEnabled
-              ? `setTimeout(() => {
-                  if (isBlocked) return;
-                  showGame();
-                }, ${project.settings.timeSpentSeconds * 1000});`
               : ""
           }
         }
