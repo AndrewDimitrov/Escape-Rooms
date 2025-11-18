@@ -132,6 +132,7 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
         style={{
           boxShadow: isScrolled ? "1px 1px 0px var(--contrast-color)" : "none",
         }}
+        id="header"
       >
         <div className="relative flex items-center justify-between py-4 min-[1600px]:py-6 px-6 min-[1600px]:px-8 max-w-7xl min-[1600px]:max-w-[90rem] mx-auto shadow-[0px_-30px_50px_10px_var(--primary-bg)] rounded-xl">
           <div className="absolute inset-0 border border-[var(--primarry-bg)] rounded-xl pointer-events-none"></div>
@@ -477,23 +478,23 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
                 Documentation
               </div>
               <a
-                href="/docs/integrations"
-                className="block px-6 py-3 text-[var(--contrast-color)] hover:bg-[var(--secondary-bg)] transition-all duration-200 border-b border-[var(--primary-border-color)]"
-                onClick={() => setIsMobileMenuOpen(false)}
-              >
-                <div className="font-bold">Integrations</div>
-                <div className="text-sm text-[var(--secondary-text)]">
-                  Available booking systems
-                </div>
-              </a>
-              <a
                 href="/docs/getting-started"
-                className="block px-6 py-3 text-[var(--contrast-color)] hover:bg-[var(--secondary-bg)] transition-all duration-200"
+                className="block px-6 py-3 text-[var(--contrast-color)] hover:bg-[var(--secondary-bg)] transition-all duration-200 border-b border-[var(--primary-border-color)]"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 <div className="font-bold">Getting Started</div>
                 <div className="text-sm text-[var(--secondary-text)]">
                   How to get started
+                </div>
+              </a>
+              <a
+                href="/docs/integrations"
+                className="block px-6 py-3 text-[var(--contrast-color)] hover:bg-[var(--secondary-bg)] transition-all duration-200"
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
+                <div className="font-bold">Integrations</div>
+                <div className="text-sm text-[var(--secondary-text)]">
+                  Available booking systems
                 </div>
               </a>
             </div>

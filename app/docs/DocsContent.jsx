@@ -52,8 +52,8 @@ function DocsContent({ initialSlug }) {
       {/* Desktop Sidebar */}
       <div
         className={`${
-          isSidebarOpen ? "w-72" : "w-0"
-        } bg-[var(--primary-bg)] border-r-2 border-[var(--primary-border-color)] overflow-visible transition-all duration-300 flex-col relative hidden lg:flex shadow-lg`}
+          isSidebarOpen ? "w-72 border-r-2" : "w-0 border-r-0"
+        } bg-[var(--primary-bg)] border-[var(--primary-border-color)] overflow-visible transition-all duration-300 flex-col relative hidden lg:flex shadow-lg`}
       >
         {isSidebarOpen && (
           <>
@@ -173,8 +173,8 @@ function DocsContent({ initialSlug }) {
           onClick={() => setIsSidebarOpen(!isSidebarOpen)}
           className="absolute top-8 bg-[var(--primary-bg)] text-[var(--components-main-color)] p-2.5 rounded-lg border-2 border-[var(--primary-border-color)] transition-all duration-200 z-50 shadow-lg cursor-pointer hover:scale-105"
           style={{
-            right: isSidebarOpen ? "-18px" : "auto",
-            left: isSidebarOpen ? "auto" : "18px",
+            right: isSidebarOpen ? "-20px" : "auto",
+            left: isSidebarOpen ? "auto" : "20px",
           }}
           aria-label={isSidebarOpen ? "Close sidebar" : "Open sidebar"}
         >
@@ -196,12 +196,12 @@ function DocsContent({ initialSlug }) {
 
       {/* Mobile Sidebar */}
       <div
-        className={`fixed top-0 left-0 h-full w-72 bg-[var(--primary-bg)] border-r-2 border-[var(--primary-border-color)] z-50 transform transition-transform duration-300 lg:hidden shadow-2xl`}
+        className={`fixed top-0 left-0 h-full w-72 bg-[var(--primary-bg)] border-r-2 border-[var(--primary-border-color)] z-50 transform transition-transform duration-300 lg:hidden shadow-2xl flex flex-col`}
         style={{
           transform: isSidebarOpen ? "translateX(0)" : "translateX(-100%)",
         }}
       >
-        <div className="px-6 py-6 border-b-2 border-[var(--primary-border-color)] bg-[var(--primary-bg)] flex justify-between items-center">
+        <div className="px-6 py-4 border-b-2 border-[var(--primary-border-color)] bg-[var(--primary-bg)] flex justify-between items-center flex-shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-[var(--contrast-color)] rounded-lg flex items-center justify-center shadow-md">
               <Home
@@ -218,13 +218,13 @@ function DocsContent({ initialSlug }) {
           </div>
           <button
             onClick={() => setIsSidebarOpen(false)}
-            className="p-2 rounded-lg border-2 border-transparent hover:border-[var(--primary-border-color)]"
+            className="bg-[var(--primary-bg)] text-[var(--components-main-color)] p-2.5 rounded-lg border-2 border-[var(--primary-border-color)] transition-all duration-200 z-50 shadow-lg cursor-pointer hover:scale-105"
           >
             <ChevronLeft size={20} strokeWidth={2.5} />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-4 py-4 bg-[var(--primary-bg)] h-[calc(100vh-228px)]">
+        <div className="flex-1 overflow-y-auto px-4 py-4 bg-[var(--primary-bg)]">
           {Object.entries(docsContent).map(([title, item]) => (
             <SidebarItem
               key={title}
@@ -240,7 +240,7 @@ function DocsContent({ initialSlug }) {
           ))}
         </div>
 
-        <div className="px-2 py-3 border-t border-[var(--primary-border-color)] bg-[var(--primary-bg)]">
+        <div className="px-2 py-3 border-t border-[var(--primary-border-color)] bg-[var(--primary-bg)] flex-shrink-0">
           <a
             href="/#support"
             className="flex items-center gap-2.5 px-3 py-2.5 rounded-md text-[var(--components-main-color)] hover:bg-[var(--sidebar-hover)] transition-all group"
@@ -250,7 +250,7 @@ function DocsContent({ initialSlug }) {
           </a>
         </div>
 
-        <div className="p-4 border-t-2 border-[var(--primary-border-color)]">
+        <div className="p-4 border-t-2 border-[var(--primary-border-color)] flex-shrink-0">
           <div className="relative w-full h-10 bg-[var(--secondary-bg)] border-2 border-[var(--primary-border-color)] rounded-lg overflow-hidden">
             <div
               className="absolute top-0 h-full w-1/2 bg-[var(--contrast-color)] ease-in-out"
@@ -314,37 +314,21 @@ function DocsContent({ initialSlug }) {
             </div>
           </div>
         </div>
-
-        <button
-          onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-          className="absolute top-8 bg-[var(--primary-bg)] text-[var(--components-main-color)] p-2.5 rounded-lg border-2 border-[var(--primary-border-color)] transition-all duration-200 z-50 shadow-lg cursor-pointer hover:scale-105"
-          style={{
-            right: isSidebarOpen ? "-18px" : "auto",
-            left: isSidebarOpen ? "auto" : "18px",
-          }}
-          aria-label={isSidebarOpen ? "Close sidebar" : "Open sidebar"}
-        >
-          {isSidebarOpen ? (
-            <ChevronLeft size={18} strokeWidth={2.5} />
-          ) : (
-            <ChevronRight size={18} strokeWidth={2.5} />
-          )}
-        </button>
       </div>
 
       {/* Main Content Area */}
       <div className="flex-1 overflow-y-auto bg-[var(--primary-bg)]">
         {/* Mobile Header */}
-        <div className="lg:hidden sticky top-0 z-30 bg-[var(--primary-bg)] border-b-2 border-[var(--primary-border-color)] px-4 py-4 shadow-md">
+        <div className="lg:hidden sticky top-0 z-30 bg-[var(--primary-bg)] border-b-2 border-[var(--primary-border-color)] px-6 py-4 shadow-md">
           <button
             onClick={() => setIsSidebarOpen(true)}
-            className="p-2.5 rounded-lg bg-[var(--sidebar-hover)] text-[var(--components-main-color)] border-2 border-[var(--primary-border-color)] hover:scale-105 transition-transform"
+            className="p-2.5 rounded-lg bg-[var(--primary-bg)] text-[var(--components-main-color)] border-2 border-[var(--primary-border-color)] hover:scale-105 transition-transform cursor-pointer"
           >
             <ChevronRight size={20} strokeWidth={2.5} />
           </button>
         </div>
 
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 md:px-8 py-6 sm:py-8 md:py-12">
+        <div className="max-w-4xl mx-auto px-6 sm:px-8 py-6 sm:py-8 md:py-12">
           <Breadcrumb path={currentContent.path} onNavigate={handleNavigate} />
 
           <div className="prose prose-slate max-w-none">

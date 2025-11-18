@@ -6,7 +6,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import SidebarSkeleton from "@/app/components/skeletons/SidebarSkeleton";
-import { initializeTheme, setTheme } from "@/utils/themeManager";
+import { initializeTheme } from "@/utils/themeManager";
 
 const menuItems = [
   { name: "Onboarding", icon: "/rocket.svg", href: "/onboarding" },

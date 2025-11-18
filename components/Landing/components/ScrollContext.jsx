@@ -2,41 +2,40 @@
 
 import { useEffect } from "react";
 
+// Centralize offset calculation
+const getScrollOffset = () => {
+  if (window.innerWidth < 600) return 10;
+  if (window.innerWidth >= 1600) return 75;
+  return 60;
+};
+
 export function useSmoothScroll() {
   const scrollTo = (targetId) => {
     const element = document.getElementById(targetId);
-    if (element) {
-      const yOffset = window.innerWidth >= 1600 ? -75 : -60;
+    if (!element) return;
 
-      const y =
-        element.getBoundingClientRect().top + window.pageYOffset + yOffset;
-
-      window.scrollTo({ top: y, behavior: "smooth" });
-    }
+    // Use scroll-margin-top consistently
+    element.style.scrollMarginTop = `${getScrollOffset()}px`;
+    element.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   useEffect(() => {
-    // Check if URL contains a hash
     const hash = window.location.hash;
-    if (hash) {
-      // Remove the '#' character to get the ID
-      const targetId = hash.substring(1);
-      const element = document.getElementById(targetId);
+    if (!hash) return;
 
-      if (element) {
-        // Set scroll-margin-top dynamically
-        const offset = window.innerWidth >= 1600 ? 75 : 60;
-        element.style.scrollMarginTop = `${offset}px`;
+    const targetId = hash.substring(1);
+    const element = document.getElementById(targetId);
+    if (!element) return;
 
-        // Scroll to top first, then to target
-        window.scrollTo({ top: 0, behavior: "instant" });
+    // Set scroll margin
+    element.style.scrollMarginTop = `${getScrollOffset()}px`;
 
-        // Small delay to ensure DOM is ready and scroll has reset
-        setTimeout(() => {
-          element.scrollIntoView({ behavior: "smooth", block: "start" });
-        }, 100);
-      }
-    }
+    // Use requestAnimationFrame instead of setTimeout for smoother timing
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        element.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
   }, []);
 
   return scrollTo;

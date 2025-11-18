@@ -24,7 +24,7 @@ export function Breadcrumb({ path, onNavigate }) {
   };
 
   return (
-    <div className="flex items-center gap-2 text-sm mb-8 flex-wrap">
+    <div className="flex items-center gap-2 text-sm mt-2 mb-6 flex-wrap">
       <span
         className="text-[var(--secondary-text)] hover:text-[var(--components-main-color)] cursor-pointer transition-colors"
         onClick={() => onNavigate("getting-started")}

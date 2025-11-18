@@ -2089,6 +2089,8 @@ export async function GET(request, { params }) {
                 });
                 
                 container.appendChild(innerContent);
+              }  else {
+                innerContent.style.transform = '';
               }
               
               innerContent.style.width = \`\${baseWidth}px\`;

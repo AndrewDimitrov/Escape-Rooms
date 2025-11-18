@@ -5,7 +5,7 @@ import { toast } from "@/lib/toast";
 import StatCard from "./components/StatCard";
 import AnalyticsCard from "./components/AnalyticsCard";
 import TimeRangeSelector from "./components/TimeRangeSelector";
-import { calculateTrend, calculateChange } from "@/utils/statistics";
+import { calculateChange } from "@/utils/statistics";
 
 export default function DashboardClient({ user, initialData }) {
   const stats = initialData.stats;
