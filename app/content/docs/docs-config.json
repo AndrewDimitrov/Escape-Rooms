@@ -1,0 +1,50 @@
+{
+  "navigation": [
+    {
+      "title": "Getting Started",
+      "slug": "getting-started"
+    },
+    {
+      "title": "Integrations",
+      "slug": "integrations",
+      "isCategory": true,
+      "children": [
+        {
+          "title": "Resova",
+          "slug": "integrations/resova"
+        },
+        {
+          "title": "Bookeo",
+          "slug": "integrations/bookeo"
+        }
+      ]
+    },
+    {
+      "title": "Add Game",
+      "slug": "add-game",
+      "isCategory": true,
+      "children": [
+        {
+          "title": "WordPress",
+          "slug": "add-game/wordpress"
+        },
+        {
+          "title": "Wix",
+          "slug": "add-game/wix"
+        },
+        {
+          "title": "HTML/Static Sites",
+          "slug": "add-game/html"
+        },
+        {
+          "title": "React/Next.js/Vue",
+          "slug": "add-game/react"
+        }
+      ]
+    },
+    {
+      "title": "Troubleshooting",
+      "slug": "troubleshooting"
+    }
+  ]
+}

@@ -85,9 +85,9 @@ export default function UsersSkeleton() {
                     </div>
                   </div>
 
-                  <div class="w-full h-12 bg-[var(--components-loading-bg)] rounded-lg animate-pulse"></div>
+                  <div className="w-full h-12 bg-[var(--components-loading-bg)] rounded-lg animate-pulse"></div>
 
-                  <div class="w-44 h-6 mt-3 bg-[var(--components-loading-bg)] rounded-lg animate-pulse"></div>
+                  <div className="w-44 h-6 mt-3 bg-[var(--components-loading-bg)] rounded-lg animate-pulse"></div>
                 </div>
               </div>
 

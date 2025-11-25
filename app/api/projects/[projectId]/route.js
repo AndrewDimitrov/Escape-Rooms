@@ -129,7 +129,6 @@ export async function PATCH(request, { params }) {
     // Validate settings if provided
     if (settings) {
       const {
-        exitIntentEnabled,
         timeSpentEnabled,
         timeSpentSeconds,
         discountType,
@@ -230,10 +229,11 @@ export async function PATCH(request, { params }) {
 
         if (couponCode !== undefined) {
           const trimmedCode = couponCode.trim().toUpperCase();
-          if (trimmedCode && !/^[A-Z0-9]+$/.test(trimmedCode)) {
+          if (trimmedCode && !/^[A-Z0-9_-]+$/.test(trimmedCode)) {
             return NextResponse.json(
               {
-                error: "Coupon code can only contain letters and numbers",
+                error:
+                  "Coupon code can only contain letters, numbers, hyphens, and underscores",
               },
               { status: 400 }
             );

@@ -12,7 +12,6 @@ const menuItems = [
   { name: "Onboarding", icon: "/rocket.svg", href: "/onboarding" },
   { type: "divider" },
   { name: "Home", icon: "/home.svg", href: "/dashboard" },
-  { name: "Coupons", icon: "/coupon.svg", href: "/coupons" },
   { name: "Team", icon: "/team.svg", href: "/team" },
 ];
 

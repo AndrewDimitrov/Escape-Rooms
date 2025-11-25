@@ -30,7 +30,7 @@
   --coupons-green-bg: #02d8512b;
 
   --components-main-bg: rgba(249, 250, 251, 0.8);
-  --components-main-color: #3C4257;
+  --components-main-color: #3c4257;
 
   --components-loading-bg: #d1d5dc;
   --color-dashboard-component: black;
@@ -91,6 +91,9 @@
   --logout-icon: #dc2626;
 
   --secondary-bg-hero: #f9fafb;
+  --landingHeroComponent: #2d2d2d;
+  --docsText: #464950;
+  --docsInfoBg: #eff6ff;
 }
 
 /* Dark theme variables */
@@ -174,6 +177,9 @@
   --logout-icon: #ef4444;
 
   --secondary-bg-hero: rgb(30, 41, 57);
+  --landingHeroComponent: #e5e5e5;
+  --docsText: #b5b5b5;
+  --docsInfoBg: #0070ff3b;
 }
 
 .checkboxButton:checked {

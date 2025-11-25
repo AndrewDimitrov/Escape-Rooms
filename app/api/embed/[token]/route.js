@@ -202,35 +202,16 @@ export async function GET(request, { params }) {
             batchData: trackingData,
           };
 
-          console.log('Sending batch data:', payload);
-
-          // Always use fetch with keepalive instead of beacon
-            if (useBeacon && navigator.sendBeacon) {
-              fetch(\`\${serverOrigin}/api/projects/\${projectId}/statistics/track\`, {
-                method: 'POST',
-                headers: {
-                  'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(payload),
-                keepalive: true,
-              }).then(response => {
-                console.log('Batch data sent successfully:', response.status);
-              }).catch((error) => {
-                console.error('Error sending batched data:', error);
-              });
-            
-          } else {
-            fetch(\`\${serverOrigin}/api/projects/\${projectId}/statistics/track\`, {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-              },
-              body: JSON.stringify(payload),
-              keepalive: true,
-            }).catch((error) => {
-              console.error('Error sending batched data:', error);
-            });
-          }
+          fetch(\`\${serverOrigin}/api/projects/\${projectId}/statistics/track\`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(payload),
+            keepalive: true,
+          }).catch((error) => {
+            console.error('Error sending batched data:', error);
+          });
         }
 
         // Format time display
@@ -1022,6 +1003,9 @@ export async function GET(request, { params }) {
 
           #escape-game-container .code-content {
             text-align: center;
+            flex: 1;
+            min-width: 0; /* Allows flex item to shrink below content size */
+            overflow: hidden;
           }
 
           #escape-game-container .code-label {
@@ -1041,6 +1025,10 @@ export async function GET(request, { params }) {
             font-weight: 700;
             user-select: text;
             letter-spacing: 3px;
+            word-break: break-all;
+            overflow-wrap: break-word;
+            max-width: 100%;
+            display: block;
           }
 
           #escape-game-container .copy-button {
@@ -1053,6 +1041,8 @@ export async function GET(request, { params }) {
             display: flex;
             align-items: center;
             justify-content: center;
+            flex-shrink: 0; /* Prevents button from shrinking */
+            position: static; /* Remove absolute positioning */
           }
 
           #escape-game-container .copy-button:hover {
@@ -1092,7 +1082,7 @@ export async function GET(request, { params }) {
             padding: 0;
             position: absolute;
             top: 15%;
-            left: 90%;
+            left: 88%;
           }
 
           #escape-game-container .copy-button svg {
@@ -1459,6 +1449,45 @@ export async function GET(request, { params }) {
 
             #escape-game-container .arrow-prompt {
               left: 110px;
+            }
+
+            #escape-game-container .generating-text {
+              font-size: 22px;
+            }
+
+            #escape-game-container .scramble-text {
+              font-size: 22px;
+              letter-spacing: 2px;
+            }
+
+            #escape-game-container .final-code {
+              font-size: 22px;
+              letter-spacing: 1px;
+            }
+
+            #escape-game-container .code-container {
+              padding: 18px 12px;
+            }
+            
+            #escape-game-container .copy-button {
+              padding: 6px;
+            }
+
+            #escape-game-container .copy-button {
+              top: 17% !important;
+              left: 89% !important;
+            }
+            
+            #escape-game-container .copy-button svg {
+              width: 22px;
+              height: 22px;
+            }
+
+            #escape-game-container .arrow-svg {
+              position: relative;
+              right: -72px;
+              top: -12px;
+              transform: rotate(94deg) scaleX(-0.5);
             }
           }
 
@@ -1891,7 +1920,14 @@ export async function GET(request, { params }) {
                     </div>
                   </div>
                   <div class="discount-info" id="discount-info-display" style="font-size: 18px; display: none;"> 
-                    Your reward: <span class="discount-value" id="discount-value-display"></span> 
+                    Your reward: 
+                    <span style="font-weight: 700; color: #16A34A; font-size: 1.1em; position: relative; display: inline-block; padding-bottom: 4px;">
+                      <span id="discount-value-display"></span>
+                      <svg style="position: absolute; bottom: 2px; left: 0; width: 100%; height: 4px;" viewBox="0 0 100 4" preserveAspectRatio="none">
+                        <line x1="0" y1="2" x2="100" y2="2" stroke="#16A34A" stroke-width="3" stroke-dasharray="15,12" stroke-linecap="butt"/>
+                      </svg>
+                    </span>
+                    <span style="font-weight: 700; color: #16A34A; font-size: 1.1em;"> discount!</span>
                   </div>
 
                   <button id="go-back-success" class="go-back" style="margin-top: 20px;">
@@ -2169,18 +2205,24 @@ export async function GET(request, { params }) {
                 // Update popups (centered)
                 const popups = ['.intro-message', '#instructions-message', '.success-message', '.time-up-message', '.how-to-escape'];
                 popups.forEach(selector => {
-                  const popup = innerContent.querySelector(selector);
-                  if (popup) {
-                    const popupWidth = Math.min(viewportWidthInGameSpace * 0.85, baseWidth * 0.85);
-                    popup.style.position = 'absolute';
-                    popup.style.left = \`\${centerX}px\`;
-                    popup.style.top = '50%';
-                    popup.style.transform = 'translate(-50%, -50%)';
-                    popup.style.width = \`\${popupWidth}px\`;
-                    popup.style.maxWidth = \`\${popupWidth * 0.9}px\`;
-                    popup.style.maxHeight = \`\${baseHeight * 0.85}px\`;
-                    popup.style.overflowY = 'auto';
-                  }
+                  // Use querySelectorAll for class selectors to get ALL matching elements
+                  const elements = selector.startsWith('.') 
+                    ? innerContent.querySelectorAll(selector)
+                    : [innerContent.querySelector(selector)];
+                  
+                  elements.forEach(popup => {
+                    if (popup) {
+                      const popupWidth = Math.min(viewportWidthInGameSpace * 0.85, baseWidth * 0.85);
+                      popup.style.position = 'absolute';
+                      popup.style.left = \`\${centerX}px\`;
+                      popup.style.top = '50%';
+                      popup.style.transform = 'translate(-50%, -50%)';
+                      popup.style.width = \`\${popupWidth}px\`;
+                      popup.style.maxWidth = \`\${popupWidth * 0.9}px\`;
+                      popup.style.maxHeight = \`\${baseHeight * 0.85}px\`;
+                      popup.style.overflowY = 'auto';
+                    }
+                  });
                 });
                 
                 // Update message overlay
@@ -2318,7 +2360,7 @@ export async function GET(request, { params }) {
               trackingData.timeSpent = finalTime;
             }
           }
-          sendBatchedData(true);
+          sendBatchedData(false);
         });
         
         function preventScroll(e) {
@@ -2859,14 +2901,11 @@ export async function GET(request, { params }) {
                     await trackEventImmediate('gameCompletion', {
                       couponId: data.coupon._id.toString()
                     });
-                    
-                    // Send batched data after successful completion
-                    sendBatchedData(false);
 
                     // Show discount value
                     const discountInfoDisplay = document.getElementById('discount-info-display');
                     const discountValueDisplay = document.getElementById('discount-value-display');
-                    discountValueDisplay.textContent = \`\${data.coupon.discountValue}\${data.coupon.discountType === "fixed" ? "$" : "%"} discount!\`;
+                    discountValueDisplay.textContent = \`\${data.coupon.discountValue}\${data.coupon.discountType === "fixed" ? "$" : "%"}\`;
                     discountInfoDisplay.style.display = 'block';
 
                     clearInterval(generatingInterval);

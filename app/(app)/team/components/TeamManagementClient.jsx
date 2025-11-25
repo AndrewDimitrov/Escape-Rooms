@@ -87,7 +87,7 @@ export default function TeamManagementClient({ userId }) {
       await navigator.clipboard.writeText(fullUrl);
       toast("success", "Invite link copied to clipboard!", {
         title: "Copied",
-        duration: 5000,
+        duration: 4000,
       });
       setShowInviteForm(false);
     } catch (err) {

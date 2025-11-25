@@ -55,8 +55,6 @@ export async function GET() {
 
         return {
           id: project._id.toString(),
-          websiteUrl: project.websiteUrl,
-          settings: project.settings,
           embedToken: project.embedToken,
           setupVerified: project.setupVerified,
           teamMembersCompleted: project.teamMembersCompleted,
@@ -79,35 +77,6 @@ export async function GET() {
             usedAt: token.usedAt ? token.usedAt.toISOString() : null,
             usedBy: token.usedBy ? token.usedBy.toString() : null,
           })),
-          statistics: stats
-            ? {
-                totalPageViews: stats.totalPageViews,
-                totalGameViews: stats.totalGameViews,
-                totalGameCompletions: stats.totalGameCompletions,
-                noInteraction: stats.noInteraction,
-                additionalTimeSpent: stats.additionalTimeSpent,
-                coupons:
-                  stats.coupons?.map((coupon) => ({
-                    code: coupon.code,
-                    discountType: coupon.discountType,
-                    discountValue: coupon.discountValue,
-                    expiresAt: coupon.expiresAt.toISOString(),
-                    isUsed: coupon.isUsed,
-                    usedAt: coupon.usedAt ? coupon.usedAt.toISOString() : null,
-                    locations: coupon.locations,
-                  })) || [],
-                dailyStats:
-                  stats.dailyStats?.map((stat) => ({
-                    date: stat.date.toISOString(),
-                    pageViews: stat.pageViews,
-                    gameViews: stat.gameViews,
-                    gameCompletions: stat.gameCompletions,
-                    dailyAdditionalTimeSpent: stat.dailyAdditionalTimeSpent,
-                    noInteraction: stat.noInteraction,
-                  })) || [],
-              }
-            : null,
-          updatedAt: project.updatedAt.toISOString(),
         };
       })
     );
@@ -252,60 +221,6 @@ export async function POST(request) {
     console.error("Error creating project:", error);
     return NextResponse.json(
       { error: error.message || "Failed to create project" },
-      { status: 500 }
-    );
-  }
-}
-
-export async function PATCH(request) {
-  try {
-    const session = await auth();
-    if (!session?.user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const data = await request.json();
-    await connectMongo();
-
-    // Find project where user is a member
-    const project = await Project.findOne({
-      "members.user": session.user.id,
-    });
-
-    if (!project) {
-      return NextResponse.json({ error: "Project not found" }, { status: 404 });
-    }
-
-    // Only allow updating certain fields
-    const allowedUpdates = ["websiteUrl", "settings"];
-    const updates = {};
-    for (const key of allowedUpdates) {
-      if (key in data) {
-        updates[key] = data[key];
-      }
-    }
-
-    // Update project with new data
-    Object.assign(project, updates);
-    await project.save();
-
-    // Transform response
-    const serializedProject = {
-      id: project._id.toString(),
-      websiteUrl: project.websiteUrl,
-      settings: project.settings,
-      embedToken: project.embedToken,
-      members: project.members.map((member) => ({
-        ...member,
-        user: member.user.toString(),
-      })),
-    };
-
-    return NextResponse.json({ success: true, project: serializedProject });
-  } catch (error) {
-    console.error("Error updating project:", error);
-    return NextResponse.json(
-      { error: error.message || "Failed to update project" },
       { status: 500 }
     );
   }

@@ -72,14 +72,6 @@ export default function StatCard({
     const todayInTimezone = getTodaysDateStringInTimezone(timezone);
 
     if (type === "avgTimeSpent") {
-      if (!stats?.dailyStats?.length) {
-        return {
-          chartData: [],
-          calculatedTotal: value,
-          calculatedChange: change,
-        };
-      }
-
       const filled = [];
 
       // Fill data for current period - calculate daily averages
@@ -135,15 +127,6 @@ export default function StatCard({
     }
 
     if (type === "bounceRate") {
-      // Just generate chart data, use passed values for total/change
-      if (!stats?.dailyStats?.length) {
-        return {
-          chartData: [],
-          calculatedTotal: value, // Use passed value
-          calculatedChange: change, // Use passed change
-        };
-      }
-
       const statsMap = new Map();
       stats.dailyStats.forEach((stat) => {
         const dateStr = new Date(stat.date).toISOString().split("T")[0];
@@ -193,15 +176,6 @@ export default function StatCard({
     }
 
     if (type?.startsWith("coupon")) {
-      // Handle coupon logic
-      if (!stats?.coupons?.length) {
-        return {
-          chartData: [],
-          calculatedTotal: 0,
-          calculatedChange: 0,
-        };
-      }
-
       const filled = [];
       let currentPeriodTotal = 0;
 
@@ -575,98 +549,96 @@ export default function StatCard({
       </div>
 
       {/* Chart */}
-      {sortedTrend && sortedTrend.length > 0 && (
-        <div className="mt-6 h-16 relative">
-          <ResponsiveContainer width="100%" height={64}>
-            <AreaChart data={sortedTrend}>
-              <defs>
-                <linearGradient
-                  id={`gradient-${title.replace(/\s+/g, "")}`}
-                  x1="0"
-                  y1="0"
-                  x2="0"
-                  y2="1"
-                >
-                  <stop
-                    offset="0%"
-                    stopColor={getLineColor(displayChange)}
-                    stopOpacity={0.4}
-                  />
-                  <stop
-                    offset="50%"
-                    stopColor={getLineColor(displayChange)}
-                    stopOpacity={0.2}
-                  />
-                  <stop
-                    offset="100%"
-                    stopColor={getLineColor(displayChange)}
-                    stopOpacity={0.05}
-                  />
-                </linearGradient>
-              </defs>
-              <Area
-                type="linear"
-                dataKey="value"
-                stroke={getLineColor(displayChange)}
-                strokeWidth={2}
-                fill={`url(#gradient-${title.replace(/\s+/g, "")})`}
-                dot={false}
-                activeDot={{
-                  r: 4,
-                  stroke: getLineColor(displayChange),
-                  strokeWidth: 2,
-                  fill:
-                    getComputedStyle(document.documentElement).getPropertyValue(
-                      "--primary-bg"
-                    ) || "#ffffff",
-                  style: { outline: "none" },
-                }}
-                style={{ outline: "none" }}
-              />
-              <Tooltip
-                content={({ payload, label }) => {
-                  if (!payload?.[0]) return null;
-                  return (
-                    <div className="bg-[var(--primary-bg)] backdrop-blur-sm border border-gray-600 rounded-lg shadow-xl min-w-[140px]">
-                      <div className="bg-[var(--statCard-tooltip)] w-full px-4 pt-2 pb-1 border-b-[1px] border-gray-600 rounded-tl-[8px] rounded-tr-[8px] rounded-br-0 rounded-bl-0">
-                        <p className="text-sm text-[var(--color-dashboard-component)] font-medium">
-                          {formatDate(payload[0].payload.date)}
-                        </p>
-                      </div>
-
-                      <div className="flex items-center justify-between gap-3 px-4">
-                        <div
-                          className="w-2 h-2 rounded-full flex-shrink-0 px-4"
-                          style={{
-                            backgroundColor: getLineColor(displayChange),
-                          }}
-                        />
-                        <span className="text-[var(--contrast-color)] font-bold text-sm mt-2 mb-2">
-                          {type === "bounceRate"
-                            ? `${payload[0].value}%`
-                            : type === "avgTimeSpent"
-                            ? formatTimeMMSS(payload[0].value)
-                            : payload[0].value}
-                        </span>
-                      </div>
+      <div className="mt-6 h-16 relative">
+        <ResponsiveContainer width="100%" height={64}>
+          <AreaChart data={sortedTrend}>
+            <defs>
+              <linearGradient
+                id={`gradient-${title.replace(/\s+/g, "")}`}
+                x1="0"
+                y1="0"
+                x2="0"
+                y2="1"
+              >
+                <stop
+                  offset="0%"
+                  stopColor={getLineColor(displayChange)}
+                  stopOpacity={0.4}
+                />
+                <stop
+                  offset="50%"
+                  stopColor={getLineColor(displayChange)}
+                  stopOpacity={0.2}
+                />
+                <stop
+                  offset="100%"
+                  stopColor={getLineColor(displayChange)}
+                  stopOpacity={0.05}
+                />
+              </linearGradient>
+            </defs>
+            <Area
+              type="linear"
+              dataKey="value"
+              stroke={getLineColor(displayChange)}
+              strokeWidth={2}
+              fill={`url(#gradient-${title.replace(/\s+/g, "")})`}
+              dot={false}
+              activeDot={{
+                r: 4,
+                stroke: getLineColor(displayChange),
+                strokeWidth: 2,
+                fill:
+                  getComputedStyle(document.documentElement).getPropertyValue(
+                    "--primary-bg"
+                  ) || "#ffffff",
+                style: { outline: "none" },
+              }}
+              style={{ outline: "none" }}
+            />
+            <Tooltip
+              content={({ payload, label }) => {
+                if (!payload?.[0]) return null;
+                return (
+                  <div className="bg-[var(--primary-bg)] backdrop-blur-sm border border-gray-600 rounded-lg shadow-xl min-w-[140px]">
+                    <div className="bg-[var(--statCard-tooltip)] w-full px-4 pt-2 pb-1 border-b-[1px] border-gray-600 rounded-tl-[8px] rounded-tr-[8px] rounded-br-0 rounded-bl-0">
+                      <p className="text-sm text-[var(--color-dashboard-component)] font-medium">
+                        {formatDate(payload[0].payload.date)}
+                      </p>
                     </div>
-                  );
-                }}
-                cursor={{
-                  stroke: getLineColor(displayChange),
-                  strokeWidth: 1,
-                  strokeOpacity: 0.5,
-                  strokeDasharray: "4 4",
-                }}
-                wrapperStyle={{ outline: "none", border: "none" }}
-                itemStyle={{ outline: "none" }}
-                labelStyle={{ outline: "none" }}
-                contentStyle={{ outline: "none", border: "none" }}
-              />
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
-      )}
+
+                    <div className="flex items-center justify-between gap-3 px-4">
+                      <div
+                        className="w-2 h-2 rounded-full flex-shrink-0 px-4"
+                        style={{
+                          backgroundColor: getLineColor(displayChange),
+                        }}
+                      />
+                      <span className="text-[var(--contrast-color)] font-bold text-sm mt-2 mb-2">
+                        {type === "bounceRate"
+                          ? `${payload[0].value}%`
+                          : type === "avgTimeSpent"
+                          ? formatTimeMMSS(payload[0].value)
+                          : payload[0].value}
+                      </span>
+                    </div>
+                  </div>
+                );
+              }}
+              cursor={{
+                stroke: getLineColor(displayChange),
+                strokeWidth: 1,
+                strokeOpacity: 0.5,
+                strokeDasharray: "4 4",
+              }}
+              wrapperStyle={{ outline: "none", border: "none" }}
+              itemStyle={{ outline: "none" }}
+              labelStyle={{ outline: "none" }}
+              contentStyle={{ outline: "none", border: "none" }}
+            />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
     </div>
   );
 }

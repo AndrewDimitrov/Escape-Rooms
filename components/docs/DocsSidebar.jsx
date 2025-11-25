@@ -1,97 +1,61 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { useRouter, usePathname } from "next/navigation";
-import { SidebarItem } from "./components/SidebarItem";
-import { Breadcrumb } from "./components/Breadcrumb";
-import { IntegrationGrid } from "./components/IntegrationGrid";
 import { ChevronLeft, ChevronRight, HelpCircle, Home } from "lucide-react";
-import { docsContent, parseContent } from "./content";
-import { useTheme } from "./components/ThemeProvider";
+import { SidebarItem } from "./SidebarItem";
+import { useTheme } from "./ThemeProvider";
 
-function DocsContent({ initialSlug }) {
-  const { currentTheme, isThemeMounted, toggleToLight, toggleToDark } =
-    useTheme();
-  const router = useRouter();
-  const pathname = usePathname();
-  const [openCategories, setOpenCategories] = useState({ Integrations: true });
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-
-  const currentSlug = pathname?.replace("/docs/", "") || initialSlug;
-
-  const toggleCategory = (category) => {
-    setOpenCategories((prev) => ({
-      ...prev,
-      [category]: !prev[category],
-    }));
-  };
-
-  const handleNavigate = (newSlug) => {
-    router.push(`/docs/${newSlug}`);
-  };
-
-  // Get current content based on slug
-  const getCurrentContent = () => {
-    for (const [key, value] of Object.entries(docsContent)) {
-      if (value.slug === currentSlug) return value;
-      if (value.children) {
-        for (const [childKey, childValue] of Object.entries(value.children)) {
-          if (childValue.slug === currentSlug) return childValue;
-        }
-      }
-    }
-    return docsContent["Getting Started"];
-  };
-
-  const currentContent = getCurrentContent();
-  const showIntegrationGrid =
-    currentContent.isCategory && currentContent.children;
+export default function DocsSidebar({
+  isOpen,
+  onToggle,
+  currentSlug,
+  navigationTree,
+  openCategories,
+  toggleCategory,
+  onNavigate,
+}) {
+  const { currentTheme, isThemeMounted, toggleToLight, toggleToDark } = useTheme();
 
   return (
-    <div className="flex h-screen bg-[var(--primary-bg)]">
+    <>
       {/* Desktop Sidebar */}
       <div
         className={`${
-          isSidebarOpen ? "w-72 border-r-2" : "w-0 border-r-0"
+          isOpen ? "w-72 border-r-2" : "w-0 border-r-0"
         } bg-[var(--primary-bg)] border-[var(--primary-border-color)] overflow-visible transition-all duration-300 flex-col relative hidden lg:flex shadow-lg`}
       >
-        {isSidebarOpen && (
+        {isOpen && (
           <>
+            {/* Header */}
             <div className="px-6 py-6 border-b-2 border-[var(--primary-border-color)] bg-[var(--primary-bg)]">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-[var(--contrast-color)] rounded-lg flex items-center justify-center shadow-md">
-                  <Home
-                    size={20}
-                    strokeWidth={2.5}
-                    className="text-[var(--primary-bg)]"
-                  />
+                  <Home size={20} strokeWidth={2.5} className="text-[var(--primary-bg)]" />
                 </div>
                 <div>
                   <h2 className="text-lg font-bold text-[var(--components-main-color)] tracking-tight">
                     DOCUMENTATION
                   </h2>
-                  <p className="text-xs text-[var(--secondary-text)] font-medium">
-                    v2.0
-                  </p>
+                  <p className="text-xs text-[var(--secondary-text)] font-medium">v2.0</p>
                 </div>
               </div>
             </div>
 
+            {/* Navigation */}
             <div className="flex-1 overflow-y-auto px-4 py-4 bg-[var(--primary-bg)]">
-              {Object.entries(docsContent).map(([title, item]) => (
+              {navigationTree.map((item) => (
                 <SidebarItem
-                  key={title}
-                  title={title}
+                  key={item.slug}
+                  title={item.title}
                   item={item}
                   currentSlug={currentSlug}
-                  onNavigate={handleNavigate}
+                  onNavigate={onNavigate}
                   openCategories={openCategories}
                   toggleCategory={toggleCategory}
                 />
               ))}
             </div>
 
-            {/* Support Button */}
+            {/* Support */}
             <div className="px-2 py-3 border-t border-[var(--primary-border-color)] bg-[var(--primary-bg)]">
               <a
                 href="/#support"
@@ -102,18 +66,14 @@ function DocsContent({ initialSlug }) {
               </a>
             </div>
 
+            {/* Theme Toggle */}
             <div className="p-4 border-t-2 border-[var(--primary-border-color)]">
               <div className="relative w-full h-10 bg-[var(--secondary-bg)] border-2 border-[var(--primary-border-color)] rounded-lg overflow-hidden">
                 <div
                   className="absolute top-0 h-full w-1/2 bg-[var(--contrast-color)] ease-in-out"
                   style={{
-                    transform:
-                      currentTheme === "light"
-                        ? "translateX(0)"
-                        : "translateX(100%)",
-                    transition: isThemeMounted
-                      ? "transform 300ms ease-in-out"
-                      : "none",
+                    transform: currentTheme === "light" ? "translateX(0)" : "translateX(100%)",
+                    transition: isThemeMounted ? "transform 300ms ease-in-out" : "none",
                   }}
                 />
                 <div className="relative flex h-full">
@@ -125,12 +85,7 @@ function DocsContent({ initialSlug }) {
                         : "text-[var(--components-main-color)]"
                     }`}
                   >
-                    <svg
-                      className="w-4 h-4"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path
                         strokeLinecap="round"
                         strokeLinejoin="round"
@@ -148,12 +103,7 @@ function DocsContent({ initialSlug }) {
                         : "text-[var(--components-main-color)]"
                     }`}
                   >
-                    <svg
-                      className="w-4 h-4"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path
                         strokeLinecap="round"
                         strokeLinejoin="round"
@@ -169,77 +119,61 @@ function DocsContent({ initialSlug }) {
           </>
         )}
 
+        {/* Toggle Button */}
         <button
-          onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+          onClick={onToggle}
           className="absolute top-8 bg-[var(--primary-bg)] text-[var(--components-main-color)] p-2.5 rounded-lg border-2 border-[var(--primary-border-color)] transition-all duration-200 z-50 shadow-lg cursor-pointer hover:scale-105"
           style={{
-            right: isSidebarOpen ? "-20px" : "auto",
-            left: isSidebarOpen ? "auto" : "20px",
+            right: isOpen ? "-20px" : "auto",
+            left: isOpen ? "auto" : "20px",
           }}
-          aria-label={isSidebarOpen ? "Close sidebar" : "Open sidebar"}
+          aria-label={isOpen ? "Close sidebar" : "Open sidebar"}
         >
-          {isSidebarOpen ? (
-            <ChevronLeft size={18} strokeWidth={2.5} />
-          ) : (
-            <ChevronRight size={18} strokeWidth={2.5} />
-          )}
+          {isOpen ? <ChevronLeft size={20} strokeWidth={2.5} /> : <ChevronRight size={20} strokeWidth={2.5} />}
         </button>
       </div>
-
-      {/* Mobile Sidebar Overlay */}
-      <div
-        className={`fixed inset-0 bg-black/60 z-40 lg:hidden transition-opacity duration-300 backdrop-blur-sm ${
-          isSidebarOpen ? "opacity-100" : "opacity-0 pointer-events-none"
-        }`}
-        onClick={() => setIsSidebarOpen(false)}
-      />
 
       {/* Mobile Sidebar */}
       <div
         className={`fixed top-0 left-0 h-full w-72 bg-[var(--primary-bg)] border-r-2 border-[var(--primary-border-color)] z-50 transform transition-transform duration-300 lg:hidden shadow-2xl flex flex-col`}
         style={{
-          transform: isSidebarOpen ? "translateX(0)" : "translateX(-100%)",
+          transform: isOpen ? "translateX(0)" : "translateX(-100%)",
         }}
       >
+        {/* Mobile Header */}
         <div className="px-6 py-4 border-b-2 border-[var(--primary-border-color)] bg-[var(--primary-bg)] flex justify-between items-center flex-shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-[var(--contrast-color)] rounded-lg flex items-center justify-center shadow-md">
-              <Home
-                size={20}
-                strokeWidth={2.5}
-                className="text-[var(--primary-bg)]"
-              />
+              <Home size={20} strokeWidth={2.5} className="text-[var(--primary-bg)]" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-[var(--components-main-color)] tracking-tight">
-                DOCS
-              </h2>
+              <h2 className="text-lg font-bold text-[var(--components-main-color)] tracking-tight">DOCS</h2>
             </div>
           </div>
           <button
-            onClick={() => setIsSidebarOpen(false)}
+            onClick={onToggle}
             className="bg-[var(--primary-bg)] text-[var(--components-main-color)] p-2.5 rounded-lg border-2 border-[var(--primary-border-color)] transition-all duration-200 z-50 shadow-lg cursor-pointer hover:scale-105"
           >
             <ChevronLeft size={20} strokeWidth={2.5} />
           </button>
         </div>
 
+        {/* Mobile Navigation */}
         <div className="flex-1 overflow-y-auto px-4 py-4 bg-[var(--primary-bg)]">
-          {Object.entries(docsContent).map(([title, item]) => (
+          {navigationTree.map((item) => (
             <SidebarItem
-              key={title}
-              title={title}
+              key={item.slug}
+              title={item.title}
               item={item}
               currentSlug={currentSlug}
-              onNavigate={(slug) => {
-                handleNavigate(slug);
-              }}
+              onNavigate={onNavigate}
               openCategories={openCategories}
               toggleCategory={toggleCategory}
             />
           ))}
         </div>
 
+        {/* Mobile Support */}
         <div className="px-2 py-3 border-t border-[var(--primary-border-color)] bg-[var(--primary-bg)] flex-shrink-0">
           <a
             href="/#support"
@@ -250,35 +184,24 @@ function DocsContent({ initialSlug }) {
           </a>
         </div>
 
+        {/* Mobile Theme Toggle */}
         <div className="p-4 border-t-2 border-[var(--primary-border-color)] flex-shrink-0">
           <div className="relative w-full h-10 bg-[var(--secondary-bg)] border-2 border-[var(--primary-border-color)] rounded-lg overflow-hidden">
             <div
               className="absolute top-0 h-full w-1/2 bg-[var(--contrast-color)] ease-in-out"
               style={{
-                transform:
-                  currentTheme === "light"
-                    ? "translateX(0)"
-                    : "translateX(100%)",
-                transition: isThemeMounted
-                  ? "transform 300ms ease-in-out"
-                  : "none",
+                transform: currentTheme === "light" ? "translateX(0)" : "translateX(100%)",
+                transition: isThemeMounted ? "transform 300ms ease-in-out" : "none",
               }}
             />
             <div className="relative flex h-full">
               <button
                 onClick={toggleToLight}
                 className={`flex-1 flex items-center justify-center gap-2 transition-colors z-10 cursor-pointer ${
-                  currentTheme === "light"
-                    ? "text-[var(--primary-bg)]"
-                    : "text-[var(--components-main-color)]"
+                  currentTheme === "light" ? "text-[var(--primary-bg)]" : "text-[var(--components-main-color)]"
                 }`}
               >
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -291,17 +214,10 @@ function DocsContent({ initialSlug }) {
               <button
                 onClick={toggleToDark}
                 className={`flex-1 flex items-center justify-center gap-2 transition-colors z-10 cursor-pointer ${
-                  currentTheme === "dark"
-                    ? "text-[var(--primary-bg)]"
-                    : "text-[var(--components-main-color)]"
+                  currentTheme === "dark" ? "text-[var(--primary-bg)]" : "text-[var(--components-main-color)]"
                 }`}
               >
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -315,36 +231,6 @@ function DocsContent({ initialSlug }) {
           </div>
         </div>
       </div>
-
-      {/* Main Content Area */}
-      <div className="flex-1 overflow-y-auto bg-[var(--primary-bg)]">
-        {/* Mobile Header */}
-        <div className="lg:hidden sticky top-0 z-30 bg-[var(--primary-bg)] border-b-2 border-[var(--primary-border-color)] px-6 py-4 shadow-md">
-          <button
-            onClick={() => setIsSidebarOpen(true)}
-            className="p-2.5 rounded-lg bg-[var(--primary-bg)] text-[var(--components-main-color)] border-2 border-[var(--primary-border-color)] hover:scale-105 transition-transform cursor-pointer"
-          >
-            <ChevronRight size={20} strokeWidth={2.5} />
-          </button>
-        </div>
-
-        <div className="max-w-4xl mx-auto px-6 sm:px-8 py-6 sm:py-8 md:py-12">
-          <Breadcrumb path={currentContent.path} onNavigate={handleNavigate} />
-
-          <div className="prose prose-slate max-w-none">
-            {parseContent(currentContent.content)}
-
-            {showIntegrationGrid && (
-              <IntegrationGrid
-                children={currentContent.children}
-                onNavigate={handleNavigate}
-              />
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
+    </>
   );
 }
-
-export default DocsContent;

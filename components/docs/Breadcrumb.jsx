@@ -2,25 +2,15 @@
 
 import React from "react";
 import { ChevronRight } from "lucide-react";
-import { docsContent } from "../content";
 
+// DON'T import from markdown.js here - it's client-side!
 export function Breadcrumb({ path, onNavigate }) {
   const handleCrumbClick = (index) => {
     const targetPath = path.slice(0, index + 1);
-    for (const [key, value] of Object.entries(docsContent)) {
-      if (JSON.stringify(value.path) === JSON.stringify(targetPath)) {
-        onNavigate(value.slug);
-        return;
-      }
-      if (value.children) {
-        for (const [childKey, childValue] of Object.entries(value.children)) {
-          if (JSON.stringify(childValue.path) === JSON.stringify(targetPath)) {
-            onNavigate(childValue.slug);
-            return;
-          }
-        }
-      }
-    }
+    const targetTitle = targetPath[targetPath.length - 1];
+
+    // We'll pass the title back and let the parent handle navigation
+    onNavigate(targetTitle);
   };
 
   return (
@@ -33,7 +23,7 @@ export function Breadcrumb({ path, onNavigate }) {
       </span>
       {path.map((item, idx) => (
         <React.Fragment key={idx}>
-          <ChevronRight size={14} className="text-[var(--secondary-text)]" />
+          <ChevronRight size={16} className="text-[var(--secondary-text)]" />
           <span
             className={`transition-colors ${
               idx === path.length - 1

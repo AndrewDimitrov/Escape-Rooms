@@ -2,7 +2,6 @@
 
 import React from "react";
 import { ChevronDown } from "lucide-react";
-import Link from "next/link";
 
 export const SidebarItem = ({
   title,
@@ -14,22 +13,23 @@ export const SidebarItem = ({
   toggleCategory,
   isLastChild = false,
 }) => {
-  const hasChildren = item.children && Object.keys(item.children).length > 0;
+  const hasChildren = item.children && item.children.length > 0;
   const isOpen = openCategories[title];
   const isActive = currentSlug === item.slug;
 
-  const handleClick = () => {
+  const handleClick = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
     onNavigate(item.slug);
   };
 
   const handleChevronClick = (e) => {
+    e.preventDefault();
     e.stopPropagation();
     if (hasChildren) {
       toggleCategory(title);
     }
   };
-
-  const childrenEntries = hasChildren ? Object.entries(item.children) : [];
 
   return (
     <div className="relative mb-0.5">
@@ -55,9 +55,9 @@ export const SidebarItem = ({
         />
       )}
 
-      <Link
-        href={`/docs/${item.slug}`}
-        className={`flex items-center px-3 py-2 rounded-md cursor-pointer transition-all relative ${
+      <button
+        onClick={handleClick}
+        className={`w-full text-left flex items-center px-3 py-2 rounded-md cursor-pointer transition-all relative overflow-hidden ${
           isActive
             ? "bg-[var(--primary-bg)] text-[var(--contrast-color)] font-medium border border-[var(--contrast-color)] shadow-[var(--modal-shadow)]"
             : "hover:bg-[var(--sidebar-hover)] text-[var(--contrast-color)]"
@@ -66,12 +66,7 @@ export const SidebarItem = ({
           marginTop: `${level > 0 ? 0 : 4}px`,
           paddingLeft: `${level > 0 ? level * 12 + 0 : level * 12 + 12}px`,
           marginLeft: `${level > 0 ? level * 12 + 19 : 0}px`,
-        }}
-        onClick={(e) => {
-          if (e.button === 0 && !e.ctrlKey && !e.metaKey) {
-            e.preventDefault();
-            handleClick();
-          }
+          maxWidth: `calc(100% - ${level > 0 ? level * 12 + 19 : 0}px)`,
         }}
       >
         {hasChildren && (
@@ -83,22 +78,22 @@ export const SidebarItem = ({
             <ChevronDown size={14} strokeWidth={2.5} />
           </span>
         )}
-        <span className="font-semibold tracking-tight">{title}</span>
-      </Link>
+        <span className="font-semibold tracking-tight truncate">{title}</span>
+      </button>
 
       {hasChildren && isOpen && (
         <div className="mt-1 space-y-1">
-          {childrenEntries.map(([childTitle, childItem], index) => (
+          {item.children.map((childItem, index) => (
             <SidebarItem
-              key={childTitle}
-              title={childTitle}
+              key={childItem.slug}
+              title={childItem.title}
               item={childItem}
               currentSlug={currentSlug}
               onNavigate={onNavigate}
               level={level + 1}
               openCategories={openCategories}
               toggleCategory={toggleCategory}
-              isLastChild={index === childrenEntries.length - 1}
+              isLastChild={index === item.children.length - 1}
             />
           ))}
         </div>

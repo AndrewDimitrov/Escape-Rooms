@@ -5,14 +5,13 @@ import { toast } from "@/lib/toast";
 import StatCard from "./components/StatCard";
 import AnalyticsCard from "./components/AnalyticsCard";
 import TimeRangeSelector from "./components/TimeRangeSelector";
-import { calculateChange } from "@/utils/statistics";
 
-export default function DashboardClient({ user, initialData }) {
+export default function DashboardClient({ initialData }) {
   const stats = initialData.stats;
   const project = initialData.project;
   const [isLoading, setIsLoading] = useState(true);
   const hasShownToast = useRef(false);
-  const [timeRange, setTimeRange] = useState("week"); // default value only
+  const [timeRange, setTimeRange] = useState("week");
 
   // Run on client after mount
   useEffect(() => {
@@ -65,29 +64,11 @@ export default function DashboardClient({ user, initialData }) {
       (coupon) => new Date(coupon.createdAt) >= extendedCutoffDate
     );
 
-    const couponsByDay = periodsAllCoupons.reduce((acc, coupon) => {
-      const dateKey = new Date(coupon.createdAt).toISOString().split("T")[0];
-      acc[dateKey] = acc[dateKey] || [];
-      acc[dateKey].push(coupon);
-      return acc;
-    }, {});
-
     const filteredDailyStats = stats.dailyStats
       .filter((stat) => new Date(stat.date) >= cutoffDate)
       .map((stat) => {
-        const dateKey = new Date(stat.date).toISOString().split("T")[0];
         return {
           ...stat,
-          coupons: (couponsByDay[dateKey] || []).map((coupon) => ({
-            ...coupon,
-            code: coupon.code || "",
-            discountType: coupon.discountType || "fixed",
-            discountValue: coupon.discountValue || 0,
-            expiresAt: coupon.expiresAt || null,
-            isUsed: coupon.isUsed || false,
-            usedAt: coupon.usedAt || null,
-            createdAt: coupon.createdAt || stat.date,
-          })),
           date: new Date(stat.date).toISOString(),
           pageViews: stat.pageViews || 0,
           gameViews: stat.gameViews || 0,
@@ -110,34 +91,6 @@ export default function DashboardClient({ user, initialData }) {
     }
     // Allow unlimited growth - no capping
     return Math.round(((current - previous) / previous) * 100);
-  };
-
-  // Helper function to get stats for a specific period
-  const getStatsForPeriod = (stats, periodDays, offsetDays = 0) => {
-    if (!stats || !stats.dailyStats) return null;
-
-    const now = new Date();
-    const endDate = new Date(now.getTime() - offsetDays * 24 * 60 * 60 * 1000);
-    const startDate = new Date(
-      endDate.getTime() - periodDays * 24 * 60 * 60 * 1000
-    );
-
-    const periodStats = stats.dailyStats
-      .filter((stat) => {
-        const statDate = new Date(stat.date);
-        return statDate >= startDate && statDate < endDate;
-      })
-      .reduce(
-        (acc, stat) => {
-          acc.pageViews += stat.pageViews || 0;
-          acc.gameViews += stat.gameViews || 0;
-          acc.noInteraction += stat.noInteraction || 0;
-          return acc;
-        },
-        { pageViews: 0, gameViews: 0, noInteraction: 0 }
-      );
-
-    return periodStats;
   };
 
   // ADD THIS LINE - Define filteredStats by calling the function
@@ -216,9 +169,6 @@ export default function DashboardClient({ user, initialData }) {
         Array.isArray(stat.dailyAdditionalTimeSpent)
       ) {
         stat.dailyAdditionalTimeSpent.forEach((time) => {
-          const minutes = Math.round(time / 60);
-
-          // Filter: between 0-15 minutes (0-900 seconds)
           if (time >= 0 && time <= 900) {
             currentValidTimes.push(time);
           }
@@ -327,72 +277,6 @@ export default function DashboardClient({ user, initialData }) {
     };
   };
 
-  const getPeriodStats = () => {
-    if (!filteredStats || !filteredStats.dailyStats) {
-      return {
-        totalViews: { current: 0, previous: 0, change: 0, trend: [] },
-        gameViews: { current: 0, previous: 0, change: 0, trend: [] },
-        completions: { current: 0, previous: 0, change: 0, trend: [] },
-      };
-    }
-
-    const currentPeriodDays =
-      timeRange === "week"
-        ? 7
-        : timeRange === "month"
-        ? 30
-        : timeRange === "year"
-        ? 365
-        : 7;
-
-    // Get current period stats (last N days)
-    const currentStats = getStatsForPeriod(stats, currentPeriodDays, 0);
-    // Get previous period stats (N days before the current period)
-    const previousStats = getStatsForPeriod(
-      stats,
-      currentPeriodDays,
-      currentPeriodDays
-    );
-
-    // Get trend data for current period only
-    const now = new Date();
-    const cutoffDate = new Date(
-      now.getTime() - currentPeriodDays * 24 * 60 * 60 * 1000
-    );
-    const trendData = stats.dailyStats
-      .filter((stat) => new Date(stat.date) >= cutoffDate)
-      .sort((a, b) => new Date(a.date) - new Date(b.date));
-
-    return {
-      totalViews: {
-        current: currentStats?.pageViews || 0,
-        previous: previousStats?.pageViews || 0,
-        trend: trendData.map((stat) => ({
-          date: stat.date,
-          value: stat.pageViews || 0,
-        })),
-        change: calculateChange(
-          currentStats?.pageViews,
-          previousStats?.pageViews
-        ),
-      },
-      gameViews: {
-        current: currentStats?.gameViews || 0,
-        previous: previousStats?.gameViews || 0,
-        trend: trendData.map((stat) => ({
-          date: stat.date,
-          value: stat.gameViews || 0,
-        })),
-        change: calculateChange(
-          currentStats?.gameViews,
-          previousStats?.gameViews
-        ),
-      },
-    };
-  };
-
-  // Calculate the statistics
-  const periodStats = getPeriodStats();
   const couponStats = getCouponStats();
   const periodLabel =
     timeRange === "week"

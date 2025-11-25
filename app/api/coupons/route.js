@@ -65,7 +65,6 @@ export async function GET(request) {
       code: coupon.code,
       discountType: coupon.discountType,
       discountValue: coupon.discountValue,
-      expiresAt: coupon.expiresAt,
       isUsed: coupon.isUsed || false,
       usedAt: coupon.usedAt,
       createdAt: coupon.createdAt,

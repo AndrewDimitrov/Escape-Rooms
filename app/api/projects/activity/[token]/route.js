@@ -77,7 +77,6 @@ export async function POST(request, { params }) {
         $setOnInsert: {
           totalViews: 0,
           totalCompletions: 0,
-          totalCouponsIssued: 0,
           totalCouponsUsed: 0,
           averageTimeSpent: 0,
           conversionRate: 0,

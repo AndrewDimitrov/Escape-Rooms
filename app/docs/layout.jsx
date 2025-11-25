@@ -1,13 +1,5 @@
-"use client";
+import { ThemeProvider } from "@/components/docs/ThemeProvider";
 
-import { ThemeProvider } from "./components/ThemeProvider";
-
-export default function RootLayout({ children }) {
-  return (
-    <html lang="en">
-      <body>
-        <ThemeProvider>{children}</ThemeProvider>
-      </body>
-    </html>
-  );
+export default function DocsLayout({ children }) {
+  return <ThemeProvider>{children}</ThemeProvider>;
 }

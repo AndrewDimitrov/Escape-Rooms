@@ -63,7 +63,6 @@ export default function OnboardingClient({ user }) {
                 project.settings?.excludedReferrersMode ?? "exclude",
               discountType: project.settings?.discountType ?? "fixed",
               discountValue: project.settings?.discountValue ?? 5,
-              couponExpiryDays: project.settings?.couponExpiryDays ?? 1,
               couponCode: project.settings?.couponCode ?? "",
             });
 
@@ -118,7 +117,6 @@ export default function OnboardingClient({ user }) {
     excludedReferrersMode: "exclude",
     discountType: "fixed",
     discountValue: 5,
-    couponExpiryDays: 1,
     couponCode: "",
   });
 
@@ -342,8 +340,10 @@ export default function OnboardingClient({ user }) {
         throw new Error("Please enter a coupon code");
       }
 
-      if (!/^\S+$/.test(formData.couponCode)) {
-        throw new Error("Coupon code cannot contain spaces");
+      if (!/^[A-Z0-9_-]+$/.test(formData.couponCode)) {
+        throw new Error(
+          "Coupon code can only contain letters, numbers, hyphens, and underscores"
+        );
       }
 
       // Build settings object conditionally
@@ -352,7 +352,6 @@ export default function OnboardingClient({ user }) {
         timeSpentEnabled: formData.timeSpentEnabled,
         discountType: formData.discountType,
         discountValue: parseInt(formData.discountValue),
-        couponExpiryDays: parseInt(formData.couponExpiryDays),
         couponCode: formData.couponCode.trim(),
         excludedReferrers: formData.excludedReferrers
           .map((r) => r.trim())
@@ -405,34 +404,6 @@ export default function OnboardingClient({ user }) {
         if (!projectResponse.ok) {
           const error = await projectResponse.json();
           throw new Error(error.error || "Failed to create project");
-        }
-
-        const projectResponseData = await projectResponse.json();
-
-        // Extract the actual project data from the response
-        const project = projectResponseData.project;
-        const currentProjectId = project._id || project.id;
-
-        // Create initial statistics only for new projects
-        const statsResponse = await fetch(
-          `/api/projects/${currentProjectId}/statistics`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              discountType: formattedData.settings.discountType,
-              discountValue: formattedData.settings.discountValue,
-              couponExpiryDays: formattedData.settings.couponExpiryDays,
-            }),
-          }
-        );
-
-        if (!statsResponse.ok) {
-          const statsError = await statsResponse.json();
-          console.error("Statistics error:", statsError);
-          throw new Error(
-            statsError.error || "Failed to initialize statistics"
-          );
         }
 
         // Generate embed script for new projects
@@ -509,7 +480,7 @@ export default function OnboardingClient({ user }) {
       await navigator.clipboard.writeText(newInviteLink);
       toast("success", "Invite link copied to clipboard!", {
         title: "Copied",
-        duration: 5000,
+        duration: 4000,
       });
     } catch (error) {
       console.error("Error generating invite:", error);
@@ -858,7 +829,7 @@ export default function OnboardingClient({ user }) {
                   </div>
 
                   <p className="text-[var(--components-main-color)] text-sm mb-4">
-                    Prevent the game from showing when visitors come from
+                    Prevent the game from showing for visitors coming from
                     specific websites.
                   </p>
 
@@ -867,8 +838,8 @@ export default function OnboardingClient({ user }) {
                       <div className="flex-1">
                         <label className="text-[var(--contrast-color)] font-medium">
                           {formData.excludedReferrersMode === "exclude"
-                            ? "Block game for listed referrers"
-                            : "Show game only for listed referrers"}
+                            ? "Don't show the game for people coming from this websites: "
+                            : "Show the game only for people coming from this websites: "}
                         </label>
                       </div>
                       <button
@@ -1091,43 +1062,24 @@ export default function OnboardingClient({ user }) {
 
                     <div className="space-y-3">
                       <label className="block text-sm font-medium text-[var(--contrast-color)]">
-                        Expires In (Days)
+                        Coupon Code:
                       </label>
                       <input
-                        type="number"
+                        type="text"
                         required
-                        min="1"
-                        value={formData.couponExpiryDays || ""}
+                        placeholder="e.g. ESCAPE50"
+                        value={formData.couponCode || ""}
                         onChange={(e) =>
                           setFormData({
                             ...formData,
-                            couponExpiryDays: e.target.value,
+                            couponCode: e.target.value
+                              .replace(/[^A-Z0-9_-]/gi, "")
+                              .toUpperCase(),
                           })
                         }
-                        className="bg-[var(--modal-secondary-bg)] border border-[var(--modal-border)] text-[var(--contrast-color)] px-4 py-3 rounded-lg w-full focus:outline-none focus:ring-2 focus:ring-green-500 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [-moz-appearance:textfield] disabled:cursor-not-allowed"
+                        className="bg-[var(--modal-secondary-bg)] border border-[var(--modal-border)] text-[var(--contrast-color)] px-4 py-3 rounded-lg w-full uppercase focus:outline-none focus:ring-2 focus:ring-green-500 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [-moz-appearance:textfield] disabled:cursor-not-allowed"
                       />
                     </div>
-                  </div>
-
-                  <div className="space-y-1 mt-6 text-center">
-                    <label className="block text-sm font-medium text-[var(--contrast-color)]">
-                      Coupon Code:
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. ESCAPE50"
-                      value={formData.couponCode || ""}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          couponCode: e.target.value
-                            .replace(/\s/g, "")
-                            .toUpperCase(),
-                        })
-                      }
-                      className="bg-[var(--modal-secondary-bg)] border border-[var(--modal-border)] text-[var(--contrast-color)] px-4 py-3 rounded-lg w-full uppercase focus:outline-none focus:ring-2 focus:ring-green-500 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none [-moz-appearance:textfield] disabled:cursor-not-allowed"
-                    />
                   </div>
                 </div>
 
@@ -1197,11 +1149,8 @@ export default function OnboardingClient({ user }) {
                         </div>
                         <div>
                           <h3 className="text-lg font-semibold text-white">
-                            Your Embed Script
+                            Your Game Script
                           </h3>
-                          <p className="text-slate-400 text-sm">
-                            Add this to your website's &lt;head&gt; section
-                          </p>
                         </div>
                       </div>
                     </div>
@@ -1391,7 +1340,7 @@ export default function OnboardingClient({ user }) {
                             Invite New Member
                           </h3>
                           <p className="text-sm text-[var(--components-main-color)]">
-                            Invite links expire 24 hours after they are created.
+                            Invite links expire 7 days after they are created.
                           </p>
                         </div>
                       </div>
@@ -1455,7 +1404,7 @@ export default function OnboardingClient({ user }) {
                                   );
                                   toast("success", "Invite link copied!", {
                                     title: "Copied",
-                                    duration: 5000,
+                                    duration: 4000,
                                   });
                                 }}
                                 className="group flex items-center space-x-1.5 text-sm text-[var(--copy-text)] hover:text-[var(--copy-text-hover)] bg-[var(--copy-bg)] px-3 py-1.5 rounded-lg transition-all duration-200 border border-blue-500/20 hover:border-blue-500/40 cursor-pointer"

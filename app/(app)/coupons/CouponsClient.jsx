@@ -314,14 +314,6 @@ export default function CouponsClient({ project }) {
     }
   };
 
-  // Handle search on Enter key
-  const handleSearch = (e) => {
-    if (e.key === "Enter") {
-      setCurrentPage(1); // Reset to first page when searching
-      fetchCoupons(1, searchQuery);
-    }
-  };
-
   // Handle page input key press
   const handlePageInputKeyPress = (e) => {
     if (e.key === "Enter") {
@@ -448,7 +440,7 @@ export default function CouponsClient({ project }) {
         return;
       }
 
-      // ✅ Show valid coupon message
+      // Show valid coupon message
       setVerifyResult({
         valid: true,
         message: `Valid coupon for ${coupon.discountValue}${
@@ -457,7 +449,7 @@ export default function CouponsClient({ project }) {
         coupon,
       });
 
-      // ✅ If checkbox is checked, mark this coupon as used
+      // If checkbox is checked, mark this coupon as used
       if (markAsUsed) {
         try {
           const response = await fetch(`/api/coupons/${coupon.id}/use`, {
@@ -470,7 +462,7 @@ export default function CouponsClient({ project }) {
             throw new Error("Failed to mark coupon as used");
           }
 
-          // ✅ Update only this coupon in local state so UI updates instantly
+          // Update only this coupon in local state so UI updates instantly
           setCoupons((prev) =>
             prev.map((c) =>
               c.id === coupon.id

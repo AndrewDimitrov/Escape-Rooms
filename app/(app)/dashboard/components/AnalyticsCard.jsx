@@ -13,7 +13,6 @@ import {
 
 export default function AnalyticsCard({
   title = "Events Summary",
-  data,
   period,
   isLoading,
   stats,
@@ -45,9 +44,6 @@ export default function AnalyticsCard({
 
   // Fill chart data for current and previous periods
   const { chartData, previousPeriodTotals } = useMemo(() => {
-    if (!stats?.dailyStats?.length)
-      return { chartData: [], previousPeriodTotals: null };
-
     // Get today's date in the project timezone as a string
     const todayInTimezone = getTodaysDateStringInTimezone(timezone);
 
@@ -356,151 +352,149 @@ export default function AnalyticsCard({
       </div>
 
       {/* Chart with multiple lines and axes */}
-      {chartData && chartData.length > 0 && (
-        <div className="mt-6 h-64 relative">
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart
-              data={chartData}
-              margin={{ top: 20, right: 30, left: 0, bottom: 20 }}
-            >
-              <defs>
-                {/* Page Views gradient (gray) */}
-                <linearGradient id="colorPageViews" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#9CA3AF" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="#9CA3AF" stopOpacity={0.05} />
-                </linearGradient>
-                {/* Game Views gradient (blue) */}
-                <linearGradient id="colorGameViews" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.4} />
-                  <stop offset="95%" stopColor="#3B82F6" stopOpacity={0.1} />
-                </linearGradient>
-              </defs>
+      <div className="mt-6 h-64 relative">
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart
+            data={chartData}
+            margin={{ top: 20, right: 30, left: 0, bottom: 20 }}
+          >
+            <defs>
+              {/* Page Views gradient (gray) */}
+              <linearGradient id="colorPageViews" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#9CA3AF" stopOpacity={0.3} />
+                <stop offset="95%" stopColor="#9CA3AF" stopOpacity={0.05} />
+              </linearGradient>
+              {/* Game Views gradient (blue) */}
+              <linearGradient id="colorGameViews" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.4} />
+                <stop offset="95%" stopColor="#3B82F6" stopOpacity={0.1} />
+              </linearGradient>
+            </defs>
 
-              <CartesianGrid
-                stroke="#374151"
-                strokeDasharray="1 1"
-                horizontal={true}
-                vertical={false}
-                opacity={0.5}
-              />
+            <CartesianGrid
+              stroke="#374151"
+              strokeDasharray="1 1"
+              horizontal={true}
+              vertical={false}
+              opacity={0.5}
+            />
 
-              <XAxis
-                dataKey="date"
-                tickFormatter={formatDate}
-                stroke="#6b7280"
-                className="max-sm:hidden"
-                fontSize={11}
-                axisLine={false}
-                tickLine={false}
-                dy={10}
-                interval={
-                  periodDays === 7
-                    ? 0
-                    : periodDays === 30
-                    ? 3 // Shows ~8 dates
-                    : 29 // Shows ~13 dates
-                }
-              />
+            <XAxis
+              dataKey="date"
+              tickFormatter={formatDate}
+              stroke="#6b7280"
+              className="max-sm:hidden"
+              fontSize={11}
+              axisLine={false}
+              tickLine={false}
+              dy={10}
+              interval={
+                periodDays === 7
+                  ? 0
+                  : periodDays === 30
+                  ? 3 // Shows ~8 dates
+                  : 29 // Shows ~13 dates
+              }
+            />
 
-              <YAxis
-                ticks={yMilestones}
-                stroke="#6b7280"
-                fontSize={11}
-                tickFormatter={formatValue}
-                axisLine={false}
-                tickLine={false}
-                width={50}
-                domain={[0, Math.max(...yMilestones)]}
-              />
+            <YAxis
+              ticks={yMilestones}
+              stroke="#6b7280"
+              fontSize={11}
+              tickFormatter={formatValue}
+              axisLine={false}
+              tickLine={false}
+              width={50}
+              domain={[0, Math.max(...yMilestones)]}
+            />
 
-              {/* Game Views - Blue area */}
-              <Area
-                type="linear"
-                dataKey="gameViews"
-                stroke="#3B82F6"
-                fill="url(#colorGameViews)"
-                strokeWidth={2}
-                dot={false}
-              />
+            {/* Game Views - Blue area */}
+            <Area
+              type="linear"
+              dataKey="gameViews"
+              stroke="#3B82F6"
+              fill="url(#colorGameViews)"
+              strokeWidth={2}
+              dot={false}
+            />
 
-              {/* Page Views - Gray area */}
-              <Area
-                type="linear"
-                dataKey="pageViews"
-                stroke="#9CA3AF"
-                fill="url(#colorPageViews)"
-                strokeWidth={2}
-                dot={false}
-                activeDot={{
-                  r: 4,
-                  stroke: "#9CA3AF",
-                  strokeWidth: 2,
-                  fill:
-                    getComputedStyle(document.documentElement).getPropertyValue(
-                      "--primary-bg"
-                    ) || "#ffffff",
-                  style: { outline: "none" },
-                }}
-              />
+            {/* Page Views - Gray area */}
+            <Area
+              type="linear"
+              dataKey="pageViews"
+              stroke="#9CA3AF"
+              fill="url(#colorPageViews)"
+              strokeWidth={2}
+              dot={false}
+              activeDot={{
+                r: 4,
+                stroke: "#9CA3AF",
+                strokeWidth: 2,
+                fill:
+                  getComputedStyle(document.documentElement).getPropertyValue(
+                    "--primary-bg"
+                  ) || "#ffffff",
+                style: { outline: "none" },
+              }}
+            />
 
-              <Tooltip
-                content={({ active, payload, label }) => {
-                  if (!active || !payload?.length) return null;
-                  const data = payload[0].payload;
+            <Tooltip
+              content={({ active, payload, label }) => {
+                if (!active || !payload?.length) return null;
+                const data = payload[0].payload;
 
-                  // Format the label date properly - just show the actual date
-                  const displayDate = new Date(label).toLocaleDateString(
-                    "en-US",
-                    {
-                      month: "short",
-                      day: "numeric",
-                      year: periodDays === 365 ? "numeric" : undefined,
-                      timeZone: timezone,
-                    }
-                  );
+                // Format the label date properly - just show the actual date
+                const displayDate = new Date(label).toLocaleDateString(
+                  "en-US",
+                  {
+                    month: "short",
+                    day: "numeric",
+                    year: periodDays === 365 ? "numeric" : undefined,
+                    timeZone: timezone,
+                  }
+                );
 
-                  return (
-                    <div className="bg-[var(--coupon-modal-bg)] border border-[#374151] rounded-lg p-4 max-[375px]:p-2 shadow-xl min-w-[140px]">
-                      <p className="text-sm text-[var(--color-dashboard-component))] font-medium mb-3">
-                        {displayDate}
-                      </p>
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between gap-8">
-                          <div className="flex items-center gap-2">
-                            <div className="w-2 h-2 rounded-full bg-[var(--secondary-text)]"></div>
-                            <span className="text-xs text-[var(--components-main-color)]">
-                              Page Views
-                            </span>
-                          </div>
-                          <span className="text-sm text-[var(--contrast-color)] font-medium">
-                            {formatValue(data.pageViews)}
+                return (
+                  <div className="bg-[var(--coupon-modal-bg)] border border-[#374151] rounded-lg p-4 max-[375px]:p-2 shadow-xl min-w-[140px]">
+                    <p className="text-sm text-[var(--color-dashboard-component))] font-medium mb-3">
+                      {displayDate}
+                    </p>
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-8">
+                        <div className="flex items-center gap-2">
+                          <div className="w-2 h-2 rounded-full bg-[var(--secondary-text)]"></div>
+                          <span className="text-xs text-[var(--components-main-color)]">
+                            Page Views
                           </span>
                         </div>
-                        <div className="flex items-center justify-between gap-8">
-                          <div className="flex items-center gap-2">
-                            <div className="w-2 h-2 rounded-full bg-blue-500"></div>
-                            <span className="text-xs text-[var(--components-main-color)]">
-                              Game Views
-                            </span>
-                          </div>
-                          <span className="text-sm text-[var(--contrast-color)] font-medium">
-                            {formatValue(data.gameViews)}
+                        <span className="text-sm text-[var(--contrast-color)] font-medium">
+                          {formatValue(data.pageViews)}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-8">
+                        <div className="flex items-center gap-2">
+                          <div className="w-2 h-2 rounded-full bg-blue-500"></div>
+                          <span className="text-xs text-[var(--components-main-color)]">
+                            Game Views
                           </span>
                         </div>
+                        <span className="text-sm text-[var(--contrast-color)] font-medium">
+                          {formatValue(data.gameViews)}
+                        </span>
                       </div>
                     </div>
-                  );
-                }}
-                cursor={{
-                  stroke: "#6b7280",
-                  strokeWidth: 1,
-                  strokeDasharray: "2 2",
-                }}
-              />
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
-      )}
+                  </div>
+                );
+              }}
+              cursor={{
+                stroke: "#6b7280",
+                strokeWidth: 1,
+                strokeDasharray: "2 2",
+              }}
+            />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
     </div>
   );
 }
