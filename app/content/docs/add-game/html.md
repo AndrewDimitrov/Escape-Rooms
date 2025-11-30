@@ -79,7 +79,7 @@ export default function Home() {
 
       {/* Your Game Script */}
       <script src="http://localhost:3000/api/embed/YOUR_SCRIPT_ID" defer></script>
-    <div>
+    </div>
   );
 }
 ```
