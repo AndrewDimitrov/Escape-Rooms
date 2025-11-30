@@ -95,7 +95,7 @@ export async function GET(request, { params }) {
         let dataSent = false;
         let currentBackground = 2;
         let gameActive = false; // Game timer active
-        let timeRemaining = 55000; // 55 seconds
+        let timeRemaining = 90; // 1min. 30sec.
         let timerPaused = false;
         let gameTimer = null;
         let timerExpired = false;
@@ -737,7 +737,6 @@ export async function GET(request, { params }) {
             left: 50%;
             transform: translate(-50%, -50%);
             background: rgba(255, 255, 255, 0.95); /* Subtle background */
-            backdrop-filter: blur(8px); /* Lighter blur effect */
             padding: 20px 24px;
             border-radius: 16px;
             text-align: center;
@@ -1137,6 +1136,46 @@ export async function GET(request, { params }) {
             display: none !important;
           }
 
+          #escape-game-container .books {
+            position: absolute;
+            width: 160px;
+            height: 54px;
+            top: 50%;
+            left: 50%;
+            transform: translate(calc(-50% + 167px), calc(-50% + 215px));
+            cursor: pointer;
+          }
+
+          #escape-game-container .cabinet {
+            position: absolute;
+            width: 512px;
+            height: 120px;
+            top: 50%;
+            left: 50%;
+            transform: translate(calc(-50% - 90px), calc(-50% + 178px));
+            cursor: pointer;
+          }
+
+          #escape-game-container .upperCabinet {
+            position: absolute;
+            width: 244px;
+            height: 130px;
+            top: 50%;
+            left: 50%;
+            transform: translate(calc(-50% - 219px), calc(-50% - 82px));
+            cursor: pointer;
+          }
+
+          #escape-game-container .brokenTimer {
+            position: absolute;
+            width: 73px;
+            height: 43px;
+            top: 50%;
+            left: 50%;
+            transform: translate(calc(-50% - 287px), calc(-50% + 87px));
+            cursor: pointer;
+          }
+
           #escape-game-container .hint-message {
             position: absolute;
             top: 26px;
@@ -1278,10 +1317,6 @@ export async function GET(request, { params }) {
 
             #escape-game-container .skip-intro {
               font-size: 16px;
-            }
-
-            #escape-game-container .safe-code {
-              translate(calc(-50% - 119px), calc(-50% - 95px));
             }
           }
 
@@ -1429,6 +1464,22 @@ export async function GET(request, { params }) {
               font-size: 29px;
             }
 
+            #escape-game-container .books {
+                transform: translate(calc(-50% + 168px), calc(-50% + 199px));
+            }
+
+            #escape-game-container .brokenTimer {
+              transform: translate(calc(-50% - 287px), calc(-50% + 71px));
+            }
+
+            #escape-game-container .cabinet {
+              transform: translate(calc(-50% - 90px), calc(-50% + 161px));
+            }
+
+            #escape-game-container .upperCabinet {
+              transform: translate(calc(-50% - 219px), calc(-50% - 99px));
+            }
+
             #escape-game-container .hint-message {
               padding: 8px 14px;
               font-size: 16px;
@@ -1558,6 +1609,30 @@ export async function GET(request, { params }) {
               transform: translate(calc(-50% + 74px), calc(-50% + -7px));
             }
 
+            #escape-game-container .books {
+              width: 130px;
+              height: 42px;
+              transform: translate(calc(-50% + 134px), calc(-50% + 159px));
+            }
+
+            #escape-game-container .brokenTimer {
+              transform: translate(calc(-50% - 230px), calc(-50% + 56px));
+              width: 58px;
+              height: 34px;
+            }
+
+            #escape-game-container .cabinet {
+              width: 406px;
+              height: 96px;
+              transform: translate(calc(-50% - 73px), calc(-50% + 128px));
+            }
+
+            #escape-game-container .upperCabinet {
+              width: 198px;
+              height: 102px;
+              transform: translate(calc(-50% - 176px), calc(-50% - 80px));
+            }
+
             #escape-game-container .key-image-wrapper {
               width: 20px;
               height: 20px;
@@ -1631,6 +1706,12 @@ export async function GET(request, { params }) {
           const specialSpot = document.querySelector('.special-spot');
           const returnSpotFridge = document.querySelector('.return-spot-fridge');
           
+          // New elements
+          const books = document.querySelector('.books');
+          const upperCabinet = document.querySelector('.upperCabinet');
+          const cabinet = document.querySelector('.cabinet');
+          const brokenTimer = document.querySelector('.brokenTimer');
+          
           if (secretArea) {
             secretArea.style.display = currentBackground === 3 ? 'block' : 'none';
           }
@@ -1650,6 +1731,23 @@ export async function GET(request, { params }) {
 
           if (returnSpotFridge) {
             returnSpotFridge.style.display = currentBackground === 5 ? 'flex' : 'none';
+          }
+          
+          // Show/hide new elements based on background
+          if (books) {
+            books.style.display = currentBackground === 1 ? 'block' : 'none';
+          }
+          
+          if (upperCabinet) {
+            upperCabinet.style.display = currentBackground === 2 ? 'block' : 'none';
+          }
+          
+          if (cabinet) {
+            cabinet.style.display = currentBackground === 2 ? 'block' : 'none';
+          }
+          
+          if (brokenTimer) {
+            brokenTimer.style.display = currentBackground === 3 ? 'block' : 'none';
           }
           
           // Never show key image since it's auto-collected
@@ -1827,7 +1925,7 @@ export async function GET(request, { params }) {
             <div class="background-layer" id="background-5"></div>
           
             <div class="game-header">
-              <div class="game-timer" id="game-timer">0:55</div>
+              <div class="game-timer" id="game-timer">1:30</div>
                 <button class="close-button" aria-label="Close">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -1854,7 +1952,7 @@ export async function GET(request, { params }) {
             <div class="intro-message" id="intro-message">
               <h3>You're locked in the house!</h3>
               <div class="discount-info">
-                Escape within <span class="escape-timer">0:55</span> seconds
+                Escape within <span class="escape-timer">1:30</span> min
                 <p> to unlock
                   <span style="font-weight: 700; color: #16A34A; font-size: 1.1em; position: relative; display: inline-block; padding-bottom: 4px;">
                   \${discountValue}\${discountType === "fixed" ? "$" : "%"}
@@ -1967,6 +2065,13 @@ export async function GET(request, { params }) {
                   <div class="grid-cell" data-cell="✓">✓</div>
                 </div>
 
+                <div class="books" style="display: none;"></div>
+                
+                <div class="upperCabinet" style="display: none;"></div>
+                <div class="cabinet" style="display: none;"></div>
+                
+                <div class="brokenTimer" style="display: none;"></div>
+                
                 <div class="key-image-wrapper">
                   <div class="key-image" style="display: none;"></div>
                 </div>
@@ -2588,6 +2693,12 @@ export async function GET(request, { params }) {
           const navRight = gameContainer.querySelector('.nav-right');
           const keyImage = document.querySelector('.key-image');
           const returnSpotFridge = document.querySelector('.return-spot-fridge');
+          
+          // New elements
+          const books = document.querySelector('.books');
+          const upperCabinet = document.querySelector('.upperCabinet');
+          const cabinet = document.querySelector('.cabinet');
+          const brokenTimer = document.querySelector('.brokenTimer');
 
           // Grid interaction state
           let gridSequence = [];
@@ -2647,6 +2758,84 @@ export async function GET(request, { params }) {
             messageOverlay.classList.add('hidden');
 
             timerPaused = false;
+          };
+
+          // Add this helper function at the beginning of initializeGame()
+          function showHint(text) {
+            // Remove any existing hint message first
+            const existingHint = document.querySelector('.hint-message');
+            if (existingHint) {
+              existingHint.remove();
+            }
+            
+            // Create and show hint message
+            const hintMessage = document.createElement('div');
+            hintMessage.classList.add('hint-message');
+            
+            hintMessage.innerHTML = \`
+              <div class="hint-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 7C9.23858 7 7 9.23858 7 12C7 13.3613 7.54402 14.5955 8.42651 15.4972C8.77025 15.8484 9.05281 16.2663 9.14923 16.7482L9.67833 19.3924C9.86537 20.3272 10.6862 21 11.6395 21H12.3605C13.3138 21 14.1346 20.3272 14.3217 19.3924L14.8508 16.7482C14.9472 16.2663 15.2297 15.8484 15.5735 15.4972C16.456 14.5955 17 13.3613 17 12C17 9.23858 14.7614 7 12 7Z" stroke="currentColor" stroke-width="2"></path>
+                  <path d="M12 4V3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                  <path d="M18 6L19 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                  <path d="M20 12H21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                  <path d="M4 12H3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                  <path d="M5 5L6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                  <path d="M10 17H14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+              </div>
+              <span class="hint-text">\${text}</span>
+            \`;
+            
+            document.getElementById('escape-game').appendChild(hintMessage);
+            
+            // Update positions for mobile if needed
+            const container = document.getElementById('escape-game-container');
+            if (container._updateUIPositions) {
+              container._updateUIPositions();
+            }
+            
+            // Auto-remove hint after 3 seconds
+            setTimeout(() => {
+              if (hintMessage.parentNode) {
+                hintMessage.classList.add('hint-fade-out');
+                setTimeout(() => hintMessage.remove(), 300);
+              }
+            }, 3000);
+          }
+
+          // Then add simple click listeners for each element:
+
+          // Books click listener
+          books.onclick = (e) => {
+            e.stopPropagation();
+            if (!gameActive) return;
+            hasInteracted = true;
+            showHint('No time for reading');
+          };
+
+          // Upper Cabinets click listener
+          upperCabinet.onclick = (e) => {
+            e.stopPropagation();
+            if (!gameActive) return;
+            hasInteracted = true;
+            showHint('Nothing useful up there');
+          };
+
+          // Cabinets click listener
+          cabinet.onclick = (e) => {
+            e.stopPropagation();
+            if (!gameActive) return;
+            hasInteracted = true;
+            showHint("No clues here");
+          };
+
+          // Broken Timer click listener
+          brokenTimer.onclick = (e) => {
+            e.stopPropagation();
+            if (!gameActive) return;
+            hasInteracted = true;
+            showHint("The clock isn’t working");
           };
 
           // Handle Leave button

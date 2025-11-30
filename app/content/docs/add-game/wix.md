@@ -4,25 +4,29 @@ slug: "add-game/wix"
 path: ["Add Game", "Wix"]
 ---
 
-# Add Script to Wix
+# Add Your Script to Wix
 
-Follow these steps to add your game script to a Wix website.
+Follow these steps to add your game script to a Wix website.  
+This is the recommended and safest method for adding third-party scripts in Wix.
+<br>
+<info>Wix only allows adding scripts through the <b>Custom Code</b> feature (available on Premium plans). This is the correct method for installing third-party scripts.</info>
 
-## Steps
+## Steps:
 
-1. Log in to your Wix account
-2. Open your website editor
-3. Go to **Settings** in the left sidebar
-4. Click **Custom Code** under Advanced Settings
-5. Click **+ Add Custom Code**
-6. Paste your script in the code box
-7. Give it a name (e.g., "Game Script")
-8. Choose **Place Code in: Body - end**
-9. Set "Load code on: All Pages"
-10. Click **Apply**
-11. Save and publish your website
+1. Log in to your <b>Wix</b> account.
+2. Open your website <b>Dashboard</b>.
+3. In the left sidebar, scroll down and click <b>Settings</b>.
+4. Scroll down to "<b>Development & integrations</b>" and click <b>Custom Code</b>.
+5. Click <b>+ Add Custom Code</b>.
+6. Paste your script into the "<b>Paste the code snippet here</b>" box. (Your script is inside the <link>http://localhost:3000/onboarding|onboarding</link>)
+7. In the name field, enter something like <b>Game Script</b>.
+8. Under "<b>Add Code to Pages</b>", select "<b>Choose specific pages</b>" and select your landing page.
 
-<info>The script will load at the bottom of every page on your site.</info>
+<info><b>Your landing page</b> is the first page visitors see when they open your website - usually your main URL (e.g., <i>your-website.com</i>).</info>
+
+9. Under "<b>Place Code in:</b>" choose <b>Head</b>.
+10. Click <b>Apply</b>.
+11. After adding the code, make sure it is <b>enabled</b>.
 
 ---
 

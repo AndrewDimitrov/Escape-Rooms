@@ -7,7 +7,7 @@ export function HostingProviderGrid({ children, onNavigate }) {
     const iconMap = {
       wordpress: "🔷",
       wix: "⚡",
-      squarespace: "⬛",
+      Squarespace: "⬛",
       shopify: "🛍️",
       webflow: "🌊",
       html: "📄",

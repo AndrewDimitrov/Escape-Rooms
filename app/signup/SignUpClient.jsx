@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import { signIn } from "next-auth/react";
 import { useSearchParams } from "next/navigation";
 import { Mail, Loader2 } from "lucide-react";
 
-export default function SignUp() {
+function SignUpForm() {
   const [email, setEmail] = useState("");
   const [domainValid, setDomainValid] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
@@ -154,10 +154,7 @@ export default function SignUp() {
         <div className="mt-1 text-center">
           <p className="text-xs text-[var(--secondary-text)]">
             By signing up, you agree to our&nbsp;
-            <a
-              href="/tos"
-              className="text-blue-500 hover:underline"
-            >
+            <a href="/tos" className="text-blue-500 hover:underline">
               Terms of Service
             </a>
             .
@@ -165,5 +162,19 @@ export default function SignUp() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function SignUp() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-[var(--primary-bg)]">
+          <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
+        </div>
+      }
+    >
+      <SignUpForm />
+    </Suspense>
   );
 }

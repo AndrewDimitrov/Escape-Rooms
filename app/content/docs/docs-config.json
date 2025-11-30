@@ -16,6 +16,10 @@
         {
           "title": "Bookeo",
           "slug": "integrations/bookeo"
+        },
+        {
+          "title": "Offthecouch",
+          "slug": "integrations/Offthecouch"
         }
       ]
     },
@@ -33,12 +37,12 @@
           "slug": "add-game/wix"
         },
         {
-          "title": "HTML/Static Sites",
-          "slug": "add-game/html"
+          "title": "Squarespace",
+          "slug": "add-game/Squarespace"
         },
         {
-          "title": "React/Next.js/Vue",
-          "slug": "add-game/react"
+          "title": "HTML & Custom Websites",
+          "slug": "add-game/html"
         }
       ]
     },

@@ -8,7 +8,7 @@ path: ["Integrations", "Resova"]
 
 # Resova Integration
 
-To allow visitors who complete your game to redeem a discount, you must first create a discount code inside Resova.
+To let visitors redeem a discount after completing your game, you have to create a promo code in Resova.
 
 ## 1. Open Resova
 

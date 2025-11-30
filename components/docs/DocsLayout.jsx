@@ -5,58 +5,20 @@ import { useRouter } from "next/navigation";
 import DocsSidebar from "./DocsSidebar";
 import DocsContent from "./DocsContent";
 import { ChevronRight } from "lucide-react";
+import { useSidebar } from "./SidebarContext";
 
 export default function DocsLayout({ currentSlug, doc, navigationTree }) {
   const router = useRouter();
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-  const [openCategories, setOpenCategories] = useState({ Integrations: true });
+  const { openCategories, toggleCategory } = useSidebar();
 
-  const toggleCategory = (category) => {
-    setOpenCategories((prev) => ({
-      ...prev,
-      [category]: !prev[category],
-    }));
-  };
-
-  const handleNavigate = (slugOrTitle) => {
-    console.log("Navigate called with:", slugOrTitle);
-
+  const handleNavigate = (slug) => {
     // Close mobile sidebar
     if (typeof window !== "undefined" && window.innerWidth < 1024) {
       setIsSidebarOpen(false);
     }
 
-    // If it's a slug, navigate directly
-    if (
-      slugOrTitle.includes("/") ||
-      slugOrTitle === "getting-started" ||
-      slugOrTitle === "integrations" ||
-      slugOrTitle === "add-game" ||
-      slugOrTitle === "troubleshooting"
-    ) {
-      console.log("Navigating to:", `/docs/${slugOrTitle}`);
-      router.push(`/docs/${slugOrTitle}`);
-      return;
-    }
-
-    // If it's a title from breadcrumb, find the slug
-    const findSlugByTitle = (title) => {
-      for (const item of navigationTree) {
-        if (item.title === title) return item.slug;
-        if (item.children) {
-          for (const child of item.children) {
-            if (child.title === title) return child.slug;
-          }
-        }
-      }
-      return null;
-    };
-
-    const slug = findSlugByTitle(slugOrTitle);
-    console.log("Found slug:", slug);
-    if (slug) {
-      router.push(`/docs/${slug}`);
-    }
+    router.push(`/docs/${slug}`);
   };
 
   return (

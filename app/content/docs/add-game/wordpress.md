@@ -4,46 +4,51 @@ slug: "add-game/wordpress"
 path: ["Add Game", "WordPress"]
 ---
 
-# Add Script to WordPress
+# Add Your Script to WordPress
 
-There are multiple ways to add your game script to a WordPress website.  
-Below are the <b>two easiest methods</b>, starting with the recommended one.
+Follow these steps to add your game script to a WordPress website.  
+This is the easiest and safest way to add custom code in WordPress.
 
 ## Recommended Method: Using a Plugin (Easiest & Safest)
 
 1. Log in to your WordPress dashboard.
-2. In the left menu, go to <b>Plugins → Add New</b>.
+2. In the left menu, go to <b>Plugins → Add Plugin</b>.
 3. Search for "<b>WPCode</b>".
-4. Install “<b>WPCode – Insert Headers and Footers + Custom Code Snippets</b>”.
+4. Install "<b>WPCode – Insert Headers and Footers + Custom Code Snippets</b>".
 5. Activate the plugin.
-6. In the left menu, go to <b>Code Snippets → Header & Footer</b>.
-7. Scroll down to the <b>Footer</b> box.
-8. Paste your script into the <b>Footer</b> box.
-9. Click "<b>Save Changes</b>" at the top.
+6. In the left menu, go to <b>Code Snippets → + Add Snippet</b>.
+7. Search for and choose "<b>Add Your Custom Code (New Snippet)</b>".
+8. When prompted with “Select the code type for your snippet:”
 
-This method is the easiest for most users and avoids editing theme files.
+- Choose <b>HTML Snippet</b>
 
-## Alternative Method: Editing the Footer File (Advanced)
+9. <b>In the code box, paste your script.</b> (You can find your script inside the <link>http://localhost:3000/onboarding|onboarding</link>)
 
-<warning>Be careful when editing theme files - a small mistake here can break your website. If you're unsure, use the plugin method above.</warning>
+10. Give your snippet a name, e.g. <b>Game Script</b>.
+11. Under "<b>Insertion</b>", set:
 
-1. Log in to your WordPress dashboard.
-2. In the left menu, go to <b>Tools → Theme File Editor</b>.
+- Insert Method → <b>Auto Insert</b>
+- Location → <b>Site Wide Header</b>
 
-- If you don't see it under Tools, check <b>Appearance → Theme File Editor</b>.
+12. Scroll down to "<b>Smart Conditional Logic</b>"
 
-3. On the right side, find and select <b>footer.php</b>.
-4. Scroll to the very bottom of the file.
-5. Find a line that looks like this (almost at the end):
+- Enable Logic
+- Conditions → <b>Show</b>
+- Click "<b>+ Add new group</b>"
+- <i>By default it may show “Is logged-in” — click it to change it</i>
+- Select <b>Where (Page)</b> → <b>Type of page</b>
+- Set: <b>Type of page</b> → <b>Is</b> → <b>Homepage</b>
 
-```html
-</body>
-```
+13. At the top click <b>Save Snippet</b> and make sure to <b>Activate the snippet</b>.
 
-6. Paste your script <b>right above that line</b>.
-7. Click <b>Update File</b> to save your changes.
+14. <b>(Important)</b> Make sure your WordPress homepage is correctly set:
 
-After adding the script, your game should now appear on your website.
+- Go to <b>Settings → Reading</b>
+- Under "<b>Your homepage displays</b>", select "<b>A static page</b>
+- Choose the page you want to use as your <b>Homepage</b>
+- This ensures your game loads on the correct page.
+
+---
 
 <br>
 <b>Next:</b> <link>http://localhost:3000/troubleshooting|Troubleshooting</link>

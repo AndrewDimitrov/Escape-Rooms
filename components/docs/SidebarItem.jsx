@@ -20,6 +20,8 @@ export const SidebarItem = ({
   const handleClick = (e) => {
     e.preventDefault();
     e.stopPropagation();
+
+    // Always navigate
     onNavigate(item.slug);
   };
 

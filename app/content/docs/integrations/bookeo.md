@@ -8,7 +8,7 @@ path: ["Integrations", "Bookeo"]
 
 # Bookeo Integration
 
-To allow visitors who complete your game to redeem a discount, you must first create a promotion code inside Bookeo.
+To let visitors redeem a discount after completing your game, you have to create a promo code in Bookeo.
 
 ## 1. Open Bookeo
 

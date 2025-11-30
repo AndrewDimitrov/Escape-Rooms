@@ -92,7 +92,7 @@
 
   --secondary-bg-hero: #f9fafb;
   --landingHeroComponent: #2d2d2d;
-  --docsText: #464950;
+  --docsText: #3c4152;
   --docsInfoBg: #eff6ff;
 }
 
@@ -178,7 +178,7 @@
 
   --secondary-bg-hero: rgb(30, 41, 57);
   --landingHeroComponent: #e5e5e5;
-  --docsText: #b5b5b5;
+  --docsText: #bfbfbf;
   --docsInfoBg: #0070ff3b;
 }
 
@@ -259,6 +259,10 @@ html.loading * {
   height: 95%;
   pointer-events: none;
   z-index: 0;
+}
+
+.token {
+  background: none !important;
 }
 
 [data-theme="dark"] .landingPageDots::before {
