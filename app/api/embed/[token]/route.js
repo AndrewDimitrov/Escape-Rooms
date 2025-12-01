@@ -3,15 +3,55 @@ import connectMongo from "@/lib/mongoose";
 import Project from "@/models/Project";
 
 export async function GET(request, { params }) {
+  const ERROR_CODES = {
+    DB_001: {
+      code: "DB_001",
+      message: "Failed to connect to MongoDB",
+      severity: "CRITICAL",
+    },
+    DB_002: { code: "DB_002", message: "Project not found", severity: "ERROR" },
+    NET_001: {
+      code: "NET_001",
+      message: "Failed to verify setup",
+      severity: "WARNING",
+    },
+    NET_002: {
+      code: "NET_002",
+      message: "Failed to track statistics",
+      severity: "WARNING",
+    },
+    NET_003: {
+      code: "NET_003",
+      message: "Failed to generate coupon",
+      severity: "ERROR",
+    },
+    IMG_001: {
+      code: "IMG_001",
+      message: "Failed to preload images",
+      severity: "WARNING",
+    },
+  };
+
+  const logError = (code, info = {}, err = null) => {
+    const error = ERROR_CODES[code];
+    console.error(`[${error.severity}] ${code}: ${error.message}`, info, err);
+  };
+
   try {
     const { token } = await params;
 
     // Connect to MongoDB
-    await connectMongo();
+    try {
+      await connectMongo();
+    } catch (dbError) {
+      logError("DB_001", { token }, dbError);
+      return new Response("Service unavailable", { status: 503 });
+    }
 
     // Find project by embedToken
     const project = await Project.findOne({ embedToken: token });
     if (!project) {
+      logError("DB_002", { token });
       return new NextResponse("Project not found", { status: 404 });
     }
 
@@ -30,10 +70,13 @@ export async function GET(request, { params }) {
         if (response.ok) {
           project.setupVerified = true;
         } else {
-          console.error("Failed to verify project setup:", response.statusText);
+          logError("NET_001", {
+            status: response.statusText,
+            projectId: project._id.toString(),
+          });
         }
       } catch (verifyError) {
-        console.error("Error during verification:", verifyError);
+        logError("NET_001", { projectId: project._id.toString() }, verifyError);
       }
     }
 
@@ -71,7 +114,14 @@ export async function GET(request, { params }) {
               preloadedImages[bg.id] = img;
               resolve(bg.id);
             };
-            img.onerror = () => reject(bg.id);
+            img.onerror = () => {
+              console.error('[IMG_001] Image failed to load:', { 
+                imageId: bg.id, 
+                url: bg.url,
+                timestamp: new Date().toISOString()
+              });
+              reject(bg.id);
+            };
           }));
 
           return Promise.all(promises);
@@ -188,8 +238,12 @@ export async function GET(request, { params }) {
 
             return response.json();
           } catch (error) {
-            console.error('Error tracking event:', error);
-          }
+            console.error('[NET_002] Failed to track statistics:', { 
+              eventType, 
+              projectId, 
+              error: error.message, 
+              timestamp: new Date().toISOString() 
+            });          }
         }
 
         // Batch track statistics function
@@ -210,7 +264,11 @@ export async function GET(request, { params }) {
             body: JSON.stringify(payload),
             keepalive: true,
           }).catch((error) => {
-            console.error('Error sending batched data:', error);
+            console.error('[NET_002] Error sending batched data:', {
+              projectId,
+              error: error.message,
+              timestamp: new Date().toISOString()
+            });
           });
         }
 
@@ -223,7 +281,7 @@ export async function GET(request, { params }) {
 
         // Update timer display
         function updateTimerDisplay() {
-          const timerElement = document.getElementById('game-timer');
+          const timerElement = shadow.getElementById('game-timer');
           if (timerElement) {
             timerElement.textContent = formatTime(timeRemaining);
             if (timeRemaining <= 15) {
@@ -263,7 +321,7 @@ export async function GET(request, { params }) {
           const timeUpMessage = document.createElement('div');
           timeUpMessage.classList.add('time-up-message');
 
-          const timeMessageOverlay = document.querySelector('.message-overlay');
+          const timeMessageOverlay = shadow.querySelector('.message-overlay');
           timeMessageOverlay.classList.remove('hidden');
 
           timeUpMessage.innerHTML = \`
@@ -281,11 +339,11 @@ export async function GET(request, { params }) {
             </div>
           \`;
 
-          document.getElementById('escape-game').appendChild(timeUpMessage);
+          shadow.getElementById('escape-game').appendChild(timeUpMessage);
 
-          document.getElementById('go-back').onclick = () => {
-            gameContainer = document.getElementById('escape-game-container');
-            overlay = document.getElementById('escape-game-overlay');
+          shadow.getElementById('go-back').onclick = () => {
+            gameContainer = shadow.getElementById('escape-game-container');
+            overlay = shadow.getElementById('escape-game-overlay');
 
             gameContainer.style.display = 'none';
             overlay.style.display = 'none';
@@ -1679,14 +1737,14 @@ export async function GET(request, { params }) {
 
         function updateBackground() {
           // Hide all background layers
-          const allBackgrounds = document.querySelectorAll('.background-layer');
+          const allBackgrounds = shadow.querySelectorAll('.background-layer');
           allBackgrounds.forEach(bg => bg.classList.remove('active'));
-          const keyImage = document.querySelector('.key-image');
-          const secretArea = document.querySelector('.secret-area');
+          const keyImage = shadow.querySelector('.key-image');
+          const secretArea = shadow.querySelector('.secret-area');
           
           // Show the appropriate background
           if (currentBackground === 3 && background3Completed) {
-            document.getElementById('background-3-completed').classList.add('active');
+            shadow.getElementById('background-3-completed').classList.add('active');
             secretArea.classList.add('hidden');
             
             // Automatically collect the key to inventory when game is finished
@@ -1694,23 +1752,23 @@ export async function GET(request, { params }) {
               autoCollectKey();
             }
           } else {
-            document.getElementById(\`background-\${currentBackground}\`).classList.add('active');
+            shadow.getElementById(\`background-\${currentBackground}\`).classList.add('active');
           }
           
           // Show/hide elements based on current background
-          const secretAreaFridge = document.querySelector('.secret-area-fridge');
-          const backgroundGrid = document.querySelector('.background-grid');
-          const safeCode = document.querySelector('.safe-code');
-          const returnSpot = document.querySelector('.return-spot');
-          const navButtons = document.querySelectorAll('.navigation-arrows');
-          const specialSpot = document.querySelector('.special-spot');
-          const returnSpotFridge = document.querySelector('.return-spot-fridge');
+          const secretAreaFridge = shadow.querySelector('.secret-area-fridge');
+          const backgroundGrid = shadow.querySelector('.background-grid');
+          const safeCode = shadow.querySelector('.safe-code');
+          const returnSpot = shadow.querySelector('.return-spot');
+          const navButtons = shadow.querySelectorAll('.navigation-arrows');
+          const specialSpot = shadow.querySelector('.special-spot');
+          const returnSpotFridge = shadow.querySelector('.return-spot-fridge');
           
           // New elements
-          const books = document.querySelector('.books');
-          const upperCabinet = document.querySelector('.upperCabinet');
-          const cabinet = document.querySelector('.cabinet');
-          const brokenTimer = document.querySelector('.brokenTimer');
+          const books = shadow.querySelector('.books');
+          const upperCabinet = shadow.querySelector('.upperCabinet');
+          const cabinet = shadow.querySelector('.cabinet');
+          const brokenTimer = shadow.querySelector('.brokenTimer');
           
           if (secretArea) {
             secretArea.style.display = currentBackground === 3 ? 'block' : 'none';
@@ -1770,7 +1828,7 @@ export async function GET(request, { params }) {
           });
 
           if (currentBackground === 4 || currentBackground === 5) {
-            const hintMessage = document.querySelector('.hint-message');
+            const hintMessage = shadow.querySelector('.hint-message');
             if (hintMessage) {
               hintMessage.remove();
             }
@@ -1810,9 +1868,9 @@ export async function GET(request, { params }) {
           startGameTimer();
           
           // Remove intro message
-          const introMessage = document.getElementById('intro-message');
-          const instructionsMessage = document.getElementById('instructions-message');
-          const introMessageOverlay = document.querySelector('.message-overlay')
+          const introMessage = shadow.getElementById('intro-message');
+          const instructionsMessage = shadow.getElementById('instructions-message');
+          const introMessageOverlay = shadow.querySelector('.message-overlay')
 
           if (introMessage) {
             introMessage.remove();
@@ -1824,7 +1882,7 @@ export async function GET(request, { params }) {
           enableHorizontalScroll();
 
           if (window.innerWidth < 600) {
-            const scrollHint = document.querySelector('.scroll-hint-overlay');
+            const scrollHint = shadow.querySelector('.scroll-hint-overlay');
             if (scrollHint) {
               // Show the scroll hint
               scrollHint.style.display = 'flex';
@@ -1841,7 +1899,7 @@ export async function GET(request, { params }) {
                 }, 300);
                 document.removeEventListener('click', removeHint);
                 document.removeEventListener('touchstart', removeHint);
-                const container = document.getElementById('escape-game-container');
+                const container = shadow.getElementById('escape-game-container');
                 if (container) {
                   container.removeEventListener('scroll', removeHint);
                 }
@@ -1851,7 +1909,7 @@ export async function GET(request, { params }) {
               setTimeout(() => {
                 document.addEventListener('click', removeHint);
                 document.addEventListener('touchstart', removeHint);
-                const container = document.getElementById('escape-game-container');
+                const container = shadow.getElementById('escape-game-container');
                 if (container) {
                   container.addEventListener('scroll', removeHint);
                 }
@@ -1860,7 +1918,7 @@ export async function GET(request, { params }) {
           }
           
           // Enable navigation arrows
-          const navButtons = document.querySelectorAll('.navigation-arrows');
+          const navButtons = shadow.querySelectorAll('.navigation-arrows');
           navButtons.forEach(btn => {
             btn.style.opacity = '1';
             btn.style.pointerEvents = 'auto';
@@ -2086,7 +2144,7 @@ export async function GET(request, { params }) {
 
         function disableHorizontalScroll() {
           if(window.innerWidth < 600) {
-            const container = document.getElementById('escape-game-container');
+            const container = shadow.getElementById('escape-game-container');
             
             // Save current scroll position
             lockedScrollPosition = container.scrollLeft;
@@ -2110,7 +2168,7 @@ export async function GET(request, { params }) {
 
         function enableHorizontalScroll() {
           if(window.innerWidth < 600) {
-            const container = document.getElementById('escape-game-container');
+            const container = shadow.getElementById('escape-game-container');
             
             // Re-enable scrolling
             container.style.overflow = 'scroll';
@@ -2128,7 +2186,7 @@ export async function GET(request, { params }) {
         }
 
         function initGameScaler(containerId, baseWidth = 750, baseHeight = 750) {
-          const container = document.getElementById(containerId);
+          const container = shadow.getElementById(containerId);
           if (!container) return;
           
           function updateScale() {
@@ -2483,46 +2541,60 @@ export async function GET(request, { params }) {
         }
 
         let scrollY = 0;
+        let scrollBlockerElement = null;
         function disableScroll() {
-          // Save current scroll position
           scrollY = window.scrollY;
 
-          // Add listeners
+          // Create invisible overlay to block scroll events
+          scrollBlockerElement = document.createElement('div');
+          scrollBlockerElement.id = 'escape-game-scroll-blocker';
+          scrollBlockerElement.style.cssText = \`
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 99998;
+            pointer-events: none;
+            background: transparent;
+          \`;
+          document.body.appendChild(scrollBlockerElement);
+
+          // Add event listeners
           window.addEventListener('wheel', preventScroll, { passive: false });
           window.addEventListener('touchmove', preventScroll, { passive: false });
           window.addEventListener('keydown', preventScrollKeys, { passive: false });
 
-          // Lock body
-          document.body.style.position = 'fixed';
-          document.body.style.top = \`-\${scrollY}px\`;
-          document.body.style.left = '0';
-          document.body.style.right = '0';
-          document.body.style.width = '100%';
+          // Lock scroll position using window scroll handler
+          window.addEventListener('scroll', lockScrollPosition);
+        }
+
+        function lockScrollPosition() {
+          window.scrollTo(0, scrollY);
         }
 
         function enableScroll() {
-          // Remove listeners
-          window.removeEventListener('wheel', preventScroll, { passive: false });
-          window.removeEventListener('touchmove', preventScroll, { passive: false });
-          window.removeEventListener('keydown', preventScrollKeys, { passive: false });
+          // Remove scroll lock
+          window.removeEventListener('scroll', lockScrollPosition);
+          
+          // Remove event listeners
+          window.removeEventListener('wheel', preventScroll);
+          window.removeEventListener('touchmove', preventScroll);
+          window.removeEventListener('keydown', preventScrollKeys);
 
-          // Restore body
-          document.body.style.position = '';
-          document.body.style.top = '';
-          document.body.style.left = '';
-          document.body.style.right = '';
-          document.body.style.width = '';
-
-          // Restore scroll position
-          window.scrollTo(0, scrollY);
+          // Remove blocker element
+          if (scrollBlockerElement && scrollBlockerElement.parentNode) {
+            scrollBlockerElement.parentNode.removeChild(scrollBlockerElement);
+            scrollBlockerElement = null;
+          }
         }
 
         // Show game function
         function showGame() {
           if (gameStarted) return;
           
-          document.getElementById('escape-game-container').style.visibility = 'visible';
-          document.getElementById('escape-game-container').style.pointerEvents = 'auto';
+          shadow.getElementById('escape-game-container').style.visibility = 'visible';
+          shadow.getElementById('escape-game-container').style.pointerEvents = 'auto';
           gameStarted = true;
           gameStartTime = Date.now();
           trackingData.gameView = true;
@@ -2544,8 +2616,8 @@ export async function GET(request, { params }) {
         }
 
         function showEscapeInstructions() {        
-          const introMessage = document.getElementById('intro-message');
-          const instructionsMessage = document.getElementById('instructions-message');
+          const introMessage = shadow.getElementById('intro-message');
+          const instructionsMessage = shadow.getElementById('instructions-message');
           
           // Fade out current message
           introMessage.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
@@ -2567,12 +2639,12 @@ export async function GET(request, { params }) {
         function initializeGameAfterPreload() {
           // Set background images using the preloaded image elements
           // This approach uses the already loaded images from cache
-          const bg1 = document.getElementById('background-1');
-          const bg2 = document.getElementById('background-2');
-          const bg3 = document.getElementById('background-3');
-          const bg3Completed = document.getElementById('background-3-completed');
-          const bg4 = document.getElementById('background-4');
-          const bg5 = document.getElementById('background-5');
+          const bg1 = shadow.getElementById('background-1');
+          const bg2 = shadow.getElementById('background-2');
+          const bg3 = shadow.getElementById('background-3');
+          const bg3Completed = shadow.getElementById('background-3-completed');
+          const bg4 = shadow.getElementById('background-4');
+          const bg5 = shadow.getElementById('background-5');
           
           // Append the preloaded images directly as background
           bg1.appendChild(preloadedImages.background1.cloneNode());
@@ -2596,7 +2668,7 @@ export async function GET(request, { params }) {
             }
           });
 
-          const keyImageDiv = document.querySelector('.key-image');
+          const keyImageDiv = shadow.querySelector('.key-image');
           if (keyImageDiv && preloadedImages.key) {
             const keyImg = preloadedImages.key.cloneNode();
             keyImg.classList.add('key-image', 'key-shown');
@@ -2605,8 +2677,8 @@ export async function GET(request, { params }) {
             keyImageDiv.parentNode.replaceChild(keyImg, keyImageDiv);
           }
 
-          const leftArrowButton = document.querySelector('.nav-left');
-          const rightArrowButton = document.querySelector('.nav-right');
+          const leftArrowButton = shadow.querySelector('.nav-left');
+          const rightArrowButton = shadow.querySelector('.nav-right');
 
           if (leftArrowButton && rightArrowButton && preloadedImages.arrow) {
             // Create the arrow image and clone the preloaded image
@@ -2633,8 +2705,16 @@ export async function GET(request, { params }) {
         }
 
         // Initialize game
-        document.body.appendChild(overlay);
-        document.body.appendChild(container);
+        const shadowHost = document.createElement('div');
+        shadowHost.id = 'escape-game-shadow-host';
+        document.body.appendChild(shadowHost);
+        
+        const shadow = shadowHost.attachShadow({ mode: 'open' });
+        
+        // Append to shadow DOM instead of document
+        shadow.appendChild(style);
+        shadow.appendChild(overlay);
+        shadow.appendChild(container);
 
         // Usage in your game code:
         // Call this after creating and appending your container to the DOM
@@ -2680,25 +2760,25 @@ export async function GET(request, { params }) {
 
         // Add event listeners
         function initializeGame() {
-          const gameContainer = document.getElementById('escape-game-container');
-          const overlay = document.getElementById('escape-game-overlay');
+          const gameContainer = shadow.getElementById('escape-game-container');
+          const overlay = shadow.getElementById('escape-game-overlay');
           const closeButton = gameContainer.querySelector('.close-button');
-          const slots = document.querySelectorAll('.inventory-slot');
-          const specialSpot = document.querySelector('.special-spot');
-          const secretArea = document.querySelector('.secret-area');
-          const secretAreaFridge = document.querySelector('.secret-area-fridge');
-          const returnSpot = document.querySelector('.return-spot');
-          const gridCells = document.querySelectorAll('.grid-cell');
+          const slots = shadow.querySelectorAll('.inventory-slot');
+          const specialSpot = shadow.querySelector('.special-spot');
+          const secretArea = shadow.querySelector('.secret-area');
+          const secretAreaFridge = shadow.querySelector('.secret-area-fridge');
+          const returnSpot = shadow.querySelector('.return-spot');
+          const gridCells = shadow.querySelectorAll('.grid-cell');
           const navLeft = gameContainer.querySelector('.nav-left');
           const navRight = gameContainer.querySelector('.nav-right');
-          const keyImage = document.querySelector('.key-image');
-          const returnSpotFridge = document.querySelector('.return-spot-fridge');
+          const keyImage = shadow.querySelector('.key-image');
+          const returnSpotFridge = shadow.querySelector('.return-spot-fridge');
           
           // New elements
-          const books = document.querySelector('.books');
-          const upperCabinet = document.querySelector('.upperCabinet');
-          const cabinet = document.querySelector('.cabinet');
-          const brokenTimer = document.querySelector('.brokenTimer');
+          const books = shadow.querySelector('.books');
+          const upperCabinet = shadow.querySelector('.upperCabinet');
+          const cabinet = shadow.querySelector('.cabinet');
+          const brokenTimer = shadow.querySelector('.brokenTimer');
 
           // Grid interaction state
           let gridSequence = [];
@@ -2706,8 +2786,8 @@ export async function GET(request, { params }) {
           closeButton.onclick = () => {
             // Show confirmation dialog if game has started but not completed
             if (gameActive && !gameCompleted) {
-              const leaveConfirmation = document.getElementById('leave-confirmation');
-              const messageOverlay = document.querySelector('.message-overlay');
+              const leaveConfirmation = shadow.getElementById('leave-confirmation');
+              const messageOverlay = shadow.querySelector('.message-overlay');
               
               timerPaused = true;
 
@@ -2750,9 +2830,9 @@ export async function GET(request, { params }) {
             navigateBackground('right');
           };
 
-          document.getElementById('stay-button').onclick = () => {
-            const leaveConfirmation = document.getElementById('leave-confirmation');
-            const messageOverlay = document.querySelector('.message-overlay');
+          shadow.getElementById('stay-button').onclick = () => {
+            const leaveConfirmation = shadow.getElementById('leave-confirmation');
+            const messageOverlay = shadow.querySelector('.message-overlay');
             
             leaveConfirmation.classList.add('hidden');
             messageOverlay.classList.add('hidden');
@@ -2763,7 +2843,7 @@ export async function GET(request, { params }) {
           // Add this helper function at the beginning of initializeGame()
           function showHint(text) {
             // Remove any existing hint message first
-            const existingHint = document.querySelector('.hint-message');
+            const existingHint = shadow.querySelector('.hint-message');
             if (existingHint) {
               existingHint.remove();
             }
@@ -2787,10 +2867,10 @@ export async function GET(request, { params }) {
               <span class="hint-text">\${text}</span>
             \`;
             
-            document.getElementById('escape-game').appendChild(hintMessage);
+            shadow.getElementById('escape-game').appendChild(hintMessage);
             
             // Update positions for mobile if needed
-            const container = document.getElementById('escape-game-container');
+            const container = shadow.getElementById('escape-game-container');
             if (container._updateUIPositions) {
               container._updateUIPositions();
             }
@@ -2839,9 +2919,9 @@ export async function GET(request, { params }) {
           };
 
           // Handle Leave button
-          document.getElementById('leave-button').onclick = () => {
-            const leaveConfirmation = document.getElementById('leave-confirmation');
-            const messageOverlay = document.querySelector('.message-overlay');
+          shadow.getElementById('leave-button').onclick = () => {
+            const leaveConfirmation = shadow.getElementById('leave-confirmation');
+            const messageOverlay = shadow.querySelector('.message-overlay');
             
             leaveConfirmation.classList.add('hidden');
             messageOverlay.classList.add('hidden');
@@ -2913,7 +2993,7 @@ export async function GET(request, { params }) {
               hasInteracted = true;
               const cellValue = cell.getAttribute('data-cell');
 
-              const safeCodeContainer = document.querySelector('.safe-code');
+              const safeCodeContainer = shadow.querySelector('.safe-code');
               
               if (cellValue === 'X') {
                 gridSequence.pop();
@@ -3011,15 +3091,15 @@ export async function GET(request, { params }) {
               }
 
               // Show success overlay immediately (preloaded HTML)
-              const successOverlay = document.getElementById('success-overlay');
+              const successOverlay = shadow.getElementById('success-overlay');
               successOverlay.style.display = 'flex';
 
               disableHorizontalScroll();
 
               // Setup back button handler
-              document.getElementById('go-back-success').onclick = () => {
-                const gameContainer = document.getElementById('escape-game-container');
-                const overlay = document.getElementById('escape-game-overlay');
+              shadow.getElementById('go-back-success').onclick = () => {
+                const gameContainer = shadow.getElementById('escape-game-container');
+                const overlay = shadow.getElementById('escape-game-overlay');
 
                 gameContainer.style.display = 'none';
                 overlay.style.display = 'none';
@@ -3043,12 +3123,12 @@ export async function GET(request, { params }) {
 
               let codeGenerated = false;
 
-              document.getElementById('code-container').onclick = async (e) => {
+              shadow.getElementById('code-container').onclick = async (e) => {
                 e.stopPropagation();
                 if (codeGenerated) return;
                 
-                const codeContainer = document.getElementById('code-container');
-                const arrowPrompt = document.querySelector('.arrow-prompt');
+                const codeContainer = shadow.getElementById('code-container');
+                const arrowPrompt = shadow.querySelector('.arrow-prompt');
                 
                 // Disable clicking immediately
                 codeGenerated = true;
@@ -3092,8 +3172,8 @@ export async function GET(request, { params }) {
                     });
 
                     // Show discount value
-                    const discountInfoDisplay = document.getElementById('discount-info-display');
-                    const discountValueDisplay = document.getElementById('discount-value-display');
+                    const discountInfoDisplay = shadow.getElementById('discount-info-display');
+                    const discountValueDisplay = shadow.getElementById('discount-value-display');
                     discountValueDisplay.textContent = \`\${data.coupon.discountValue}\${data.coupon.discountType === "fixed" ? "$" : "%"}\`;
                     discountInfoDisplay.style.display = 'block';
 
@@ -3146,10 +3226,10 @@ export async function GET(request, { params }) {
                           </div>
                         \`;
 
-                        const copyButton = document.getElementById('copy-button');
-                        const clipboardIcon = document.getElementById('clipboard-icon');
-                        const copiedIcon = document.getElementById('copied-icon');
-                        const codeText = document.getElementById('code-text');
+                        const copyButton = shadow.getElementById('copy-button');
+                        const clipboardIcon = shadow.getElementById('clipboard-icon');
+                        const copiedIcon = shadow.getElementById('copied-icon');
+                        const codeText = shadow.getElementById('code-text');
 
                         copyButton.addEventListener('click', async () => {
                           try {
@@ -3172,11 +3252,15 @@ export async function GET(request, { params }) {
                     }, 100);
                   }
                 } catch (error) {
-                  console.error('Error completing game:', error);
+                  console.error('[NET_003] Failed to generate coupon:', { 
+                    projectId, 
+                    error: error.message, 
+                    timestamp: new Date().toISOString() 
+                  });
                   clearInterval(generatingInterval);
                   codeContainer.innerHTML = \`
                     <span class="error-text">
-                      Error generating code. Please try again.
+                      Error generating code.
                     </span>
                   \`;
                   codeGenerated = false;
@@ -3191,7 +3275,7 @@ export async function GET(request, { params }) {
               };
             } else {
               // Remove any existing hint message first
-              const existingHint = document.querySelector('.hint-message');
+              const existingHint = shadow.querySelector('.hint-message');
               if (existingHint) {
                 existingHint.remove();
               }
@@ -3223,9 +3307,9 @@ export async function GET(request, { params }) {
                 <span class="hint-text">\${hintText}</span>
               \`;
 
-              document.getElementById('escape-game').appendChild(hintMessage);
+              shadow.getElementById('escape-game').appendChild(hintMessage);
 
-              const container = document.getElementById('escape-game-container');
+              const container = shadow.getElementById('escape-game-container');
               if (container._updateUIPositions) {
                 container._updateUIPositions();
               }
@@ -3244,7 +3328,7 @@ export async function GET(request, { params }) {
         function autoCollectKey() {
           if (!gameActive || keyCollected) return;
 
-          const slots = document.querySelectorAll('.inventory-slot');
+          const slots = shadow.querySelectorAll('.inventory-slot');
           hasInteracted = true;
 
           // Find the first empty slot
@@ -3273,7 +3357,7 @@ export async function GET(request, { params }) {
             keyTaken = true;
             collectedItems.push('key');
 
-            const existingHint = document.querySelector('.hint-message');
+            const existingHint = shadow.querySelector('.hint-message');
             if (existingHint) {
               existingHint.remove();
             }
@@ -3296,10 +3380,10 @@ export async function GET(request, { params }) {
               <span class="hint-text">Key added to inventory!</span>
             \`;
             
-            document.getElementById('escape-game').appendChild(hintMessage);
+            shadow.getElementById('escape-game').appendChild(hintMessage);
             
             // Update positions for mobile if needed
-            const container = document.getElementById('escape-game-container');
+            const container = shadow.getElementById('escape-game-container');
             if (container._updateUIPositions) {
               container._updateUIPositions();
             }
@@ -3315,7 +3399,7 @@ export async function GET(request, { params }) {
 
         // Setup all trigger methods
         function setupTriggers() {
-          const container = document.getElementById('escape-game-container');
+          const container = shadow.getElementById('escape-game-container');
           
           // Hide BOTH initially
           container.style.visibility = 'hidden';
