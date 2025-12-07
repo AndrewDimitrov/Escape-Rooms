@@ -119,10 +119,78 @@ export default function StatCard({
         });
       }
 
+      const validDailyAverages = filled
+        .map((day) => day.value)
+        .filter((v) => v > 0);
+
+      const currentPeriodAvg =
+        validDailyAverages.length > 0
+          ? Math.round(
+              validDailyAverages.reduce((sum, v) => sum + v, 0) /
+                validDailyAverages.length
+            )
+          : 0;
+
+      // Calculate previous period average
+      const previousFilled = [];
+      for (let i = periodDays * 2 - 1; i >= periodDays; i--) {
+        const date = new Date(todayInTimezone);
+        date.setDate(date.getDate() - i);
+        const dateStr = date.toISOString().split("T")[0];
+
+        const stat = stats.dailyStats.find((s) => {
+          const statDate = new Date(s.date).toISOString().split("T")[0];
+          return statDate === dateStr;
+        });
+
+        const validTimesForDay = [];
+        if (
+          stat &&
+          stat.dailyAdditionalTimeSpent &&
+          Array.isArray(stat.dailyAdditionalTimeSpent)
+        ) {
+          stat.dailyAdditionalTimeSpent.forEach((time) => {
+            if (time >= 0 && time <= 900) {
+              validTimesForDay.push(time);
+            }
+          });
+        }
+
+        const dailyAvgSeconds =
+          validTimesForDay.length > 0
+            ? Math.round(
+                validTimesForDay.reduce((sum, t) => sum + t, 0) /
+                  validTimesForDay.length
+              )
+            : 0;
+
+        previousFilled.push({
+          date: dateStr,
+          value: dailyAvgSeconds,
+        });
+      }
+
+      const previousValidAverages = previousFilled
+        .map((day) => day.value)
+        .filter((v) => v > 0);
+
+      const previousPeriodAvg =
+        previousValidAverages.length > 0
+          ? Math.round(
+              previousValidAverages.reduce((sum, v) => sum + v, 0) /
+                previousValidAverages.length
+            )
+          : 0;
+
+      const growthPercentage = calculateGrowthPercentage(
+        currentPeriodAvg,
+        previousPeriodAvg
+      );
+
       return {
         chartData: filled,
-        calculatedTotal: value, // Use the value passed from parent (already calculated correctly)
-        calculatedChange: change, // Use the change passed from parent
+        calculatedTotal: currentPeriodAvg,
+        calculatedChange: growthPercentage,
       };
     }
 
@@ -168,10 +236,54 @@ export default function StatCard({
         });
       }
 
+      const validDays = filled.filter((day) => day.value > 0);
+      const currentPeriodAvg =
+        validDays.length > 0
+          ? Math.round(
+              validDays.reduce((sum, day) => sum + day.value, 0) /
+                validDays.length
+            )
+          : 0;
+
+      // Calculate previous period average bounce rate
+      const previousFilled = [];
+      for (let i = periodDays * 2 - 1; i >= periodDays; i--) {
+        const date = new Date(todayInTimezone);
+        date.setDate(date.getDate() - i);
+        const dateStr = date.toISOString().split("T")[0];
+
+        const stat = statsMap.get(dateStr);
+        let dailyBounceRate = 0;
+        if (stat?.gameViews > 0) {
+          dailyBounceRate = Math.round(
+            ((stat.noInteraction || 0) / stat.gameViews) * 100
+          );
+        }
+
+        previousFilled.push({
+          date: dateStr,
+          value: dailyBounceRate,
+        });
+      }
+
+      const previousValidDays = previousFilled.filter((day) => day.value > 0);
+      const previousPeriodAvg =
+        previousValidDays.length > 0
+          ? Math.round(
+              previousValidDays.reduce((sum, day) => sum + day.value, 0) /
+                previousValidDays.length
+            )
+          : 0;
+
+      const growthPercentage = calculateGrowthPercentage(
+        currentPeriodAvg,
+        previousPeriodAvg
+      );
+
       return {
         chartData: filled,
-        calculatedTotal: value, // Use passed value
-        calculatedChange: change, // Use passed change
+        calculatedTotal: currentPeriodAvg,
+        calculatedChange: growthPercentage,
       };
     }
 
