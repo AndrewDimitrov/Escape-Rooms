@@ -9,19 +9,18 @@ export async function GET(request, { params }) {
       message: "Failed to connect to MongoDB",
       severity: "CRITICAL",
     },
-    DB_002: { code: "DB_002", message: "Project not found", severity: "ERROR" },
+    DB_002: {
+      code: "DB_002",
+      message: "Project not found",
+      severity: "ERROR",
+    },
     NET_001: {
       code: "NET_001",
-      message: "Failed to verify setup",
+      message: "Failed to track statistics",
       severity: "WARNING",
     },
     NET_002: {
       code: "NET_002",
-      message: "Failed to track statistics",
-      severity: "WARNING",
-    },
-    NET_003: {
-      code: "NET_003",
       message: "Failed to generate coupon",
       severity: "ERROR",
     },
@@ -70,13 +69,10 @@ export async function GET(request, { params }) {
         if (response.ok) {
           project.setupVerified = true;
         } else {
-          logError("NET_001", {
-            status: response.statusText,
-            projectId: project._id.toString(),
-          });
+          console.error("Failed to verify project setup:", response.statusText);
         }
       } catch (verifyError) {
-        logError("NET_001", { projectId: project._id.toString() }, verifyError);
+        console.error("Error during verification:", verifyError);
       }
     }
 
@@ -238,12 +234,13 @@ export async function GET(request, { params }) {
 
             return response.json();
           } catch (error) {
-            console.error('[NET_002] Failed to track statistics:', { 
+            console.error('[NET_001] Failed to track statistics:', { 
               eventType, 
               projectId, 
               error: error.message, 
               timestamp: new Date().toISOString() 
-            });          }
+            });          
+          }
         }
 
         // Batch track statistics function
@@ -264,7 +261,7 @@ export async function GET(request, { params }) {
             body: JSON.stringify(payload),
             keepalive: true,
           }).catch((error) => {
-            console.error('[NET_002] Error sending batched data:', {
+            console.error('[NET_001] Error sending batched data:', {
               projectId,
               error: error.message,
               timestamp: new Date().toISOString()
@@ -3252,7 +3249,7 @@ export async function GET(request, { params }) {
                     }, 100);
                   }
                 } catch (error) {
-                  console.error('[NET_003] Failed to generate coupon:', { 
+                  console.error('[NET_002] Failed to generate coupon:', { 
                     projectId, 
                     error: error.message, 
                     timestamp: new Date().toISOString() 
