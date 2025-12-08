@@ -6,7 +6,7 @@ import Project from "@/models/Project";
 
 export const metadata = {
   title: "Settings",
-  description: "Change your settings",
+  description: "Customize your preferences and manage account settings.",
 };
 
 export default async function Settings() {

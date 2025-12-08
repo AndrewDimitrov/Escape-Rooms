@@ -421,7 +421,7 @@ const HeroSection = () => {
           <span className="inline sm:inline-block">Visitors into</span>
         </span>
         <br />
-        <span className="inline-block relative -rotate-1 bg-[var(--landingHeroComponent)] px-2">
+        <span className="inline-block relative -rotate-[0.8deg] bg-[var(--landingHeroComponent)] px-2">
           <span className="relative z-10 text-[var(--primary-bg)]">
             Escape Room Players
           </span>

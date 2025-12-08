@@ -4,7 +4,7 @@ slug: "troubleshooting"
 path: ["Troubleshooting"]
 ---
 
-<warning>If you’re unsure what an error means or something still doesn’t work, <link>http://localhost:3000#support|contact support</link> - we can diagnose the issue for you.</warning>
+<warning>If you’re unsure what an error means or something still doesn’t work, <link>#support|contact support</link> - we can diagnose the issue for you.</warning>
 
 # Troubleshooting
 
@@ -48,7 +48,7 @@ The game script tried to access your project data, but the server couldn’t con
 
 <b>How to fix:</b>
 ✔ Wait 10–20 seconds and refresh your website.  
-✔ If this appears repeatedly, <link>contact support</link> - <b>this error is on our side, not yours</b>.
+✔ If this appears repeatedly, <link>#support|contact support</link> - <b>this error is on our side, not yours</b>.
 
 ---
 
@@ -66,13 +66,13 @@ Your embed script contains a token (ID) that does not match any active project.
 
 <b>How to check:</b>
 
-1. Go to <b><link>http://localhost:3000/onboarding|onboarding</link></b>.
-2. Verify that the script on your website exactly matches the script shown in your <link>http://localhost:3000/onboarding|onboarding</link>.
+1. Go to <b><link>/onboarding|onboarding</link></b>.
+2. Verify that the script on your website exactly matches the script shown in your <link>/onboarding|onboarding</link>.
 
 <b>How to fix:</b>
-✔ Re-copy the script from the <link>http://localhost:3000/onboarding|onboarding</link> page and paste it again.
+✔ Re-copy the script from the <link>/onboarding|onboarding</link> page and paste it again.
 
-- If you need help adding it, see the <link>http://localhost:3000/docs/add-game|Add Game</link> guide.
+- If you need help adding it, see the <link>/docs/add-game|Add Game</link> guide.
 
 ---
 
@@ -95,7 +95,7 @@ The game ran correctly, but statistics could not be saved.
 <b>How to fix:</b>
 ✔ Check your internet connection.  
 ✔ Refresh and try again.  
-✔ If this keeps happening, notify <link>http://localhost:3000#support|support</link> (this is usually a server-side issue).
+✔ If this keeps happening, notify <link>#support|support</link> (this is usually a server-side issue).
 
 ---
 
@@ -114,7 +114,7 @@ A visitor finished the game, but the system couldn’t generate a reward coupon.
 <b>How to fix:</b>
 ✔ Refresh the page and try again.
 
-- If this issue continues, <link>http://localhost:3000#support|contact support</link> - we'll fix it for you.
+- If this issue continues, <link>#support|contact support</link> - we'll fix it for you.
 
 ---
 
@@ -138,7 +138,7 @@ But users may briefly see placeholders instead of the images.
 <b>How to fix:</b>
 ✔ Refresh the page  
 ✔ Try opening your website in a different browser  
-✔ If all images consistently fail to load, <link>http://localhost:3000#support|contact support</link>
+✔ If all images consistently fail to load, <link>#support|contact support</link>
 
 ---
 
@@ -146,6 +146,6 @@ But users may briefly see placeholders instead of the images.
 
 ## Still Having Issues?
 
-If you can’t resolve an issue or something doesn’t work right, message us directly: <b><link>http://localhost:3000#support|Contact Support</link></b>
+If you can’t resolve an issue or something doesn’t work right, message us directly: <b><link>#support|Contact Support</link></b>
 
 We’ll check your setup and fix it for you - usually in a few minutes.

@@ -297,12 +297,14 @@ export default function OnboardingClient({ user }) {
 
   const validateUrl = (url) => {
     let cleanUrl = url.replace(/^(https?:\/\/)/, "");
-    if (
-      cleanUrl.startsWith("localhost") ||
-      cleanUrl.startsWith("127.0.0.1") ||
-      /^(\d{1,3}\.){3}\d{1,3}/.test(cleanUrl)
-    ) {
-      return true;
+    if (process.env.NODE_ENV === "production") {
+      if (
+        cleanUrl.startsWith("localhost") ||
+        cleanUrl.startsWith("127.0.0.1") ||
+        /^(\d{1,3}\.){3}\d{1,3}/.test(cleanUrl)
+      ) {
+        return false;
+      }
     }
     try {
       new URL("https://" + cleanUrl);

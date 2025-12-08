@@ -140,7 +140,7 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
           <div className="flex items-center space-x-2 z-50 filter-[var(--checkmark-filter)]">
             <Image
               src="/logo.webp"
-              alt="Company Logo"
+              alt="GoEscapify Logo"
               width={155}
               height={100}
               className="min-[1600px]:w-[200px] min-[1600px]:h-auto"

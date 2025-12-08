@@ -4,7 +4,7 @@ slug: "add-game/html"
 path: ["Add Game", "HTML & Custom Websites"]
 ---
 
-<info>If you're not sure how to edit your website’s code, it may be easier to ask your website builder or contact <link>http://localhost:3000#support|our support</link> - we can add the script for you.</info>
+<info>If you're not sure how to edit your website’s code, it may be easier to ask your website builder or contact <link>#support|our support</link> - we can add the script for you.</info>
 
 # Add Your Script to HTML, React, Vue & Other Custom Websites
 
@@ -52,7 +52,7 @@ Your <b>landing page</b> is the page visitors see when they first open your webs
 
 ## Step 2: Add the Script to Your Landing Page
 
-You can find your script inside the <link>http://localhost:3000/onboarding|onboarding</link>.
+You can find your script inside the <link>/onboarding|onboarding</link>.
 <br>
 <b>Option A: Your file has a `</body>` tag (HTML files)</b>
 
@@ -60,7 +60,7 @@ Paste your script right <b>above</b> the `</body>` tag at the bottom of the file
 
 ```html
     <!-- Your Game Script -->
-    <script src="http://localhost:3000/api/embed/YOUR_SCRIPT_ID" defer></script>
+    <script src="/api/embed/YOUR_SCRIPT_ID" defer></script>
 </body>
 ```
 
@@ -78,7 +78,7 @@ export default function Home() {
       <Footer />
 
       {/* Your Game Script */}
-      <script src="http://localhost:3000/api/embed/YOUR_SCRIPT_ID" defer></script>
+      <script src="/api/embed/YOUR_SCRIPT_ID" defer></script>
     </div>
   );
 }
@@ -87,4 +87,4 @@ export default function Home() {
 ---
 
 <br>
-<b>Next:</b> <link>http://localhost:3000/troubleshooting|Troubleshooting</link>
+<b>Next:</b> <link>/docs/troubleshooting|Troubleshooting</link>

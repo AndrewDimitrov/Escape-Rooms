@@ -57,7 +57,7 @@ export async function GET(request, { params }) {
     if (!project.setupVerified) {
       try {
         const response = await fetch(
-          `http://localhost:3000/api/projects/activity/${token}`,
+          `${process.env.NEXT_PUBLIC_DOMAIN}/api/projects/activity/${token}`,
           {
             method: "POST",
             headers: {

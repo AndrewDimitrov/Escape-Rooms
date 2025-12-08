@@ -18,7 +18,7 @@ This is the recommended and safest method for adding third-party scripts in Wix.
 3. In the left sidebar, scroll down and click <b>Settings</b>.
 4. Scroll down to "<b>Development & integrations</b>" and click <b>Custom Code</b>.
 5. Click <b>+ Add Custom Code</b>.
-6. Paste your script into the "<b>Paste the code snippet here</b>" box. (Your script is inside the <link>http://localhost:3000/onboarding|onboarding</link>)
+6. Paste your script into the "<b>Paste the code snippet here</b>" box. (Your script is inside the <link>/onboarding|onboarding</link>)
 7. In the name field, enter something like <b>Game Script</b>.
 8. Under "<b>Add Code to Pages</b>", select "<b>Choose specific pages</b>" and select your landing page.
 
@@ -30,4 +30,4 @@ This is the recommended and safest method for adding third-party scripts in Wix.
 
 ---
 
-<b>Next:</b> <link>http://localhost:3000/troubleshooting|Troubleshooting</link>
+<b>Next:</b> <link>/docs/troubleshooting|Troubleshooting</link>

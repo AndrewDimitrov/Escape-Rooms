@@ -26,15 +26,15 @@ This will show you all existing promotions.
 1. On the right side of the screen, click <b>New promotion</b>.
 2. In the <b>General</b> section, enter a name for the promotion.
 3. Under <b>Promotion type</b>, select <b>Single code</b>.
-4. In <b>Code</b>, enter the <b>exact discount code</b> you set during <link>http://localhost:3000/onboarding|onboarding</link>.
+4. In <b>Code</b>, enter the <b>exact discount code</b> you set during <link>/onboarding|onboarding</link>.
 5. Click <b>Check All</b> to allow the coupon on all experiences.
 
 ## 4. Configure the Discount
 
 Inside the <b>Discount</b> section:
 
-- Choose between a set amount or percentage, based on what you selected during <link>http://localhost:3000/onboarding|onboarding</link>.
-- Enter the same discount value you configured during <link>http://localhost:3000/onboarding|onboarding</link>.
+- Choose between a set amount or percentage, based on what you selected during <link>/onboarding|onboarding</link>.
+- Enter the same discount value you configured during <link>/onboarding|onboarding</link>.
 - If using a fixed amount, select <b>"the discount is applied to the total price"</b>.
 
 ## 5. Save Your Promotion
@@ -48,4 +48,4 @@ The code is now ready to be used by anyone on your website after completing your
 ---
 
 <br>
-<b>Next:</b> <link>http://localhost:3000/docs/add-game|Add Game</link>
+<b>Next:</b> <link>/docs/add-game|Add Game</link>

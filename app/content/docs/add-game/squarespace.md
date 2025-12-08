@@ -21,10 +21,10 @@ This is the recommended and safest method for adding third-party scripts in Squa
 4. Hover over the landing page and click on the <b>Settings</b>(gear) icon.
 5. In the left menu, select <b>Advanced</b>.
 6. Under "<b>Page Header Code Injection</b>", paste your script.
-   - (You can find your script inside the <link>http://localhost:3000/onboarding|onboarding</link>)
+   - (You can find your script inside the <link>/onboarding|onboarding</link>)
 7. Click <b>Save</b> at the top left.
 
 ---
 
 <br>
-<b>Next:</b> <link>http://localhost:3000/troubleshooting|Troubleshooting</link>
+<b>Next:</b> <link>/docs/troubleshooting|Troubleshooting</link>

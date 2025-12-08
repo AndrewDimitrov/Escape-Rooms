@@ -56,10 +56,10 @@ export default function PrivacyPolicy() {
           <div className="prose prose-gray max-w-none">
             <div className="text-[var(--components-main-color)] leading-relaxed space-y-6 text-base">
               <p>
-                Your privacy is important to us. It is EscapeBoost's policy to
-                respect your privacy regarding any information we may collect
-                from you across our application, website, and other services we
-                own and operate.
+                Your privacy is important to us. It is{" "}
+                {process.env.NEXT_PUBLIC_WEBSITE_NAME}'s policy to respect your
+                privacy regarding any information we may collect from you across
+                our application, website, and other services we own and operate.
               </p>
 
               <p>

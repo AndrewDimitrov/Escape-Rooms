@@ -115,13 +115,32 @@ export async function PATCH(request, { params }) {
     }
 
     // Validate URL format
-    const urlRegex =
-      /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$|^(https?:\/\/)?(localhost|127\.0\.0\.1|\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})(:\d+)?([\/\w \.-]*)*\/?$/;
-    if (!urlRegex.test(websiteUrl)) {
+    try {
+      // Add protocol if missing
+      const urlToValidate = websiteUrl.startsWith("http")
+        ? websiteUrl
+        : `https://${websiteUrl}`;
+
+      const url = new URL(urlToValidate);
+
+      // Validate protocol
+      if (!["http:", "https:"].includes(url.protocol)) {
+        return NextResponse.json(
+          { error: "URL must use http or https protocol" },
+          { status: 400 }
+        );
+      }
+
+      // Validate hostname exists and has no spaces
+      if (!url.hostname || url.hostname.includes(" ")) {
+        return NextResponse.json(
+          { error: "Invalid URL format" },
+          { status: 400 }
+        );
+      }
+    } catch (error) {
       return NextResponse.json(
-        {
-          error: "Invalid URL format",
-        },
+        { error: "Invalid URL format" },
         { status: 400 }
       );
     }

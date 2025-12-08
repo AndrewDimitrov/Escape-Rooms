@@ -22,7 +22,7 @@ This is the easiest and safest way to add custom code in WordPress.
 
 - Choose <b>HTML Snippet</b>
 
-9. <b>In the code box, paste your script.</b> (You can find your script inside the <link>http://localhost:3000/onboarding|onboarding</link>)
+9. <b>In the code box, paste your script.</b> (You can find your script inside the <link>/onboarding|onboarding</link>)
 
 10. Give your snippet a name, e.g. <b>Game Script</b>.
 11. Under "<b>Insertion</b>", set:
@@ -51,4 +51,4 @@ This is the easiest and safest way to add custom code in WordPress.
 ---
 
 <br>
-<b>Next:</b> <link>http://localhost:3000/troubleshooting|Troubleshooting</link>
+<b>Next:</b> <link>/docs/troubleshooting|Troubleshooting</link>

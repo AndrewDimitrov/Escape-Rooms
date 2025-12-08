@@ -27,16 +27,18 @@ export default function Footer() {
           {/* Brand Section */}
           <motion.div variants={fadeUpVariants}>
             <h3 className="text-white text-xl min-[1700px]:!text-2xl font-semibold mb-2 lg:mb-4">
-              Escape Name Brand
+              GoEscapify
             </h3>
             <p className="text-gray-400 min-[1700px]:!text-lg mb-6">
-              We turn curious players into loyal escape room customers.
+              Increase Your Bookings by Transforming Curiosity into Customers.
             </p>
           </motion.div>
 
           {/* Trading Section */}
           <motion.div variants={fadeUpVariants}>
-            <h4 className="text-white text-lg min-[1700px]:!text-xl font-medium mb-4">Navigation</h4>
+            <h4 className="text-white text-lg min-[1700px]:!text-xl font-medium mb-4">
+              Navigation
+            </h4>
             <ul className="space-y-3">
               <li>
                 <a
@@ -81,7 +83,9 @@ export default function Footer() {
 
           {/* Legal Section */}
           <motion.div variants={fadeUpVariants}>
-            <h4 className="text-white text-lg min-[1700px]:!text-xl font-medium mb-4">Legal</h4>
+            <h4 className="text-white text-lg min-[1700px]:!text-xl font-medium mb-4">
+              Legal
+            </h4>
             <ul className="space-y-3">
               <li>
                 <a
@@ -92,7 +96,10 @@ export default function Footer() {
                 </a>
               </li>
               <li>
-                <a href="/tos" className="hover:text-white min-[1700px]:!text-lg transition-colors">
+                <a
+                  href="/tos"
+                  className="hover:text-white min-[1700px]:!text-lg transition-colors"
+                >
                   Terms of Service
                 </a>
               </li>
@@ -110,7 +117,7 @@ export default function Footer() {
           transition={{ duration: 0.7, delay: 0.4 }}
         >
           <p className="text-gray-500 min-[1700px]:!text-lg">
-            © 2025 Name Company. All rights reserved.
+            ©{new Date().getFullYear()} GoEscapify. All rights reserved.
           </p>
         </motion.div>
       </div>

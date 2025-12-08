@@ -24,10 +24,10 @@ This will open the promo code creation page.
 
 Fill in the fields based on the information from your onboarding:
 
-1. In <b>Promo code</b>, enter the <b>exact discount code</b> you created during <link>http://localhost:3000/onboarding|onboarding</link>.
+1. In <b>Promo code</b>, enter the <b>exact discount code</b> you created during <link>/onboarding|onboarding</link>.
 2. In <b>Description</b>, write anything you want (optional).
-3. Under <b>Redemption Type</b>, choose between a set amount or percentage, depending on what you selected during <link>http://localhost:3000/onboarding|onboarding</link>.
-4. In <b>Value amount</b>, enter the same discount value you set during <link>http://localhost:3000/onboarding|onboarding</link>.
+3. Under <b>Redemption Type</b>, choose between a set amount or percentage, depending on what you selected during <link>/onboarding|onboarding</link>.
+4. In <b>Value amount</b>, enter the same discount value you set during <link>/onboarding|onboarding</link>.
 5. Leave <b>Quantity</b> as “Unlimited”.
 
 - You can leave all other settings as they are.
@@ -39,4 +39,4 @@ Your code is now ready to be used by visitors who complete your game.
 ---
 
 <br>
-<b>Next:</b> <link>http://localhost:3000/docs/add-game|Add Game</link>
+<b>Next:</b> <link>/docs/add-game|Add Game</link>

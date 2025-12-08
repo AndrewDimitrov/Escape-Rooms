@@ -5,16 +5,16 @@ path: ["Add Game"]
 isCategory: true
 ---
 
-<info>If you can’t add the script on your own, you can <link>http://localhost:3000/#support|contact support</link> and we’ll help you.</info>
+<info>If you can’t add the script on your own, you can <link>/#support|contact support</link> and we’ll help you.</info>
 
 # Add the Game to Your Website
 
 To show the game on your website, you need to add a small piece of code (your script).  
-This script is automatically created after you finish the <link>http://localhost:3000/onboarding|onboarding</link>.
+This script is automatically created after you finish the <link>/onboarding|onboarding</link>.
 
 ## 1. Copy Your Script
 
-After completing the <link>http://localhost:3000/onboarding|onboarding</link>, your unique script will appear below the "Save Project" button.
+After completing the <link>/onboarding|onboarding</link>, your unique script will appear below the "Save Project" button.
 
 - Click <b>Copy</b> to copy the script.
 

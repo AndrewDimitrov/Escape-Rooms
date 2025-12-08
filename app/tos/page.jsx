@@ -32,19 +32,19 @@ export default function TermsOfService() {
       id: "introduction",
       title: "1. Introduction",
       content:
-        "By using EscapeBoost you confirm your acceptance of, and agree to be bound by these terms and conditions. ",
+        "By using GoEscapify you confirm your acceptance of, and agree to be bound by these terms and conditions. ",
     },
     {
       id: "agreement",
       title: "2. Agreement to Terms and Conditions",
       content:
-        "This Agreement takes effect on the date on which you first use the EscapeBoost application. By accessing or using our service, you acknowledge that you have read, understood, and agree to be bound by these terms.",
+        "This Agreement takes effect on the date on which you first use the GoEscapify application. By accessing or using our service, you acknowledge that you have read, understood, and agree to be bound by these terms.",
     },
     {
       id: "license",
       title: "3. License",
       content:
-        "You are granted a non-exclusive, non-transferable, limited license to use the EscapeBoost software and services solely for your business purposes. You may not copy, distribute, sell, or lease any part of the software. This license is revocable and may be terminated at any time for violation of these terms.",
+        "You are granted a non-exclusive, non-transferable, limited license to use the GoEscapify software and services solely for your business purposes. You may not copy, distribute, sell, or lease any part of the software. This license is revocable and may be terminated at any time for violation of these terms.",
     },
     {
       id: "data-handling",
@@ -92,7 +92,7 @@ export default function TermsOfService() {
       id: "third-party",
       title: "11. Third-Party Services",
       content:
-        "EscapeBoost may integrate with or rely on third-party services (e.g., Google Sign-In, Stripe). We are not responsible for the content, policies, or practices of these providers. Your use of such services is subject to their respective terms and privacy policies.",
+        "GoEscapify may integrate with or rely on third-party services (e.g., Google Sign-In, Stripe). We are not responsible for the content, policies, or practices of these providers. Your use of such services is subject to their respective terms and privacy policies.",
     },
     {
       id: "payments",
@@ -104,7 +104,7 @@ export default function TermsOfService() {
       id: "eligibility",
       title: "13. Eligibility",
       content:
-        "You must be at least 13 years old (or 16 in the EU) to use EscapeBoost. By using the Service, you confirm that you meet the minimum age requirement.",
+        "You must be at least 13 years old (or 16 in the EU) to use GoEscapify. By using the Service, you confirm that you meet the minimum age requirement.",
     },
     {
       id: "dispute",
