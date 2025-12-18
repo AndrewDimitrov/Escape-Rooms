@@ -26,7 +26,7 @@ export default function RetroButton() {
       setIsLoading(true);
       const script = document.createElement("script");
       script.src =
-        "https://escape-rooms-gamma.vercel.app/api/embed/6bab3d0e-1c62-4ada-b136-1ee56734da65";
+        "https://www.goescapify.com/api/embed/729b14f7-bdd5-4e8a-ab21-d84b788ed297";
 
       script.onload = () => {
         setTimeout(() => {

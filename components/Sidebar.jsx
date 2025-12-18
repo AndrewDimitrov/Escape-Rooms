@@ -239,8 +239,8 @@ export default function Sidebar() {
           <div className="p-4 max-sm:p-2 border-t border-[var(--primary-border-color)]">
             {session?.user && (
               <div className="flex items-center gap-3 min-h-[36px]">
-                {session.user.image && (
-                  <div className="w-8 h-8 relative rounded-full overflow-hidden flex-shrink-0">
+                <div className="w-8 h-8 relative rounded-full overflow-hidden flex-shrink-0 bg-[var(--secondary-bg)] flex items-center justify-center border border-gray-500">
+                  {session.user.image ? (
                     <Image
                       src={session.user.image}
                       alt="Profile"
@@ -248,12 +248,20 @@ export default function Sidebar() {
                       height={32}
                       className="object-cover"
                     />
-                  </div>
-                )}
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center bg-black text-white text-sm font-medium">
+                      {session.user.name?.[0]?.toUpperCase() ||
+                        session.user.email?.[0]?.toUpperCase() ||
+                        "U"}
+                    </div>
+                  )}
+                </div>
                 {isExpanded && (
                   <div className="min-w-0">
                     <p className="text-sm font-medium truncate">
-                      {displayName}
+                      {session.user.name ||
+                        session.user.email?.split("@")[0] ||
+                        "User"}
                     </p>
                     <p className="text-xs text-[var(--secondary-text)] truncate">
                       {session.user.email}
