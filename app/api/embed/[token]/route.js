@@ -141,7 +141,7 @@ export async function GET(request, { params }) {
         let dataSent = false;
         let currentBackground = 2;
         let gameActive = false; // Game timer active
-        let timeRemaining = 90; // 1min. 30sec.
+        let timeRemaining = 1; // 1min. 30sec.
         let timerPaused = false;
         let gameTimer = null;
         let timerExpired = false;
@@ -315,32 +315,18 @@ export async function GET(request, { params }) {
 
         // Show redesigned time up message
         function showTimeUpMessage() {
-          const timeUpMessage = document.createElement('div');
-          timeUpMessage.classList.add('time-up-message');
-
-          const timeMessageOverlay = shadow.querySelector('.message-overlay');
-          timeMessageOverlay.classList.remove('hidden');
-
-          timeUpMessage.innerHTML = \`
-            <div class="time-up-content">
-              <h3>Time's Up!</h3>
-              <p>You almost made it! Are you ready to test your skills in a <i>real</i> escape room?</p>
-              <button id="go-back" class="go-back">
-                <span class="arrow">
-                  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                    <path fill-rule="evenodd" clip-rule="evenodd" d="M11.7071 4.29289C12.0976 4.68342 12.0976 5.31658 11.7071 5.70711L6.41421 11H20C20.5523 11 21 11.4477 21 12C21 12.5523 20.5523 13 20 13H6.41421L11.7071 18.2929C12.0976 18.6834 12.0976 19.3166 11.7071 19.7071C11.3166 20.0976 10.6834 20.0976 10.2929 19.7071L3.29289 12.7071C3.10536 12.5196 3 12.2652 3 12C3 11.7348 3.10536 11.4804 3.29289 11.2929L10.2929 4.29289C10.6834 3.90237 11.3166 3.90237 11.7071 4.29289Z" fill="#000000"></path>
-                  </svg>
-                </span>
-                Back to website
-              </button>
-            </div>
-          \`;
-
-          shadow.getElementById('escape-game').appendChild(timeUpMessage);
-
-          shadow.getElementById('go-back').onclick = () => {
-            gameContainer = shadow.getElementById('escape-game-container');
-            overlay = shadow.getElementById('escape-game-overlay');
+          const timeUpMessage = shadow.getElementById('time-up-message');
+          const messageOverlay = shadow.getElementById('message-overlay');
+          
+          messageOverlay.classList.remove('hidden');
+          timeUpMessage.classList.remove('hidden');
+          
+          disableHorizontalScroll();
+          
+          // Setup button handler
+          shadow.getElementById('go-back-timeup').onclick = () => {
+            const gameContainer = shadow.getElementById('escape-game-container');
+            const overlay = shadow.getElementById('escape-game-overlay');
 
             gameContainer.style.display = 'none';
             overlay.style.display = 'none';
@@ -1108,10 +1094,6 @@ export async function GET(request, { params }) {
             height: 20px;
           }
 
-          #escape-game-container .hidden {
-            display: none;
-          }
-
           #escape-game-container .error-text {
             font-size: 18px;
             color: #DC2626;
@@ -1758,6 +1740,8 @@ export async function GET(request, { params }) {
           const safeCode = shadow.querySelector('.safe-code');
           const returnSpot = shadow.querySelector('.return-spot');
           const navButtons = shadow.querySelectorAll('.navigation-arrows');
+          const navLeft = shadow.querySelector('.nav-left');
+          const navRight = shadow.querySelector('.nav-right');
           const specialSpot = shadow.querySelector('.special-spot');
           const returnSpotFridge = shadow.querySelector('.return-spot-fridge');
           
@@ -1823,6 +1807,14 @@ export async function GET(request, { params }) {
               btn.style.display = 'flex';
             }
           });
+
+          // Hide/show navigation arrows based on background
+          if (navLeft) {
+            navLeft.style.display = currentBackground === 1 ? 'none' : 'flex';
+          }
+          if (navRight) {
+            navRight.style.display = currentBackground === 3 ? 'none' : 'flex';
+          }
 
           if (currentBackground === 4 || currentBackground === 5) {
             const hintMessage = shadow.querySelector('.hint-message');
@@ -2029,7 +2021,7 @@ export async function GET(request, { params }) {
                 <p>➡️ <strong>Use the arrows</strong> to switch rooms</p>
                 <p>🧩 <strong>Solve puzzles</strong> to find the key</p>
                 <p>🚪 <strong>Click the door</strong> to escape</p>                
-                <p style="margin: 18px 0;">You have <span  class="escape-timer">0:55</span> seconds!</p>
+                <p style="margin: 18px 0;">You have <span  class="escape-timer">1:30</span> seconds!</p>
               </div>
               <button class="start-game-button" onclick="window.startEscapeGame()">Start Game!</button>
             </div>
@@ -2092,6 +2084,22 @@ export async function GET(request, { params }) {
                     Back to website
                   </button>
                 </div>
+              </div>
+            </div>
+
+            <!-- Preloaded time-up message (hidden) -->
+            <div class="time-up-message hidden" id="time-up-message">
+              <div class="time-up-content">
+                <h3>Time's Up!</h3>
+                <p>You almost made it! Are you ready to test your skills in a <i>real</i> escape room?</p>
+                <button id="go-back-timeup" class="go-back">
+                  <span class="arrow">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                      <path fill-rule="evenodd" clip-rule="evenodd" d="M11.7071 4.29289C12.0976 4.68342 12.0976 5.31658 11.7071 5.70711L6.41421 11H20C20.5523 11 21 11.4477 21 12C21 12.5523 20.5523 13 20 13H6.41421L11.7071 18.2929C12.0976 18.6834 12.0976 19.3166 11.7071 19.7071C11.3166 20.0976 10.6834 20.0976 10.2929 19.7071L3.29289 12.7071C3.10536 12.5196 3 12.2652 3 12C3 11.7348 3.10536 11.4804 3.29289 11.2929L10.2929 4.29289C10.6834 3.90237 11.3166 3.90237 11.7071 4.29289Z" fill="#000000"></path>
+                    </svg>
+                  </span>
+                  Back to website
+                </button>
               </div>
             </div>
 
@@ -2451,7 +2459,7 @@ export async function GET(request, { params }) {
                 container.addEventListener('scroll', container._handleScroll, { passive: true });
                 container._scrollListenerAdded = true;
               }
-              
+
               // Enable touch scrolling
               if (!container._touchScrollEnabled) {
                 let startX = 0;
@@ -2475,7 +2483,7 @@ export async function GET(request, { params }) {
                 container._handleTouchEnd = () => {
                   isScrolling = false;
                 };
-                
+
                 container.addEventListener('touchstart', container._handleTouchStart, { passive: true });
                 container.addEventListener('touchmove', container._handleTouchMove, { passive: true });
                 container.addEventListener('touchend', container._handleTouchEnd, { passive: true });
@@ -3144,7 +3152,7 @@ export async function GET(request, { params }) {
                     arrowPrompt.style.display = 'none';
                   }, 300);
                 }
-                
+
                 // Generating animation
                 let dots = '';
                 const generatingInterval = setInterval(() => {
@@ -3317,7 +3325,7 @@ export async function GET(request, { params }) {
                   hintMessage.classList.add('hint-fade-out');
                   setTimeout(() => hintMessage.remove(), 300);
                 }
-              }, 30000000);
+              }, 3500);
             }
           };
         }

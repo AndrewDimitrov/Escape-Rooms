@@ -11,18 +11,17 @@ export default function PricingComponent({ isLoggedIn = false }) {
       id: 1,
       name: "Early Access",
       subtitle: "Free for early adopters",
-      price: 0,
-      originalPrice: "TBD",
-      period: "per month",
+      price: "0",
+      period: "month",
       stickerText: "Custom Dashboard",
       stickerIcon: Target,
       features: [
-        "5 projects included",
-        "Basic analytics dashboard",
-        "Email support",
-        "Standard integrations",
-        "1 team member",
-        "Monthly updates",
+        "Online Escape Room Game",
+        "Analytics Dashboard",
+        "Control Who Sees Your Game",
+        "Unlimited Team Members",
+        "Standard Integrations",
+        "Email Support",
       ],
     },
     // {
@@ -62,7 +61,7 @@ export default function PricingComponent({ isLoggedIn = false }) {
   return (
     <div
       id="pricing"
-      className="py-6 sm:py-10 md:py-14 lg:py-16 px-4 sm:px-6 md:px-8 pb-8 md:!pb-12 lg:!pb-14 relative overflow-hidden bg-[var(--primary-bg)] border-b border-[var(--contrast-color)]/15 flex items-center justify-center"
+      className="py-12 md:py-16 lg:py-20 px-4 sm:px-6 md:px-8 pb-8 md:!pb-12 lg:!pb-14 relative overflow-hidden bg-[var(--primary-bg)] border-b border-[var(--contrast-color)]/15 flex items-center justify-center"
     >
       {/* Simple Background Element */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
@@ -185,16 +184,19 @@ export default function PricingComponent({ isLoggedIn = false }) {
                       <div className="absolute top-0 right-0 w-5 sm:w-6 md:w-8 h-5 sm:h-6 md:h-8 border-l-2 sm:border-l-3 border-b-2 sm:border-b-3 border-[var(--contrast-color)] bg-[var(--contrast-color)]" />
 
                       <div className="flex items-baseline justify-center gap-1.5 sm:gap-2 mb-1">
-                        <span className="text-sm sm:text-base md:text-lg lg:text-xl text-[var(--secondary-text)] line-through font-black">
-                          ${plan.originalPrice}
-                        </span>
+                        {plan.originalPrice && (
+                          <span className="text-sm sm:text-base md:text-lg lg:text-xl text-[var(--secondary-text)] line-through font-black">
+                            ${plan.originalPrice}
+                          </span>
+                        )}
                         <span className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-[var(--contrast-color)]">
                           ${plan.price}
                         </span>
+                        <p className="text-[9px] sm:text-[10px] md:text-[12px] text-[var(--secondary-text)] font-black uppercase tracking-widest">
+                          / {plan.period}
+                        </p>
                       </div>
-                      <p className="text-[8px] sm:text-[9px] md:text-[10px] text-[var(--secondary-text)] font-black uppercase tracking-widest">
-                        {plan.period}
-                      </p>
+
                       {plan.spotsAvailable && (
                         <div className="mt-2 sm:mt-3 pt-2 sm:pt-3 border-t-2 border-[var(--contrast-color)]/20">
                           <div className="flex items-center justify-center gap-1 sm:gap-1.5 bg-[var(--contrast-color)] text-[var(--primary-bg)] px-2 sm:px-2.5 py-1 border-2 border-[var(--contrast-color)] mx-auto w-fit">

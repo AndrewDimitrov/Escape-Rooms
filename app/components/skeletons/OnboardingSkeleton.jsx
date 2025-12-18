@@ -12,6 +12,7 @@ export default function UsersSkeleton() {
 
       {/* Content Skeleton */}
       <main className="max-[500px]:w-[calc(100vw-4rem)] max-w-3xl mx-auto max-sm:px-2 px-4 max-sm:py-4 py-8">
+        <div className="h-11.5 mb-6 rounded-lg bg-[var(--components-loading-bg)] animate-pulse"></div>
         <div className="space-y-6">
           {/* Step 1 Skeleton */}
           <div className="bg-[var(--modal-bg)] border border-[var(--modal-border)] rounded-xl shadow-lg overflow-hidden">

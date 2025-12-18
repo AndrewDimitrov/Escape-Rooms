@@ -4,7 +4,7 @@ import { useEffect } from "react";
 
 // Centralize offset calculation
 const getScrollOffset = () => {
-  if (window.innerWidth < 600) return 10;
+  if (window.innerWidth < 600) return 65;
   if (window.innerWidth >= 1600) return 75;
   return 60;
 };

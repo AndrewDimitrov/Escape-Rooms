@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, HelpCircle, Home } from "lucide-react";
+import Link from "next/link";
 import { SidebarItem } from "./SidebarItem";
 import { useTheme } from "./ThemeProvider";
 
@@ -13,7 +14,8 @@ export default function DocsSidebar({
   toggleCategory,
   onNavigate,
 }) {
-  const { currentTheme, isThemeMounted, toggleToLight, toggleToDark } = useTheme();
+  const { currentTheme, isThemeMounted, toggleToLight, toggleToDark } =
+    useTheme();
 
   return (
     <>
@@ -27,16 +29,21 @@ export default function DocsSidebar({
           <>
             {/* Header */}
             <div className="px-6 py-6 border-b-2 border-[var(--primary-border-color)] bg-[var(--primary-bg)]">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-[var(--contrast-color)] rounded-lg flex items-center justify-center shadow-md">
-                  <Home size={20} strokeWidth={2.5} className="text-[var(--primary-bg)]" />
-                </div>
-                <div>
-                  <h2 className="text-lg font-bold text-[var(--components-main-color)] tracking-tight">
-                    DOCUMENTATION
-                  </h2>
-                  <p className="text-xs text-[var(--secondary-text)] font-medium">v2.0</p>
-                </div>
+              <div className="flex justify-start relative">
+                <Link
+                  href="/"
+                  className="hover:opacity-80 transition-opacity"
+                  title="Return to home"
+                >
+                  <img
+                    src="/GoEscapify.svg"
+                    alt="GoEscapify"
+                    className="h-9 filter-[var(--logo-filter)]"
+                  />
+                </Link>
+                <p className="text-xs text-[var(--secondary-text)] font-medium absolute -bottom-[11px] left-[25.5%] -translate-x-1/2">
+                  v1.0
+                </p>
               </div>
             </div>
 
@@ -72,8 +79,13 @@ export default function DocsSidebar({
                 <div
                   className="absolute top-0 h-full w-1/2 bg-[var(--contrast-color)] ease-in-out"
                   style={{
-                    transform: currentTheme === "light" ? "translateX(0)" : "translateX(100%)",
-                    transition: isThemeMounted ? "transform 300ms ease-in-out" : "none",
+                    transform:
+                      currentTheme === "light"
+                        ? "translateX(0)"
+                        : "translateX(100%)",
+                    transition: isThemeMounted
+                      ? "transform 300ms ease-in-out"
+                      : "none",
                   }}
                 />
                 <div className="relative flex h-full">
@@ -85,7 +97,12 @@ export default function DocsSidebar({
                         : "text-[var(--components-main-color)]"
                     }`}
                   >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg
+                      className="w-4 h-4"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
                       <path
                         strokeLinecap="round"
                         strokeLinejoin="round"
@@ -103,7 +120,12 @@ export default function DocsSidebar({
                         : "text-[var(--components-main-color)]"
                     }`}
                   >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg
+                      className="w-4 h-4"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
                       <path
                         strokeLinecap="round"
                         strokeLinejoin="round"
@@ -129,7 +151,11 @@ export default function DocsSidebar({
           }}
           aria-label={isOpen ? "Close sidebar" : "Open sidebar"}
         >
-          {isOpen ? <ChevronLeft size={20} strokeWidth={2.5} /> : <ChevronRight size={20} strokeWidth={2.5} />}
+          {isOpen ? (
+            <ChevronLeft size={20} strokeWidth={2.5} />
+          ) : (
+            <ChevronRight size={20} strokeWidth={2.5} />
+          )}
         </button>
       </div>
 
@@ -143,12 +169,13 @@ export default function DocsSidebar({
         {/* Mobile Header */}
         <div className="px-6 py-4 border-b-2 border-[var(--primary-border-color)] bg-[var(--primary-bg)] flex justify-between items-center flex-shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-[var(--contrast-color)] rounded-lg flex items-center justify-center shadow-md">
-              <Home size={20} strokeWidth={2.5} className="text-[var(--primary-bg)]" />
-            </div>
-            <div>
-              <h2 className="text-lg font-bold text-[var(--components-main-color)] tracking-tight">DOCS</h2>
-            </div>
+            <Link
+              href="/"
+              className="hover:opacity-80 transition-opacity"
+              title="Return to home"
+            >
+              <img src="/GoEscapify.svg" alt="GoEscapify" className="h-6.5" />
+            </Link>
           </div>
           <button
             onClick={onToggle}
@@ -190,18 +217,30 @@ export default function DocsSidebar({
             <div
               className="absolute top-0 h-full w-1/2 bg-[var(--contrast-color)] ease-in-out"
               style={{
-                transform: currentTheme === "light" ? "translateX(0)" : "translateX(100%)",
-                transition: isThemeMounted ? "transform 300ms ease-in-out" : "none",
+                transform:
+                  currentTheme === "light"
+                    ? "translateX(0)"
+                    : "translateX(100%)",
+                transition: isThemeMounted
+                  ? "transform 300ms ease-in-out"
+                  : "none",
               }}
             />
             <div className="relative flex h-full">
               <button
                 onClick={toggleToLight}
                 className={`flex-1 flex items-center justify-center gap-2 transition-colors z-10 cursor-pointer ${
-                  currentTheme === "light" ? "text-[var(--primary-bg)]" : "text-[var(--components-main-color)]"
+                  currentTheme === "light"
+                    ? "text-[var(--primary-bg)]"
+                    : "text-[var(--components-main-color)]"
                 }`}
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg
+                  className="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -214,10 +253,17 @@ export default function DocsSidebar({
               <button
                 onClick={toggleToDark}
                 className={`flex-1 flex items-center justify-center gap-2 transition-colors z-10 cursor-pointer ${
-                  currentTheme === "dark" ? "text-[var(--primary-bg)]" : "text-[var(--components-main-color)]"
+                  currentTheme === "dark"
+                    ? "text-[var(--primary-bg)]"
+                    : "text-[var(--components-main-color)]"
                 }`}
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg
+                  className="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"

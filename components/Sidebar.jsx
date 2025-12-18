@@ -22,12 +22,6 @@ export default function Sidebar() {
   const { data: session, status } = useSession();
   const [displayName, setDisplayName] = useState(session?.user?.name || "");
 
-  const options = [
-    { value: "bug", label: "Bug Report" },
-    { value: "feature", label: "Feature Request" },
-    { value: "other", label: "Other" },
-  ];
-
   useEffect(() => {
     // Check local storage on initial load
     if (typeof window !== "undefined") {
@@ -91,10 +85,10 @@ export default function Sidebar() {
           <div className="flex items-center justify-between p-3 max-sm:py-3.5 max-sm:px-1.5 border-b border-[var(--primary-border-color)]">
             {isExpanded && (
               <Image
-                src="/logo.webp"
-                alt="Logo"
-                width={130}
-                height={35}
+                src="/GoEscapify.svg"
+                alt="GoEscapify Logo"
+                width={140}
+                height={40}
                 className="object-contain ml-2"
                 style={{
                   filter: `

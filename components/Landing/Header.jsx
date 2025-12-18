@@ -137,11 +137,11 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
         <div className="relative flex items-center justify-between py-4 min-[1600px]:py-6 px-6 min-[1600px]:px-8 max-w-7xl min-[1600px]:max-w-[90rem] mx-auto shadow-[0px_-30px_50px_10px_var(--primary-bg)] rounded-xl">
           <div className="absolute inset-0 border border-[var(--primarry-bg)] rounded-xl pointer-events-none"></div>
           {/* Logo */}
-          <div className="flex items-center space-x-2 z-50 filter-[var(--checkmark-filter)]">
+          <div className="flex items-center space-x-2 z-50 filter-[var(--logo-filter)]">
             <Image
-              src="/logo.webp"
+              src="/GoEscapify.svg"
               alt="GoEscapify Logo"
-              width={155}
+              width={175}
               height={100}
               className="min-[1600px]:w-[200px] min-[1600px]:h-auto"
               priority
@@ -150,7 +150,7 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
 
           {/* Desktop Navigation */}
           <nav
-            className="hidden lg:flex items-center space-x-1 lg:space-x-2 min-[1600px]:space-x-4"
+            className="hidden lg:flex items-center space-x-1 mt-0.5 lg:space-x-2 min-[1600px]:space-x-4"
             aria-label="Main navigation"
           >
             <a
@@ -409,16 +409,17 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
 
         {/* Mobile Menu */}
         <div
-          className={`lg:hidden absolute top-full left-0 right-0 mt-2 mx-4 bg-[var(--primary-bg)] rounded-lg border-2 border-[var(--contrast-color)] 
-          overflow-y-auto transition-all duration-300 ${
+          className={`lg:hidden fixed top-[90px] left-4 right-4 bg-[var(--primary-bg)] rounded-xl border-2 border-[var(--contrast-color)] 
+          overflow-y-auto transition-all duration-300 z-50 ${
             isMobileMenuOpen
               ? "opacity-100 visible translate-y-0"
               : "opacity-0 invisible -translate-y-4 max-h-0"
           }`}
           style={{
-            boxShadow: "1px 1px 0px var(--contrast-color)",
-            maxHeight: isMobileMenuOpen ? "calc(100vh - 130px)" : "0", // Adjust max height to be viewport height minus margin
-            marginBottom: isMobileMenuOpen ? "20px" : "0",
+            boxShadow: isMobileMenuOpen
+              ? "3px 3px 0px var(--contrast-color)"
+              : "none",
+            maxHeight: isMobileMenuOpen ? "calc(100vh - 130px)" : "0",
           }}
         >
           <nav className="py-1" aria-label="Mobile navigation">
@@ -473,9 +474,13 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
             </a>
 
             {/* Mobile Docs Section */}
-            <div className="border-t-2 border-[var(--primary-border-color)] mt-2 pt-2">
-              <div className="px-6 py-2 text-xs font-bold text-[var(--secondary-text)] uppercase tracking-wider">
-                Documentation
+            <div className="mt-2 pt-2">
+              <div className="flex items-center">
+                <div className="w-[16px] border-t-2 border-[var(--primary-border-color)]"></div>
+                <span className="px-2 text-xs font-bold text-[var(--secondary-text)] uppercase tracking-wider whitespace-nowrap">
+                  Docs
+                </span>
+                <div className="flex-1 border-t-2 border-[var(--primary-border-color)]"></div>
               </div>
               <a
                 href="/docs/getting-started"
@@ -590,7 +595,7 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
       {/* Mobile Menu Backdrop */}
       {isMobileMenuOpen && (
         <div
-          className="fixed inset-0 z-40 lg:hidden"
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden backdrop-blur-sm"
           onClick={() => setIsMobileMenuOpen(false)}
           aria-hidden="true"
         />

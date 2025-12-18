@@ -74,8 +74,11 @@ export default function Footer() {
             </h4>
             <ul className="space-y-3">
               <li>
-                <a className="hover:text-white min-[1700px]:!text-lg transition-colors">
-                  EscapeName@business.com
+                <a
+                  href="mailto:andrew@goescapify.com"
+                  className="hover:text-white min-[1700px]:!text-lg transition-colors"
+                >
+                  andrew@goescapify.com
                 </a>
               </li>
             </ul>

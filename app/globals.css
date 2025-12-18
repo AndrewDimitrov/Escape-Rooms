@@ -180,6 +180,8 @@
   --landingHeroComponent: #e5e5e5;
   --docsText: #bfbfbf;
   --docsInfoBg: #0070ff3b;
+
+  --logo-filter: invert(1) hue-rotate(180deg);
 }
 
 .checkboxButton:checked {

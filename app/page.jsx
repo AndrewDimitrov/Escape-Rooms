@@ -8,6 +8,14 @@ import CallBookingForm from "@/components/Landing/BookingForm";
 import PricingComponent from "@/components/Landing/Pricing";
 import Footer from "@/components/Landing/Footer";
 
+export const metadata = {
+  title: "GoEscapify",
+  description:
+    "Increase your escape room bookings by transforming curiosity into customers. Interactive engagement tools for escape room businesses.",
+  keywords:
+    "escape room marketing, customer engagement, escape room, marketing, escape room software, escape room tools, Escape room digital marketing",
+};
+
 export default async function Home() {
   const session = await auth();
   const isLoggedIn = !!session?.user;

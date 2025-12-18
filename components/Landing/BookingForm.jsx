@@ -1,4 +1,3 @@
-// BookingForm.jsx - Your contact form component
 "use client";
 
 import { useState, useRef, useEffect } from "react";
@@ -7,8 +6,15 @@ import { Send, ChevronDown, MessageSquare } from "lucide-react";
 
 export default function RetroContactForm() {
   const [selectedTopic, setSelectedTopic] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [company, setCompany] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
   const [isOpen, setIsOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errors, setErrors] = useState({});
   const dropdownRef = useRef(null);
   const formRef = useRef(null);
 
@@ -47,74 +53,95 @@ export default function RetroContactForm() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Update message when topic changes
-  useEffect(() => {
-    if (!selectedTopic) return;
+  const validateForm = () => {
+    const newErrors = {};
 
-    // Generate the default message for a given topic
-    const getDefaultMessage = (topic) => {
-      switch (topic) {
-        case "pricing":
-          return `Hello,\n\nI'm looking for more information about your pricing and plans, particularly `;
-        case "technical":
-          return `Hello,\n\nI'm having a technical issue with `;
-        case "demo":
-          return `Hello,\n\nI'm interested in scheduling a product demo to better understand `;
-        case "integration":
-          return `Hello,\n\nI would like to request the addition of a new integration with `;
-        case "other":
-          return `Hello,\n\nI have a question about `;
-        default:
-          return `Hello,\n\nI have a question regarding `;
-      }
-    };
-
-    const newDefaultMessage = getDefaultMessage(selectedTopic);
-
-    // Build a list of all known default message starts
-    const knownDefaultStarts = topics
-      .map((t) => getDefaultMessage(t.value))
-      .filter(Boolean);
-
-    // Check if current message is untouched or starts with a known default
-    const isDefaultMessage =
-      message.trim() === "" ||
-      knownDefaultStarts.some((defaultStart) =>
-        message.startsWith(defaultStart)
-      );
-
-    if (isDefaultMessage) {
-      setMessage(newDefaultMessage);
+    if (!selectedTopic) {
+      newErrors.topic = "Please select a topic";
     }
-  }, [selectedTopic, message, topics]);
 
-  const getEmailSubject = (topic) => {
-    const subjectMap = {
-      pricing: "Pricing & Plans Discussion",
-      technical: "Technical Support Request",
-      demo: "Product Demo Request",
-      integration: "Integration Request",
-      other: "Inquiry",
-    };
-    return `${subjectMap[topic] || "Inquiry"} - Contact Request`;
+    if (!firstName.trim()) {
+      newErrors.firstName = "First name is required";
+    } else if (firstName.trim().length < 2) {
+      newErrors.firstName = "First name must be at least 2 characters";
+    }
+
+    if (!lastName.trim()) {
+      newErrors.lastName = "Last name is required";
+    } else if (lastName.trim().length < 2) {
+      newErrors.lastName = "Last name must be at least 2 characters";
+    }
+
+    if (!company.trim()) {
+      newErrors.company = "Company name is required";
+    }
+
+    if (!email.trim()) {
+      newErrors.email = "Email is required";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      newErrors.email = "Please enter a valid email address";
+    }
+
+    if (!phone.trim()) {
+      newErrors.phone = "Phone number is required";
+    } else if (!/^[\d\s\-\+\(\)]+$/.test(phone)) {
+      newErrors.phone = "Please enter a valid phone number";
+    } else if (phone.replace(/\D/g, "").length < 10) {
+      newErrors.phone = "Phone number must be at least 10 digits";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = () => {
-    if (!selectedTopic) {
-      alert("Please select a topic");
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (!validateForm()) {
       return;
     }
 
-    if (!message.trim()) {
-      alert("Please enter a message");
-      return;
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          topic: selectedTopic,
+          firstName,
+          lastName,
+          company,
+          email,
+          phone,
+          message,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        alert("Message sent successfully! We'll get back to you soon.");
+        // Reset form
+        setSelectedTopic("");
+        setFirstName("");
+        setLastName("");
+        setCompany("");
+        setEmail("");
+        setPhone("");
+        setMessage("");
+        setErrors({});
+      } else {
+        alert(data.error || "Failed to send message. Please try again.");
+      }
+    } catch (error) {
+      console.error("Error submitting form:", error);
+      alert("An error occurred. Please try again.");
+    } finally {
+      setIsSubmitting(false);
     }
-
-    const subject = encodeURIComponent(getEmailSubject(selectedTopic));
-    const body = encodeURIComponent(message);
-    const mailtoLink = `mailto:support@yourcompany.com?subject=${subject}&body=${body}`;
-
-    window.location.href = mailtoLink;
   };
 
   const selectedLabel =
@@ -124,7 +151,7 @@ export default function RetroContactForm() {
     <motion.div
       ref={formRef}
       id="support"
-      className="w-full bg-[var(--primary-bg)] !pb-20 py-12 md:py-16 lg:py-24 px-4 md:px-8 border-b border-[var(--contrast-color)]/15"
+      className="w-full bg-[var(--primary-bg)] py-8 md:py-12 lg:py-16 px-4 md:px-8 border-b border-[var(--contrast-color)]/15"
       viewport={{ once: true, amount: 0.25 }}
       transition={{ duration: 1, ease: "easeOut" }}
     >
@@ -154,10 +181,10 @@ export default function RetroContactForm() {
           transition={{ duration: 1, ease: "easeOut", delay: 0.5 }}
         >
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[var(--contrast-color)] mb-3 tracking-tight">
-            Have Questions? Send Us an Email
+            Have Questions? Get In Touch
           </h2>
           <p className="text-sm sm:text-base min-[1700px]:!text-lg text-[var(--components-main-color)] font-medium">
-            Choose a topic and we'll get back to you within ~24 hours
+            Fill out the form and we'll get back to you within ~24 hours
           </p>
         </motion.div>
 
@@ -171,15 +198,15 @@ export default function RetroContactForm() {
         >
           <div className="absolute inset-0 bg-[var(--contrast-color)] transform translate-x-2 translate-y-2"></div>
 
-          <div className="relative bg-[var(--primary-bg)] border-3 border-[var(--contrast-color)] p-6 sm:p-8">
-            <div className="space-y-6">
+          <div className="relative bg-[var(--primary-bg)] border-3 border-[var(--contrast-color)] p-4 sm:p-6">
+            <form onSubmit={handleSubmit} className="space-y-4">
               {/* Topic Selection */}
               <div>
                 <label
                   htmlFor="topic"
-                  className="block text-sm sm:text-base min-[1700px]:!text-lg font-bold text-[var(--contrast-color)] mb-3 uppercase tracking-wide"
+                  className="block text-xs sm:text-sm min-[1700px]:!text-base font-bold text-[var(--contrast-color)] mb-2 uppercase tracking-wide"
                 >
-                  What can we help you with?
+                  What can we help you with? *
                 </label>
 
                 {/* Custom Select */}
@@ -187,7 +214,11 @@ export default function RetroContactForm() {
                   <button
                     type="button"
                     onClick={() => setIsOpen(!isOpen)}
-                    className="w-full px-4 py-3 border-3 border-[var(--contrast-color)] bg-[var(--component-bg)] text-[var(--contrast-color)] font-bold text-sm sm:text-base min-[1700px]:!text-lg text-left flex items-center justify-between transition-all hover:translate-x-0.5 hover:translate-y-0.5 focus:outline-none focus:ring-1 focus:ring-[var(--contrast-color)] focus:ring-offset-1 cursor-pointer"
+                    className={`w-full px-3 py-2 border-3 ${
+                      errors.topic
+                        ? "border-red-500"
+                        : "border-[var(--contrast-color)]"
+                    } bg-[var(--component-bg)] text-[var(--contrast-color)] font-bold text-xs sm:text-sm min-[1700px]:!text-base text-left flex items-center justify-between transition-all hover:translate-x-0.5 hover:translate-y-0.5 cursor-pointer`}
                   >
                     <span
                       className={
@@ -197,7 +228,7 @@ export default function RetroContactForm() {
                       {selectedLabel}
                     </span>
                     <ChevronDown
-                      className={`w-5 h-5 transition-transform ${
+                      className={`w-4 h-4 transition-transform ${
                         isOpen ? "rotate-180" : ""
                       }`}
                     />
@@ -213,8 +244,9 @@ export default function RetroContactForm() {
                           onClick={() => {
                             setSelectedTopic(topic.value);
                             setIsOpen(false);
+                            setErrors((prev) => ({ ...prev, topic: "" }));
                           }}
-                          className={`w-full px-4 py-3 text-left font-bold text-sm sm:text-base min-[1700px]:!text-lg transition-colors border-b-2 border-[var(--contrast-color)] last:border-b-0 cursor-pointer ${
+                          className={`w-full px-3 py-2 text-left font-bold text-xs sm:text-sm min-[1700px]:!text-base transition-colors border-b-2 border-[var(--contrast-color)] last:border-b-0 cursor-pointer ${
                             selectedTopic === topic.value
                               ? "!bg-[var(--primary-bg)] !text-[var(--contrast-color)]"
                               : "!bg-[var(--contrast-color])] !text-[var(--primary-bg)] hover:!bg-[var(--components-main-color)]"
@@ -226,40 +258,193 @@ export default function RetroContactForm() {
                     </div>
                   )}
                 </div>
+                {errors.topic && (
+                  <p className="mt-1 text-xs text-red-500 font-medium">
+                    {errors.topic}
+                  </p>
+                )}
               </div>
 
-              {/* Message Textarea */}
-              {selectedTopic && (
-                <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+              {/* Name Fields */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
                   <label
-                    htmlFor="message"
-                    className="block text-sm sm:text-base min-[1700px]:!text-lg font-bold text-[var(--contrast-color)] mb-3 uppercase tracking-wide"
+                    htmlFor="firstName"
+                    className="block text-xs sm:text-sm min-[1700px]:!text-base font-bold text-[var(--contrast-color)] mb-2 uppercase tracking-wide"
                   >
-                    Your Message
+                    First Name *
                   </label>
-                  <textarea
-                    id="message"
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    rows={8}
-                    className="block w-[97%] mx-auto px-4 py-3 border-3 border-[var(--contrast-color)] bg-[var(--component-bg)] text-[var(--contrast-color)] font-medium text-sm sm:text-base min-[1700px]:!text-lg resize-none focus:outline-none focus:ring-1 focus:ring-[var(--contrast-color)] focus:ring-offset-1"
-                    placeholder="Enter your message here..."
+                  <input
+                    type="text"
+                    id="firstName"
+                    value={firstName}
+                    onChange={(e) => {
+                      setFirstName(e.target.value);
+                      setErrors((prev) => ({ ...prev, firstName: "" }));
+                    }}
+                    className={`w-full px-3 py-2 border-3 ${
+                      errors.firstName
+                        ? "border-red-500"
+                        : "border-[var(--contrast-color)]"
+                    } bg-[var(--component-bg)] text-[var(--contrast-color)] font-medium text-xs sm:text-sm min-[1700px]:!text-base focus:outline-none`}
+                    placeholder="John"
                   />
+                  {errors.firstName && (
+                    <p className="mt-1 text-xs text-red-500 font-medium">
+                      {errors.firstName}
+                    </p>
+                  )}
                 </div>
-              )}
+
+                <div>
+                  <label
+                    htmlFor="lastName"
+                    className="block text-xs sm:text-sm min-[1700px]:!text-base font-bold text-[var(--contrast-color)] mb-2 uppercase tracking-wide"
+                  >
+                    Last Name *
+                  </label>
+                  <input
+                    type="text"
+                    id="lastName"
+                    value={lastName}
+                    onChange={(e) => {
+                      setLastName(e.target.value);
+                      setErrors((prev) => ({ ...prev, lastName: "" }));
+                    }}
+                    className={`w-full px-3 py-2 border-3 ${
+                      errors.lastName
+                        ? "border-red-500"
+                        : "border-[var(--contrast-color)]"
+                    } bg-[var(--component-bg)] text-[var(--contrast-color)] font-medium text-xs sm:text-sm min-[1700px]:!text-base focus:outline-none`}
+                    placeholder="Doe"
+                  />
+                  {errors.lastName && (
+                    <p className="mt-1 text-xs text-red-500 font-medium">
+                      {errors.lastName}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Company Name */}
+              <div>
+                <label
+                  htmlFor="company"
+                  className="block text-xs sm:text-sm min-[1700px]:!text-base font-bold text-[var(--contrast-color)] mb-2 uppercase tracking-wide"
+                >
+                  Company Name *
+                </label>
+                <input
+                  type="text"
+                  id="company"
+                  value={company}
+                  onChange={(e) => {
+                    setCompany(e.target.value);
+                    setErrors((prev) => ({ ...prev, company: "" }));
+                  }}
+                  className={`w-full px-3 py-2 border-3 ${
+                    errors.company
+                      ? "border-red-500"
+                      : "border-[var(--contrast-color)]"
+                  } bg-[var(--component-bg)] text-[var(--contrast-color)] font-medium text-xs sm:text-sm min-[1700px]:!text-base focus:outline-none`}
+                  placeholder="Acme Inc."
+                />
+                {errors.company && (
+                  <p className="mt-1 text-xs text-red-500 font-medium">
+                    {errors.company}
+                  </p>
+                )}
+              </div>
+
+              {/* Email and Phone */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label
+                    htmlFor="email"
+                    className="block text-xs sm:text-sm min-[1700px]:!text-base font-bold text-[var(--contrast-color)] mb-2 uppercase tracking-wide"
+                  >
+                    Email *
+                  </label>
+                  <input
+                    type="email"
+                    id="email"
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      setErrors((prev) => ({ ...prev, email: "" }));
+                    }}
+                    className={`w-full px-3 py-2 border-3 ${
+                      errors.email
+                        ? "border-red-500"
+                        : "border-[var(--contrast-color)]"
+                    } bg-[var(--component-bg)] text-[var(--contrast-color)] font-medium text-xs sm:text-sm min-[1700px]:!text-base focus:outline-none`}
+                    placeholder="john@acme.com"
+                  />
+                  {errors.email && (
+                    <p className="mt-1 text-xs text-red-500 font-medium">
+                      {errors.email}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="phone"
+                    className="block text-xs sm:text-sm min-[1700px]:!text-base font-bold text-[var(--contrast-color)] mb-2 uppercase tracking-wide"
+                  >
+                    Phone *
+                  </label>
+                  <input
+                    type="tel"
+                    id="phone"
+                    value={phone}
+                    onChange={(e) => {
+                      setPhone(e.target.value);
+                      setErrors((prev) => ({ ...prev, phone: "" }));
+                    }}
+                    className={`w-full px-3 py-2 border-3 ${
+                      errors.phone
+                        ? "border-red-500"
+                        : "border-[var(--contrast-color)]"
+                    } bg-[var(--component-bg)] text-[var(--contrast-color)] font-medium text-xs sm:text-sm min-[1700px]:!text-base focus:outline-none`}
+                    placeholder="+1 (555) 123-4567"
+                  />
+                  {errors.phone && (
+                    <p className="mt-1 text-xs text-red-500 font-medium">
+                      {errors.phone}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Optional Message */}
+              <div>
+                <label
+                  htmlFor="message"
+                  className="block text-xs sm:text-sm min-[1700px]:!text-base font-bold text-[var(--contrast-color)] mb-2 uppercase tracking-wide"
+                >
+                  Additional Message (Optional)
+                </label>
+                <textarea
+                  id="message"
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  rows={4}
+                  className="block w-full px-3 py-2 border-3 border-[var(--contrast-color)] bg-[var(--component-bg)] text-[var(--contrast-color)] font-medium text-xs sm:text-sm min-[1700px]:!text-base resize-none focus:outline-none"
+                  placeholder="Tell us more about your inquiry..."
+                />
+              </div>
 
               {/* Submit Button */}
-              {selectedTopic && (
-                <button
-                  type="button"
-                  onClick={handleSubmit}
-                  className="w-full bg-[var(--contrast-color)] text-[var(--primary-bg)] min-[1700px]:!text-lg font-bold py-4 px-6 border-3 border-[var(--contrast-color)] transition-all hover:translate-x-1 hover:translate-y-1 active:translate-x-0 active:translate-y-0 flex items-center justify-center gap-2 uppercase tracking-wide text-sm sm:text-base animate-in fade-in slide-in-from-bottom-4 duration-500 cursor-pointer"
-                >
-                  <Send className="w-5 h-5" />
-                  <span>Send Email</span>
-                </button>
-              )}
-            </div>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full bg-[var(--contrast-color)] text-[var(--primary-bg)] min-[1700px]:!text-base font-bold py-3 px-6 border-3 border-[var(--contrast-color)] transition-all hover:translate-x-1 hover:translate-y-1 active:translate-x-0 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 uppercase tracking-wide text-xs sm:text-sm cursor-pointer"
+              >
+                <Send className="w-4 h-4" />
+                <span>{isSubmitting ? "Sending..." : "Send Message"}</span>
+              </button>
+            </form>
           </div>
         </motion.div>
       </div>

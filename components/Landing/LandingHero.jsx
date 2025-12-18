@@ -411,7 +411,7 @@ const HeroSection = () => {
     >
       {/* Main Heading */}
       <motion.h1
-        className="text-[2.75rem] min-[390px]:text-[3rem] min-[430px]:text-5xl sm:text-5xl md:text-6xl lg:text-7xl min-[1700px]:!text-8xl font-bold text-center mt-[calc(75px+6%)] sm:mt-[6%] md:mt-[8%] lg:mt-[10%] xl:mt-[6%] mb-4 md:mb-6 lg:mb-10 min-[1700px]:mb-8 leading-snug md:leading-tight px-4 sm:px-6 lg:px-8 min-[1700px]:px-12"
+        className="text-[2rem] min-[390px]:text-[2.4rem] min-[430px]:text-5xl sm:text-5xl md:text-6xl lg:text-7xl min-[1700px]:!text-8xl font-bold text-center mt-[calc(65px+6%)] sm:mt-[6%] md:mt-[8%] lg:mt-[10%] xl:mt-[6%] mb-4 md:mb-6 lg:mb-10 min-[1700px]:mb-8 leading-snug md:leading-tight px-4 sm:px-6 lg:px-8 min-[1700px]:px-12"
         initial={{ opacity: 0, y: -30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 1, ease: "easeOut" }}

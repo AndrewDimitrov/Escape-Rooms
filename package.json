@@ -28,7 +28,7 @@
     "mongodb": "^6.17.0",
     "mongoose": "^8.16.1",
     "nanoid": "^5.1.5",
-    "next": "16.0.7",
+    "next": "16.0.10",
     "next-auth": "5.0.0-beta.29",
     "parse-domain": "^8.2.2",
     "postcss": "^8.5.6",

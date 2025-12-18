@@ -114,7 +114,7 @@ const Integration = () => {
                     <img
                       src="/landingPage/offthecouch.webp"
                       alt="Off The Couch"
-                      className="w-full h-full object-contain mb-1.5"
+                      className="w-full h-full object-contain mb-1.5 filter-[var(--checkmark-filter)]"
                     />
                   </div>
 
