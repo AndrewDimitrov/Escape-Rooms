@@ -410,7 +410,6 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
             </svg>
           </button>
         </div>
-
         {/* Mobile Menu */}
         <div
           className={`lg:hidden fixed top-[90px] left-4 right-4 bg-[var(--primary-bg)] rounded-xl border-2 border-[var(--contrast-color)] 

@@ -1,3 +1,4 @@
+import Toaster from "@/components/Toaster";
 import { Inter } from "next/font/google";
 import "./globals.css";
 
@@ -23,7 +24,10 @@ export default async function RootLayout({ children }) {
           }}
         />
       </head>
-      <body className={inter.className}>{children}</body>
+      <body className={inter.className}>
+        <Toaster />
+        {children}
+      </body>
     </html>
   );
 }

@@ -170,7 +170,6 @@ export async function GET(request, { params }) {
             });
             
             return referrerMode === 'exclude' ? matchFound : !matchFound;
-            
           } catch (error) {
             console.error('Error parsing referrer:', error);
             return referrerMode === 'include';
@@ -178,22 +177,43 @@ export async function GET(request, { params }) {
         }
 
         function isCorrectDomain() {
+          const websiteUrl = "${project.websiteUrl}";
+          
+          // If no website URL is configured, allow all domains
+          if (!websiteUrl || websiteUrl === "null" || websiteUrl === "undefined" || websiteUrl.trim() === "") {
+            console.log('[Embed Script] No domain restriction configured - allowing all domains');
+            return true;
+          }
+          
           try {
-            const configuredUrl = new URL("${project.websiteUrl}");
+            const configuredUrl = new URL(websiteUrl);
             const currentHostname = window.location.hostname.toLowerCase();
+            
+            // Allow localhost for development
+            if (currentHostname === 'localhost' || currentHostname === '127.0.0.1') {
+              console.log('[Embed Script] Running on localhost - domain check bypassed');
+              return true;
+            }
+            
             let allowedHostname = configuredUrl.hostname.toLowerCase();
             
             // Normalize: treat www and non-www as equivalent
             const normalizedCurrent = currentHostname.replace(/^www\\./, '');
             const normalizedAllowed = allowedHostname.replace(/^www\\./, '');
-            
-            // Check if current site matches configured domain (exact match or subdomain)
-            return normalizedCurrent === normalizedAllowed || 
+
+            const isValid = normalizedCurrent === normalizedAllowed || 
                   normalizedCurrent.endsWith('.' + normalizedAllowed) ||
                   normalizedAllowed.endsWith('.' + normalizedCurrent);
+            
+            if (!isValid) {
+              console.warn(\`[Embed Script] Domain mismatch - Current: \${currentHostname}, Allowed: \${allowedHostname}\`);
+            }
+            
+            return isValid;
           } catch (error) {
-            console.error('Invalid website URL configuration');
-            return false;
+            console.error('[Embed Script] Invalid website URL configuration:', error);
+            // If URL is malformed, allow by default (fail open, not closed)
+            return true;
           }
         }
           
@@ -206,7 +226,6 @@ export async function GET(request, { params }) {
         if (!isCorrectDomain()) {
           return;
         }
-
         // Batch tracking data
         const trackingData = {
           pageView: true,

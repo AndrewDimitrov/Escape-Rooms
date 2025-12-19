@@ -154,7 +154,7 @@ export async function PATCH(request, { params }) {
         discountValue,
         couponExpiryDays,
         excludedReferrers,
-        couponCode, // ADD THIS
+        couponCode,
       } = settings;
 
       // Validate discount type
@@ -245,7 +245,6 @@ export async function PATCH(request, { params }) {
           }
 
           try {
-            // Try to parse as URL - this handles full URLs with protocols
             let urlToParse = referrer.trim();
 
             // If no protocol, add https:// for validation
@@ -274,26 +273,27 @@ export async function PATCH(request, { params }) {
             );
           }
         }
+      }
 
-        if (couponCode !== undefined) {
-          const trimmedCode = couponCode.trim().toUpperCase();
-          if (trimmedCode && !/^[A-Z0-9_-]+$/.test(trimmedCode)) {
-            return NextResponse.json(
-              {
-                error:
-                  "Coupon code can only contain letters, numbers, hyphens, and underscores",
-              },
-              { status: 400 }
-            );
-          }
-          if (trimmedCode.length > 20) {
-            return NextResponse.json(
-              {
-                error: "Coupon code cannot exceed 20 characters",
-              },
-              { status: 400 }
-            );
-          }
+      // Validate coupon code (OUTSIDE the excludedReferrers block)
+      if (couponCode !== undefined) {
+        const trimmedCode = couponCode.trim().toUpperCase();
+        if (trimmedCode && !/^[A-Z0-9_-]+$/.test(trimmedCode)) {
+          return NextResponse.json(
+            {
+              error:
+                "Coupon code can only contain letters, numbers, hyphens, and underscores",
+            },
+            { status: 400 }
+          );
+        }
+        if (trimmedCode.length > 20) {
+          return NextResponse.json(
+            {
+              error: "Coupon code cannot exceed 20 characters",
+            },
+            { status: 400 }
+          );
         }
       }
     }
