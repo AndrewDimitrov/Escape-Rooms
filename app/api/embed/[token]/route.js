@@ -132,47 +132,81 @@ export async function GET(request, { params }) {
           project.settings?.excludedReferrersMode || "exclude"
         }";
 
-        function isExcludedReferrer() {
-          const referrer = document.referrer;
+        function isReferrerAllowed() {
+          const referrers = ${JSON.stringify(project.excludedReferrers || [])};
+          const mode = "${project.excludedReferrersMode || "exclude"}";
           
-          // If no referrer
+          // If no referrers configured, allow everyone
+          if (!referrers || referrers.length === 0) {
+            return true;
+          }
+          
+          const referrer = document.referrer.toLowerCase();
+          
+          // If no referrer (direct visit)
           if (!referrer) {
-            // In 'include' mode: no referrer means block (only show for listed)
-            // In 'exclude' mode: no referrer means allow (only block listed)
-            return referrerMode === 'include';
+            if (mode === 'include') {
+              console.warn('[Embed Script] No referrers allowed - blocking');
+              return false; // Block in allowlist mode
+            } else {
+              return true; // Allow in blocklist mode
+            }
           }
           
           try {
             const referrerUrl = new URL(referrer);
-            const referrerHostname = referrerUrl.hostname.toLowerCase();
-            const referrerPath = referrerUrl.pathname.toLowerCase();
-            const fullReferrer = referrerHostname + referrerPath;
+            const referrerHostname = referrerUrl.hostname.toLowerCase().replace(/^www\\./, '');
+            const referrerPath = referrerUrl.pathname + referrerUrl.search; // Include path and query
             
-            // Check if referrer matches any configured URLs
-            const matchFound = excludedReferrers.some(excluded => {
-              if (!excluded) return false;
-              
-              const excludedLower = excluded.toLowerCase().trim();
-              
-              // Remove protocol if present
-              const cleanExcluded = excludedLower.replace(/^https?:\\/\\//, '');
-              
-              // Check if it's a full URL with path
-              if (cleanExcluded.includes('/')) {
-                // Full path matching - check if referrer starts with this path
-                return fullReferrer.startsWith(cleanExcluded) || 
-                      fullReferrer === cleanExcluded.replace(/\\/$/, ''); // Handle trailing slash
-              } else {
-                // Domain-only matching - exact domain or subdomain
-                return referrerHostname === cleanExcluded || 
-                      referrerHostname.endsWith('.' + cleanExcluded);
+            // Check if referrer matches any configured domain
+            const matchesAny = referrers.some(allowed => {
+              try {
+                let allowedUrl = allowed.trim();
+                if (!allowedUrl.match(/^https?:\\/\\//i)) {
+                  allowedUrl = 'https://' + allowedUrl;
+                }
+                const allowedUrlObj = new URL(allowedUrl);
+                const allowedHostname = allowedUrlObj.hostname.toLowerCase().replace(/^www\\./, '');
+                const allowedPath = allowedUrlObj.pathname + allowedUrlObj.search;
+                
+                // Check hostname match (exact or subdomain)
+                const hostnameMatches = referrerHostname === allowedHostname || 
+                                      referrerHostname.endsWith('.' + allowedHostname);
+                
+                // If hostname matches and there's a path in config, check path too
+                if (hostnameMatches) {
+                  if (allowedPath && allowedPath !== '/') {
+                    // Path must match or start with the allowed path
+                    return referrerPath === allowedPath || 
+                          referrerPath.startsWith(allowedPath);
+                  }
+                  return true; // Hostname match is enough if no specific path
+                }
+                
+                return false;
+              } catch (e) {
+                console.error(\`Invalid referrer URL: \${allowed}\`, e);
+                return false;
               }
             });
             
-            return referrerMode === 'exclude' ? matchFound : !matchFound;
+            if (mode === 'include') {
+              // Allowlist mode: only allow if it matches
+              if (!matchesAny) {
+                console.warn(\`[Embed Script] Referrer not in allowlist: \${referrerHostname}\`);
+              }
+              return matchesAny;
+            } else {
+              // Blocklist mode: block if it matches
+              if (matchesAny) {
+                console.warn(\`[Embed Script] Referrer in blocklist: \${referrerHostname}\`);
+              }
+              return !matchesAny;
+            }
           } catch (error) {
-            console.error('Error parsing referrer:', error);
-            return referrerMode === 'include';
+            console.error('[Embed Script] Error parsing referrer:', error);
+            // Fail safe: in include mode block, in exclude mode allow
+            return mode === 'exclude';
           }
         }
 
@@ -181,19 +215,12 @@ export async function GET(request, { params }) {
           
           // If no website URL is configured, allow all domains
           if (!websiteUrl || websiteUrl === "null" || websiteUrl === "undefined" || websiteUrl.trim() === "") {
-            console.log('[Embed Script] No domain restriction configured - allowing all domains');
             return true;
           }
           
           try {
             const configuredUrl = new URL(websiteUrl);
             const currentHostname = window.location.hostname.toLowerCase();
-            
-            // Allow localhost for development
-            if (currentHostname === 'localhost' || currentHostname === '127.0.0.1') {
-              console.log('[Embed Script] Running on localhost - domain check bypassed');
-              return true;
-            }
             
             let allowedHostname = configuredUrl.hostname.toLowerCase();
             
@@ -217,15 +244,12 @@ export async function GET(request, { params }) {
           }
         }
           
-        // Check if game should be blocked
-        const isBlocked = isExcludedReferrer();
+        const isBlocked = !isReferrerAllowed() || !isCorrectDomain();
         if (isBlocked) {
+          console.error('[Embed Script] Script blocked - security checks failed');
           return;
         }
 
-        if (!isCorrectDomain()) {
-          return;
-        }
         // Batch tracking data
         const trackingData = {
           pageView: true,
