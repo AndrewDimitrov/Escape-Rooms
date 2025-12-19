@@ -182,6 +182,7 @@ export async function POST(request) {
         timezone,
       },
       embedToken: crypto.randomUUID(),
+      setupVerified: true,
       members: [
         {
           user: session.user.id,

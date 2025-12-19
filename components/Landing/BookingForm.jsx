@@ -347,7 +347,7 @@ export default function RetroContactForm() {
                       ? "border-red-500"
                       : "border-[var(--contrast-color)]"
                   } bg-[var(--component-bg)] text-[var(--contrast-color)] font-medium text-xs sm:text-sm min-[1700px]:!text-base focus:outline-none`}
-                  placeholder="Acme Inc."
+                  placeholder="Escape Room Inc."
                 />
                 {errors.company && (
                   <p className="mt-1 text-xs text-red-500 font-medium">
@@ -378,7 +378,7 @@ export default function RetroContactForm() {
                         ? "border-red-500"
                         : "border-[var(--contrast-color)]"
                     } bg-[var(--component-bg)] text-[var(--contrast-color)] font-medium text-xs sm:text-sm min-[1700px]:!text-base focus:outline-none`}
-                    placeholder="john@acme.com"
+                    placeholder="john@gmail.com"
                   />
                   {errors.email && (
                     <p className="mt-1 text-xs text-red-500 font-medium">

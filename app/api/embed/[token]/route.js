@@ -54,28 +54,6 @@ export async function GET(request, { params }) {
       return new NextResponse("Project not found", { status: 404 });
     }
 
-    if (!project.setupVerified) {
-      try {
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_DOMAIN}/api/projects/activity/${token}`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-          }
-        );
-
-        if (response.ok) {
-          project.setupVerified = true;
-        } else {
-          console.error("Failed to verify project setup:", response.statusText);
-        }
-      } catch (verifyError) {
-        console.error("Error during verification:", verifyError);
-      }
-    }
-
     // Create the JavaScript code that will be embedded
     const script = `
       (function() {
@@ -141,7 +119,7 @@ export async function GET(request, { params }) {
         let dataSent = false;
         let currentBackground = 2;
         let gameActive = false; // Game timer active
-        let timeRemaining = 1; // 1min. 30sec.
+        let timeRemaining = 90; // 1min. 30sec.
         let timerPaused = false;
         let gameTimer = null;
         let timerExpired = false;
@@ -199,9 +177,33 @@ export async function GET(request, { params }) {
           }
         }
 
+        function isCorrectDomain() {
+          try {
+            const configuredUrl = new URL("${project.websiteUrl}");
+            const currentHostname = window.location.hostname.toLowerCase();
+            let allowedHostname = configuredUrl.hostname.toLowerCase();
+            
+            // Normalize: treat www and non-www as equivalent
+            const normalizedCurrent = currentHostname.replace(/^www\\./, '');
+            const normalizedAllowed = allowedHostname.replace(/^www\\./, '');
+            
+            // Check if current site matches configured domain (exact match or subdomain)
+            return normalizedCurrent === normalizedAllowed || 
+                  normalizedCurrent.endsWith('.' + normalizedAllowed) ||
+                  normalizedAllowed.endsWith('.' + normalizedCurrent);
+          } catch (error) {
+            console.error('Invalid website URL configuration');
+            return false;
+          }
+        }
+          
         // Check if game should be blocked
         const isBlocked = isExcludedReferrer();
         if (isBlocked) {
+          return;
+        }
+
+        if (!isCorrectDomain()) {
           return;
         }
 

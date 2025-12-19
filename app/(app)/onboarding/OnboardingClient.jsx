@@ -11,10 +11,6 @@ export default function OnboardingClient({ user }) {
   const [isLoading, setIsLoading] = useState(true);
   const [embedScript, setEmbedScript] = useState("");
   const [embedToken, setEmbedToken] = useState("");
-  const [checkingVerification, setCheckingVerification] = useState(false);
-  const [isVerified, setIsVerified] = useState(false);
-  const [showPulse, setShowPulse] = useState(false);
-  const [lastVerifyClick, setLastVerifyClick] = useState(0);
 
   const [teamMembers, setTeamMembers] = useState([]);
   const [inviteLink, setInviteLink] = useState("");
@@ -67,8 +63,6 @@ export default function OnboardingClient({ user }) {
               couponCode: project.settings?.couponCode ?? "",
             });
 
-            // Set verification status and embed token
-            setIsVerified(project.setupVerified || false);
             if (project.embedToken) {
               setEmbedToken(project.embedToken);
               const baseUrl = window.location.origin;
@@ -121,122 +115,6 @@ export default function OnboardingClient({ user }) {
     couponCode: "",
   });
 
-  // Manual refresh function with cooldown
-  const handleRefreshVerification = useCallback(async () => {
-    const now = Date.now();
-    const timeSinceLastClick = now - lastVerifyClick;
-
-    if (timeSinceLastClick < 5000) {
-      toast(
-        "warning",
-        `Please wait ${Math.ceil(
-          (5000 - timeSinceLastClick) / 1000
-        )} more seconds before trying again.`,
-        {
-          title: "Too Soon",
-          duration: 5000,
-        }
-      );
-      return;
-    }
-
-    if (!embedToken) {
-      toast(
-        "error",
-        "No embed token found. Please save your preferences first.",
-        {
-          title: "Error",
-          duration: 5000,
-        }
-      );
-      return;
-    }
-
-    try {
-      setLastVerifyClick(now);
-      setCheckingVerification(true);
-
-      const response = await fetch(`/api/projects/activity/${embedToken}`);
-      if (!response.ok) {
-        throw new Error("Verification failed");
-      }
-
-      const data = await response.json();
-      if (data.verified) {
-        setIsVerified(true);
-        setCheckingVerification(false);
-
-        setSteps((prev) => ({
-          preferences: {
-            ...prev.preferences,
-            completed: true,
-            open: false,
-          },
-          team: {
-            ...prev.team,
-            completed: false,
-            open: true,
-          },
-        }));
-
-        setHasExistingProject(true);
-
-        toast("success", "Website setup verified successfully.", {
-          title: "Verification Successful",
-          duration: 5000,
-        });
-      } else {
-        toast(
-          "error",
-          "Script not detected. Please make sure it's properly installed.",
-          {
-            title: "Verification Failed",
-            duration: 5000,
-          }
-        );
-      }
-    } catch (error) {
-      console.error("Verification error:", error);
-      toast("error", "Failed to verify script installation.", {
-        title: "Verification Error",
-        duration: 5000,
-      });
-    } finally {
-      setCheckingVerification(false);
-    }
-  }, [embedToken, lastVerifyClick]);
-
-  // Handle verification event from embed script
-  useEffect(() => {
-    if (!embedToken || isVerified) return; // Don't set up listener if already verified
-
-    const handleVerification = async (event) => {
-      if (event.detail.token === embedToken) {
-        setIsVerified(true);
-        setCheckingVerification(false);
-        setSteps((prev) => ({
-          ...prev,
-          preferences: {
-            ...prev.preferences,
-            completed: true,
-            open: false,
-          },
-          team: { ...prev.team, open: true },
-        }));
-        toast("success", "Website setup verified successfully.", {
-          title: "Verification Successful",
-          duration: 5000,
-        });
-      }
-    };
-
-    document.addEventListener("escapeRoomVerified", handleVerification);
-
-    return () => {
-      document.removeEventListener("escapeRoomVerified", handleVerification);
-    };
-  }, [embedToken, isVerified]);
-
   const completeStep = async (step) => {
     try {
       switch (step) {
@@ -250,8 +128,15 @@ export default function OnboardingClient({ user }) {
           }
 
           setSteps((prev) => ({
-            ...prev,
-            team: { ...prev.team, completed: true, open: false },
+            preferences: {
+              ...prev.preferences,
+              completed: true,
+              open: false,
+            },
+            team: {
+              ...prev.team,
+              open: true,
+            },
           }));
           break;
       }
@@ -429,7 +314,19 @@ export default function OnboardingClient({ user }) {
         const embedScriptTag = `<script src="${baseUrl}/api/embed/${embedData.token}" defer></script>`;
         setEmbedScript(embedScriptTag);
         setEmbedToken(embedData.token);
-        setShowPulse(true);
+
+        setSteps((prev) => ({
+          preferences: {
+            ...prev.preferences,
+            completed: true,
+            open: false,
+          },
+          team: {
+            ...prev.team,
+            completed: false,
+            open: true,
+          },
+        }));
       }
 
       toast(
@@ -621,33 +518,7 @@ export default function OnboardingClient({ user }) {
                 </div>
 
                 <div className="flex items-center space-x-3">
-                  {(steps.preferences.completed ||
-                    projectId ||
-                    hasExistingProject ||
-                    embedToken) &&
-                    !isVerified && ( // Add this condition to hide when verified
-                      <div className="flex items-center gap-3">
-                        <button
-                          onClick={handleRefreshVerification}
-                          className="text-sm text-blue-400 hover:text-blue-300 transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-                        >
-                          <RefreshCw
-                            className={`w-4 h-4 ${
-                              checkingVerification ? "animate-spin" : ""
-                            }`}
-                          />
-                          <span>
-                            {checkingVerification ? "Verifying..." : "Verify"}
-                          </span>
-                        </button>
-
-                        <div
-                          className="w-3 h-3 bg-orange-400 rounded-full animate-pulse"
-                          title="Waiting for verification"
-                        />
-                      </div>
-                    )}
-                  {isVerified && (
+                  {steps.preferences.completed && (
                     <div className="w-8 h-8 bg-[var(--onboarding-checkmark)] rounded-full flex items-center justify-center">
                       <svg
                         className="w-4 h-4 text-[var(--dashboard-positive-text)]"
@@ -886,7 +757,7 @@ export default function OnboardingClient({ user }) {
                         }}
                         className={`relative inline-flex h-8 w-14 items-center rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 cursor-pointer ${
                           formData.excludedReferrersMode === "exclude"
-                            ? "bg-red-600 focus:ring-red-500"
+                            ? "bg-blue-600 focus:ring-blue-500"
                             : "bg-green-600 focus:ring-green-500"
                         }`}
                       >
@@ -1198,18 +1069,6 @@ export default function OnboardingClient({ user }) {
                         </div>
                       </div>
                     </div>
-
-                    {!isVerified && !hasExistingProject && (
-                      <div className="bg-orange-500/10 border border-orange-500/20 rounded-lg p-4 mb-4">
-                        <div className="flex items-center space-x-2">
-                          <div className="w-2 h-2 bg-orange-400 rounded-full animate-pulse" />
-                          <p className="text-orange-400 text-sm">
-                            Script verification pending. Install and refresh to
-                            verify.
-                          </p>
-                        </div>
-                      </div>
-                    )}
 
                     <div className="relative">
                       <pre className="bg-black/50 max-[850px]:p-2 p-4 rounded-lg max-[850px]:text-xs text-sm text-green-400 border border-slate-700 max-[850px]:whitespace-pre-wrap max-[850px]:break-all max-[850px]:overflow-hidden overflow-x-auto max-[850px]:max-w-full">
@@ -1565,41 +1424,38 @@ export default function OnboardingClient({ user }) {
                     )}
                   </div>
 
-                  {/* Action Buttons - Only show in onboarding mode */}
-                  {hasExistingProject && (
-                    <div className="flex justify-between items-center pt-6 border-t border-[var(--modal-border)]">
-                      <div className="flex space-x-3 ml-auto">
-                        <button
-                          type="button"
-                          onClick={() => handleSkip("team")}
-                          className="text-[var(--components-main-color)] hover:text-[var(--contrast-color)] py-2.5 px-6 max-sm:px-3 rounded-xl transition-all duration-200 border border-[var(--modal-border)] hover:border-[var(--primary-border-color)] hover:bg-[var(--modal-secondary-bg)] font-medium cursor-pointer"
-                        >
-                          Skip for now
-                        </button>
+                  <div className="flex justify-between items-center pt-6 border-t border-[var(--modal-border)]">
+                    <div className="flex space-x-3 ml-auto">
+                      <button
+                        type="button"
+                        onClick={() => handleSkip("team")}
+                        className="text-[var(--components-main-color)] hover:text-[var(--contrast-color)] py-2.5 px-6 max-sm:px-3 rounded-xl transition-all duration-200 border border-[var(--modal-border)] hover:border-[var(--primary-border-color)] hover:bg-[var(--modal-secondary-bg)] font-medium cursor-pointer"
+                      >
+                        Skip for now
+                      </button>
 
-                        <button
-                          type="button"
-                          onClick={() => completeStep("team")}
-                          className="group bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white py-2.5 px-8 max-sm:px-3 rounded-xl font-semibold transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105 flex items-center space-x-2 cursor-pointer"
+                      <button
+                        type="button"
+                        onClick={() => completeStep("team")}
+                        className="group bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white py-2.5 px-8 max-sm:px-3 rounded-xl font-semibold transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105 flex items-center space-x-2 cursor-pointer"
+                      >
+                        <span>Complete Setup</span>
+                        <svg
+                          className="w-4 h-4 transition-transform group-hover:translate-x-0.5 max-[412px]:hidden"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
                         >
-                          <span>Complete Setup</span>
-                          <svg
-                            className="w-4 h-4 transition-transform group-hover:translate-x-0.5 max-[412px]:hidden"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M13 7l5 5m0 0l-5 5m5-5H6"
-                            />
-                          </svg>
-                        </button>
-                      </div>
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M13 7l5 5m0 0l-5 5m5-5H6"
+                          />
+                        </svg>
+                      </button>
                     </div>
-                  )}
+                  </div>
                 </div>
               </div>
             )}

@@ -123,6 +123,10 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
 
   return (
     <>
+      <script
+        src="https://www.goescapify.com/api/embed/729b14f7-bdd5-4e8a-ab21-d84b788ed297"
+        defer
+      ></script>
       <header
         className={`fixed z-95 top-5 left-1/2 -translate-x-1/2 w-[95%] max-w-7xl min-[1600px]:max-w-[90rem] rounded-xl transition-all duration-500 bg-[var(--primary-bg)] ${
           isScrolled
