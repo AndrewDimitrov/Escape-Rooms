@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useSession } from "next-auth/react";
 import SidebarSkeleton from "@/app/components/skeletons/SidebarSkeleton";
 import { initializeTheme } from "@/utils/themeManager";
 
@@ -15,11 +14,10 @@ const menuItems = [
   { name: "Team", icon: "/team.svg", href: "/team" },
 ];
 
-export default function Sidebar() {
+export default function Sidebar({ session }) {
   const [isLoading, setIsLoading] = useState(true);
   const [isExpanded, setIsExpanded] = useState(true);
   const pathname = usePathname();
-  const { data: session, status } = useSession();
   const [displayName, setDisplayName] = useState(session?.user?.name || "");
 
   useEffect(() => {

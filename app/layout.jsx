@@ -1,6 +1,4 @@
 import { Inter } from "next/font/google";
-import Toaster from "@/components/Toaster";
-import { Providers } from "./providers";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"] });
@@ -25,12 +23,7 @@ export default async function RootLayout({ children }) {
           }}
         />
       </head>
-      <body className={inter.className}>
-        <Providers>
-          <Toaster />
-          {children}
-        </Providers>
-      </body>
+      <body className={inter.className}>{children}</body>
     </html>
   );
 }

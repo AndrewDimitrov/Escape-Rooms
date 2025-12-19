@@ -234,12 +234,41 @@ export async function PATCH(request, { params }) {
         }
 
         // Validate each referrer URL format
-        const urlPattern = /^[a-zA-Z0-9][a-zA-Z0-9-_.]*\.[a-zA-Z]{2,}$/;
         for (const referrer of excludedReferrers) {
-          if (referrer && !urlPattern.test(referrer)) {
+          if (!referrer || typeof referrer !== "string") {
             return NextResponse.json(
               {
-                error: `Invalid referrer URL format: ${referrer}`,
+                error: "Each referrer must be a non-empty string",
+              },
+              { status: 400 }
+            );
+          }
+
+          try {
+            // Try to parse as URL - this handles full URLs with protocols
+            let urlToParse = referrer.trim();
+
+            // If no protocol, add https:// for validation
+            if (!urlToParse.match(/^https?:\/\//i)) {
+              urlToParse = "https://" + urlToParse;
+            }
+
+            const parsedUrl = new URL(urlToParse);
+
+            // Validate hostname exists and has at least one dot (domain.tld)
+            if (!parsedUrl.hostname || !parsedUrl.hostname.includes(".")) {
+              throw new Error("Invalid domain");
+            }
+
+            // Check for valid TLD (at least 2 characters)
+            const tld = parsedUrl.hostname.split(".").pop();
+            if (!tld || tld.length < 2) {
+              throw new Error("Invalid TLD");
+            }
+          } catch (e) {
+            return NextResponse.json(
+              {
+                error: `Invalid referrer URL format: ${referrer}. Please provide a valid domain or full URL (e.g., example.com, https://example.com, www.facebook.com/page)`,
               },
               { status: 400 }
             );

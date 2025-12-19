@@ -1,7 +1,3 @@
-import { SessionProvider } from "next-auth/react";
-
 export function Providers({ children }) {
-  return (
-    <SessionProvider refetchOnWindowFocus={false}>{children}</SessionProvider>
-  );
+  return <>{children}</>;
 }
