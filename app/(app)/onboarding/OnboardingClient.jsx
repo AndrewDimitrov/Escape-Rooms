@@ -730,9 +730,14 @@ export default function OnboardingClient({ user }) {
                     </h3>
                   </div>
 
-                  <p className="text-[var(--components-main-color)] text-sm mb-4">
+                  <p className="text-[var(--components-main-color)] text-sm mb-1">
                     Prevent the game from showing for visitors coming from
                     specific websites.
+                  </p>
+
+                  <p class="text-xs text-amber-600 italic mb-4">
+                    * Might not always be correct due to browser privacy
+                    settings or ad blockers
                   </p>
 
                   <div className="mb-2 p-3 bg-[var(--modal-bg)] rounded-lg border border-[var(--modal-border)]">

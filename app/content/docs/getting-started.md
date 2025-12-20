@@ -22,6 +22,7 @@ Go to the <link>/onboarding|onboarding</link> page to configure your game settin
 - <b>Excluded Referrers</b> - Control who can see your game. Leave empty to allow all visitors to see it.
   -- 'Don't show the game for visitors coming from these websites' (red button) means the game <b>will not appear for users arriving from any URL in the list</b>.
   -- 'Show the game only for visitors coming from these websites' (green button) means the game <b>will appear only for users arriving from URLs in the list</b>.
+  <b>* Might not always be correct due to browser privacy settings or ad blockers</b>
 - <b>Discount Options</b>
   -- Choose between a fixed discount or a percentage-based one.
   -- Enter the discount amount.

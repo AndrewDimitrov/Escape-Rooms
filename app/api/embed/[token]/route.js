@@ -132,279 +132,230 @@ export async function GET(request, { params }) {
           project.settings?.excludedReferrersMode || "exclude"
         }";
 
-// Platform detection (runs once, stores in memory)
-var detectedReferral = null;
-var platformDomains = {
-  facebook: ['l.facebook.com', 'facebook.com', 'fb.com', 'm.facebook.com'],
-  twitter: ['t.co', 'twitter.com', 'x.com'],
-  google: ['google.com', 'google.co.uk', 'google.ca'],
-  instagram: ['instagram.com', 'l.instagram.com'],
-  linkedin: ['linkedin.com', 'lnkd.in'],
-  tiktok: ['tiktok.com']
-};
+        // Platform detection (runs once, stores in memory)
+        var detectedReferral = null;
+        var platformDomains = {
+          facebook: ['l.facebook.com', 'facebook.com', 'fb.com', 'm.facebook.com'],
+          twitter: ['t.co', 'twitter.com', 'x.com'],
+          google: ['google.com', 'google.co.uk', 'google.ca'],
+          instagram: ['instagram.com', 'l.instagram.com'],
+          linkedin: ['linkedin.com', 'lnkd.in'],
+          tiktok: ['tiktok.com']
+        };
 
-var uaMarkers = {
-  facebook: ['FBAN', 'FBAV', 'FB_IAB'],
-  instagram: ['Instagram'],
-  tiktok: ['TikTok', 'musical_ly']
-};
+        var uaMarkers = {
+          facebook: ['FBAN', 'FBAV', 'FB_IAB'],
+          instagram: ['Instagram'],
+          tiktok: ['TikTok', 'musical_ly']
+        };
 
-var platform = null;
-var confidence = 'unknown';
-var signal = null;
+        var platform = null;
+        var confidence = 'unknown';
+        var signal = null;
 
-// Check URL parameters first (strong signal of redirect)
-var urlParams = new URLSearchParams(window.location.search);
-console.log('[REFERRAL] Checking URL parameters:', window.location.search);
+        // Check URL parameters first (strong signal of redirect)
+        var urlParams = new URLSearchParams(window.location.search);
 
-if (urlParams.has('fbclid')) {
-  platform = 'facebook';
-  confidence = 'strong';
-  signal = 'url_param';
-  console.log('[REFERRAL] DETECTED from URL param - Platform: facebook | Parameter: fbclid | Confidence: strong');
-} else if (urlParams.has('gclid')) {
-  platform = 'google';
-  confidence = 'strong';
-  signal = 'url_param';
-  console.log('[REFERRAL] DETECTED from URL param - Platform: google | Parameter: gclid | Confidence: strong');
-} else if (urlParams.has('msclkid')) {
-  platform = 'microsoft';
-  confidence = 'strong';
-  signal = 'url_param';
-  console.log('[REFERRAL] DETECTED from URL param - Platform: microsoft | Parameter: msclkid | Confidence: strong');
-} else {
-  console.log('[REFERRAL] No tracking parameters found');
-}
-
-// Check document.referrer if no URL param detection
-if (!platform) {
-  var referer = document.referrer.toLowerCase();
-  console.log('[REFERRAL] document.referrer:', document.referrer);
-
-  if (referer) {
-    for (var plat in platformDomains) {
-      var domains = platformDomains[plat];
-      for (var i = 0; i < domains.length; i++) {
-        if (referer.indexOf(domains[i]) !== -1) {
-          platform = plat;
+        if (urlParams.has('fbclid')) {
+          platform = 'facebook';
           confidence = 'strong';
-          signal = 'referer';
-          console.log('[REFERRAL] MATCH FOUND - Platform:', plat, '| Domain:', domains[i], '| Confidence: strong');
-          break;
+          signal = 'url_param';
+        } else if (urlParams.has('gclid')) {
+          platform = 'google';
+          confidence = 'strong';
+          signal = 'url_param';
+        } else if (urlParams.has('msclkid')) {
+          platform = 'microsoft';
+          confidence = 'strong';
+          signal = 'url_param';
         }
-      }
-      if (platform) break;
-    }
-  } else {
-    console.log('[REFERRAL] No referrer header found');
-  }
-}
 
-// Check User-Agent if still no detection
-if (!platform) {
-  var ua = navigator.userAgent;
-  console.log('[REFERRAL] Checking User-Agent:', ua);
-  
-  for (var plat in uaMarkers) {
-    var markers = uaMarkers[plat];
-    for (var i = 0; i < markers.length; i++) {
-      if (ua.indexOf(markers[i]) !== -1) {
-        platform = plat;
-        confidence = 'strong';
-        signal = 'user-agent';
-        console.log('[REFERRAL] UA MATCH - Platform:', plat, '| Marker:', markers[i], '| Confidence: strong');
-        break;
-      }
-    }
-    if (platform) break;
-  }
-}
+        // Check document.referrer if no URL param detection
+        if (!platform) {
+          var referer = document.referrer.toLowerCase();
 
-// Store detection result
-if (platform && confidence === 'strong') {
-  detectedReferral = {
-    platform: platform,
-    confidence: confidence,
-    signal: signal,
-    detectedAt: new Date().toISOString()
-  };
-  console.log('[REFERRAL] Detection stored:', detectedReferral);
-} else {
-  console.log('[REFERRAL] No platform detected - confidence: unknown');
-}
-
-function isReferrerAllowed() {
-  const referrers = ${JSON.stringify(
-    project.settings?.excludedReferrers || []
-  )};
-  const mode = "${project.settings?.excludedReferrersMode || "exclude"}";
-  
-  console.log('[REFERRAL] isReferrerAllowed - mode:', mode, '| configured referrers:', referrers);
-  
-  // If no referrers configured:
-  // EXCLUDE mode: allow everyone (nothing to exclude)
-  // INCLUDE mode: block everyone (no one to include)
-  if (!referrers || referrers.length === 0) {
-    const allowed = mode === 'exclude';
-    console.log('[REFERRAL] No referrers configured - mode:', mode, '- Result:', allowed ? 'ALLOWED (exclude mode with empty list)' : 'BLOCKED (include mode with empty list)');
-    return allowed;
-  }
-  
-  // If we detected a platform (fbclid, gclid, etc.), use that for matching
-  if (detectedReferral && detectedReferral.platform) {
-    console.log('[REFERRAL] Using detected platform for matching:', detectedReferral.platform);
-    
-    // Map platform to domain for comparison
-    const platformToDomain = {
-      facebook: 'facebook.com',
-      google: 'google.com',
-      twitter: 'twitter.com',
-      instagram: 'instagram.com',
-      linkedin: 'linkedin.com',
-      tiktok: 'tiktok.com',
-      microsoft: 'microsoft.com'
-    };
-    
-    const detectedDomain = platformToDomain[detectedReferral.platform];
-    
-    const matchesAny = referrers.some(function(allowed) {
-      try {
-        let allowedUrl = allowed.trim();
-        if (!allowedUrl) return false;
-        
-        if (!allowedUrl.match(/^https?:\\/\\//i)) {
-          allowedUrl = 'https://' + allowedUrl;
+          if (referer) {
+            for (var plat in platformDomains) {
+              var domains = platformDomains[plat];
+              for (var i = 0; i < domains.length; i++) {
+                if (referer.indexOf(domains[i]) !== -1) {
+                  platform = plat;
+                  confidence = 'strong';
+                  signal = 'referer';
+                  break;
+                }
+              }
+              if (platform) break;
+            }
+          }
         }
-        
-        const allowedUrlObj = new URL(allowedUrl);
-        const allowedHostname = allowedUrlObj.hostname.toLowerCase().replace(/^www\\./, '');
-        
-        const matches = detectedDomain === allowedHostname || 
-               detectedDomain.endsWith('.' + allowedHostname) ||
-               allowedHostname.endsWith('.' + detectedDomain);
-        
-        if (matches) {
-          console.log('[REFERRAL] Detected platform matches configured domain:', allowedHostname);
+
+        // Check User-Agent if still no detection
+        if (!platform) {
+          var ua = navigator.userAgent;
+          
+          for (var plat in uaMarkers) {
+            var markers = uaMarkers[plat];
+            for (var i = 0; i < markers.length; i++) {
+              if (ua.indexOf(markers[i]) !== -1) {
+                platform = plat;
+                confidence = 'strong';
+                signal = 'user-agent';
+                break;
+              }
+            }
+            if (platform) break;
+          }
         }
-        
-        return matches;
-      } catch (e) {
-        return false;
-      }
-    });
-    
-    const allowed = mode === 'include' ? matchesAny : !matchesAny;
-    
-    if (mode === 'exclude') {
-      console.log('[REFERRAL] EXCLUDE mode - Platform matches list:', matchesAny, '- Result:', allowed ? 'ALLOWED (not in exclude list)' : 'BLOCKED (in exclude list)');
-    } else {
-      console.log('[REFERRAL] INCLUDE mode - Platform matches list:', matchesAny, '- Result:', allowed ? 'ALLOWED (in include list)' : 'BLOCKED (not in include list)');
-    }
-    
-    return allowed;
-  }
-  
-  // Fallback to checking document.referrer
-  const referrer = document.referrer;
-  
-  if (!referrer) {
-    const allowed = mode === 'exclude';
-    console.log('[REFERRAL] No referrer or platform detected - mode:', mode, '- Result:', allowed ? 'ALLOWED (exclude mode allows no referrer)' : 'BLOCKED (include mode requires referrer match)');
-    return allowed;
-  }
-  
-  try {
-    const referrerUrl = new URL(referrer.toLowerCase());
-    const referrerHostname = referrerUrl.hostname.replace(/^www\\./, '');
-    console.log('[REFERRAL] Checking referrer hostname:', referrerHostname);
-    
-    const matchesAny = referrers.some(function(allowed) {
-      try {
-        let allowedUrl = allowed.trim();
-        if (!allowedUrl) return false;
-        
-        if (!allowedUrl.match(/^https?:\\/\\//i)) {
-          allowedUrl = 'https://' + allowedUrl;
+
+        // Store detection result
+        if (platform && confidence === 'strong') {
+          detectedReferral = {
+            platform: platform,
+            confidence: confidence,
+            signal: signal,
+            detectedAt: new Date().toISOString()
+          };
         }
-        
-        const allowedUrlObj = new URL(allowedUrl);
-        const allowedHostname = allowedUrlObj.hostname.toLowerCase().replace(/^www\\./, '');
-        
-        const matches = referrerHostname === allowedHostname || 
-               referrerHostname.endsWith('.' + allowedHostname);
-        
-        if (matches) {
-          console.log('[REFERRAL] Referrer matches configured domain:', allowedHostname);
+
+        function isReferrerAllowed() {
+          const referrers = ${JSON.stringify(
+            project.settings?.excludedReferrers || []
+          )};
+          const mode = "${
+            project.settings?.excludedReferrersMode || "exclude"
+          }";
+          
+          
+          // If no referrers configured:
+          // EXCLUDE mode: allow everyone (nothing to exclude)
+          // INCLUDE mode: block everyone (no one to include)
+          if (!referrers || referrers.length === 0) {
+            const allowed = mode === 'exclude';
+            return allowed;
+          }
+          
+          // If we detected a platform (fbclid, gclid, etc.), use that for matching
+          if (detectedReferral && detectedReferral.platform) {
+            // Map platform to domain for comparison
+            const platformToDomain = {
+              facebook: 'facebook.com',
+              google: 'google.com',
+              twitter: 'twitter.com',
+              instagram: 'instagram.com',
+              linkedin: 'linkedin.com',
+              tiktok: 'tiktok.com',
+              microsoft: 'microsoft.com'
+            };
+            
+            const detectedDomain = platformToDomain[detectedReferral.platform];
+            
+            const matchesAny = referrers.some(function(allowed) {
+              try {
+                let allowedUrl = allowed.trim();
+                if (!allowedUrl) return false;
+                
+                if (!allowedUrl.match(/^https?:\\/\\//i)) {
+                  allowedUrl = 'https://' + allowedUrl;
+                }
+                
+                const allowedUrlObj = new URL(allowedUrl);
+                const allowedHostname = allowedUrlObj.hostname.toLowerCase().replace(/^www\\./, '');
+                
+                const matches = detectedDomain === allowedHostname || 
+                      detectedDomain.endsWith('.' + allowedHostname) ||
+                      allowedHostname.endsWith('.' + detectedDomain);
+                
+                return matches;
+              } catch (e) {
+                return false;
+              }
+            });
+            
+            const allowed = mode === 'include' ? matchesAny : !matchesAny;
+            
+            return allowed;
+          }
+          
+          // Fallback to checking document.referrer
+          const referrer = document.referrer;
+          
+          if (!referrer) {
+            const allowed = mode === 'exclude';
+            return allowed;
+          }
+          
+          try {
+            const referrerUrl = new URL(referrer.toLowerCase());
+            const referrerHostname = referrerUrl.hostname.replace(/^www\\./, '');
+            
+            const matchesAny = referrers.some(function(allowed) {
+              try {
+                let allowedUrl = allowed.trim();
+                if (!allowedUrl) return false;
+                
+                if (!allowedUrl.match(/^https?:\\/\\//i)) {
+                  allowedUrl = 'https://' + allowedUrl;
+                }
+                
+                const allowedUrlObj = new URL(allowedUrl);
+                const allowedHostname = allowedUrlObj.hostname.toLowerCase().replace(/^www\\./, '');
+                
+                const matches = referrerHostname === allowedHostname || 
+                      referrerHostname.endsWith('.' + allowedHostname);
+                
+                return matches;
+              } catch (e) {
+                return false;
+              }
+            });
+            
+            const allowed = mode === 'include' ? matchesAny : !matchesAny;
+            
+            return allowed;
+            
+          } catch (error) {
+            console.log('[REFERRAL] Error parsing referrer:', error);
+            return mode === 'exclude';
+          }
         }
-        
-        return matches;
-      } catch (e) {
-        return false;
-      }
-    });
-    
-    const allowed = mode === 'include' ? matchesAny : !matchesAny;
-    
-    if (mode === 'exclude') {
-      console.log('[REFERRAL] EXCLUDE mode - Referrer matches list:', matchesAny, '- Result:', allowed ? 'ALLOWED (not in exclude list)' : 'BLOCKED (in exclude list)');
-    } else {
-      console.log('[REFERRAL] INCLUDE mode - Referrer matches list:', matchesAny, '- Result:', allowed ? 'ALLOWED (in include list)' : 'BLOCKED (not in include list)');
-    }
-    
-    return allowed;
-    
-  } catch (error) {
-    console.log('[REFERRAL] Error parsing referrer:', error);
-    return mode === 'exclude';
-  }
-}
 
-function isCorrectDomain() {
-  let websiteUrl = ${JSON.stringify(
-    project.settings?.websiteUrl || project.websiteUrl || ""
-  )};
-  websiteUrl = websiteUrl.trim();
-  
-  console.log('[REFERRAL] isCorrectDomain - configured URL:', websiteUrl, '| current hostname:', window.location.hostname);
-  
-  if (!websiteUrl || websiteUrl === "null" || websiteUrl === "undefined") {
-    console.log('[REFERRAL] No domain restriction - ALLOWED');
-    return true;
-  }
-  
-  try {
-    if (!websiteUrl.startsWith("http://") && !websiteUrl.startsWith("https://")) {
-      websiteUrl = "https://" + websiteUrl;
-    }
+        function isCorrectDomain() {
+          let websiteUrl = ${JSON.stringify(
+            project.settings?.websiteUrl || project.websiteUrl || ""
+          )};
+          websiteUrl = websiteUrl.trim();
+                    
+          if (!websiteUrl || websiteUrl === "null" || websiteUrl === "undefined") {
+            return true;
+          }
+          
+          try {
+            if (!websiteUrl.startsWith("http://") && !websiteUrl.startsWith("https://")) {
+              websiteUrl = "https://" + websiteUrl;
+            }
 
-    const configuredUrl = new URL(websiteUrl);
-    const currentHostname = window.location.hostname.toLowerCase();
-    const allowedHostname = configuredUrl.hostname.toLowerCase();
-    
-    const normalizedCurrent = currentHostname.replace(/^www\\./, '');
-    const normalizedAllowed = allowedHostname.replace(/^www\\./, '');
+            const configuredUrl = new URL(websiteUrl);
+            const currentHostname = window.location.hostname.toLowerCase();
+            const allowedHostname = configuredUrl.hostname.toLowerCase();
+            
+            const normalizedCurrent = currentHostname.replace(/^www\\./, '');
+            const normalizedAllowed = allowedHostname.replace(/^www\\./, '');
 
-    const matches = normalizedCurrent === normalizedAllowed || 
-           normalizedCurrent.endsWith('.' + normalizedAllowed);
-    
-    console.log('[REFERRAL] Domain check:', matches ? 'ALLOWED' : 'BLOCKED', '| normalized current:', normalizedCurrent, '| normalized allowed:', normalizedAllowed);
-    return matches;
-    
-  } catch (error) {
-    console.log('[REFERRAL] Error parsing domain:', error);
-    return true;
-  }
-}
+            const matches = normalizedCurrent === normalizedAllowed || 
+                  normalizedCurrent.endsWith('.' + normalizedAllowed);
+            
+            return matches;
+          } catch (error) {
+            return true;
+          }
+        }
 
-const isBlocked = !isReferrerAllowed() || !isCorrectDomain();
+        const isBlocked = !isReferrerAllowed() || !isCorrectDomain();
 
-console.log('[REFERRAL] =================================');
-console.log('[REFERRAL] FINAL RESULT:', isBlocked ? 'BLOCKED ❌' : 'ALLOWED ✅');
-console.log('[REFERRAL] =================================');
-
-if (isBlocked) {
-  return;
-}
+        if (isBlocked) {
+          return;
+        }
 
         // Batch tracking data
         const trackingData = {
