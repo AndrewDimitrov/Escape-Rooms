@@ -4,6 +4,15 @@ import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"] });
 
+export const metadata = {
+  title: "GoEscapify - Increase Your Escape Room Bookings",
+  description:
+    "Boost your escape room bookings with interactive tools that convert website visitors into paying customers. Purpose-built for escape room owners.",
+  icons: {
+    icon: "/favicon.ico",
+  },
+};
+
 export default async function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
@@ -23,6 +32,13 @@ export default async function RootLayout({ children }) {
             `,
           }}
         />
+        {process.env.NODE_ENV === "production" && (
+          <script
+            defer
+            src="https://cloud.umami.is/script.js"
+            data-website-id="0617294b-cd93-483e-8486-66776de920ec"
+          ></script>
+        )}
       </head>
       <body className={inter.className}>
         <Toaster />
