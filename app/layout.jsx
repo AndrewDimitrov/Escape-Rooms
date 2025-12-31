@@ -1,3 +1,4 @@
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import Toaster from "@/components/Toaster";
 import { Inter } from "next/font/google";
 import "./globals.css";
@@ -43,6 +44,7 @@ export default async function RootLayout({ children }) {
       <body className={inter.className}>
         <Toaster />
         {children}
+        <SpeedInsights />
       </body>
     </html>
   );
