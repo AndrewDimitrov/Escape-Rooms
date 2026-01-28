@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { useSmoothScroll } from "./components/ScrollContext";
 
@@ -443,7 +443,7 @@ const HeroSection = () => {
           <span className="inline sm:inline-block">Visitors into</span>
         </span>
         <br />
-        <span className="inline-block relative -rotate-[0.8deg] bg-[var(--landingHeroComponent)] px-2">
+        <span className="inline-block relative  px-2">
           <span className="relative z-10 text-[var(--primary-bg)]">
             Escape Room Players
           </span>
@@ -522,19 +522,12 @@ const HeroSection = () => {
 };
 
 export default function RetroLandingPage() {
-  const [shouldShowCanvas, setShouldShowCanvas] = useState(false);
-
-  useEffect(() => {
-    // Only run on client
-    setShouldShowCanvas(window.innerWidth >= 1024);
-  }, []);
-
   return (
     <div
       id="home"
       className="relative w-full min-h-screen overflow-hidden bg-[var(--primary-bg)]"
     >
-      {shouldShowCanvas && <AnimatedBackground />}
+      <AnimatedBackground />
       <HeroSection />
     </div>
   );

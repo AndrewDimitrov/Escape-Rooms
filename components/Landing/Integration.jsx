@@ -50,7 +50,7 @@ const Integration = () => {
                 className="flex-shrink-0"
               >
                 <div className="relative">
-                  <div className="w-44 h-44 md:w-48 md:h-48 lg:w-52 lg:h-52 rounded-2xl md:rounded-3xl bg-[var(--component-bg)] border-4 border-[var(--primary-border-color)] flex items-center justify-center shadow-[8px_8px_0px_0px_var(--primary-border-color)] md:shadow-[10px_10px_0px_0px_var(--primary-border-color)] transform hover:translate-x-2 hover:translate-y-2 hover:shadow-[4px_4px_0px_0px_var(--primary-border-color)] md:hover:shadow-[6px_6px_0px_0px_var(--primary-border-color)] transition-all duration-200 p-6 md:p-8">
+                  <div className="w-40 h-40 lg:w-52 lg:h-52 rounded-2xl md:rounded-3xl bg-[var(--component-bg)] border-4 border-[var(--primary-border-color)] flex items-center justify-center shadow-[8px_8px_0px_0px_var(--primary-border-color)] md:shadow-[10px_10px_0px_0px_var(--primary-border-color)] transform hover:translate-x-2 hover:translate-y-2 hover:shadow-[4px_4px_0px_0px_var(--primary-border-color)] md:hover:shadow-[6px_6px_0px_0px_var(--primary-border-color)] transition-all duration-200 p-6">
                     <img
                       src="/landingPage/bookeo_logo.webp"
                       alt="Bookeo"
@@ -82,7 +82,7 @@ const Integration = () => {
                 className="flex-shrink-0"
               >
                 <div className="relative">
-                  <div className="w-44 h-44 md:w-48 md:h-48 lg:w-52 lg:h-52 rounded-2xl md:rounded-3xl bg-[var(--component-bg)] border-4 border-[var(--primary-border-color)] flex items-center justify-center shadow-[8px_8px_0px_0px_var(--primary-border-color)] md:shadow-[10px_10px_0px_0px_var(--primary-border-color)] transform hover:translate-x-2 hover:translate-y-2 hover:shadow-[4px_4px_0px_0px_var(--primary-border-color)] md:hover:shadow-[6px_6px_0px_0px_var(--primary-border-color)] transition-all duration-200 p-6 md:p-8">
+                  <div className="w-40 h-40 lg:w-52 lg:h-52 rounded-2xl md:rounded-3xl bg-[var(--component-bg)] border-4 border-[var(--primary-border-color)] flex items-center justify-center shadow-[8px_8px_0px_0px_var(--primary-border-color)] md:shadow-[10px_10px_0px_0px_var(--primary-border-color)] transform hover:translate-x-2 hover:translate-y-2 hover:shadow-[4px_4px_0px_0px_var(--primary-border-color)] md:hover:shadow-[6px_6px_0px_0px_var(--primary-border-color)] transition-all duration-200 p-6">
                     <img
                       src="/landingPage/resova_logo.webp"
                       alt="Resova"
@@ -114,7 +114,7 @@ const Integration = () => {
                 className="flex-shrink-0"
               >
                 <div className="relative">
-                  <div className="w-44 h-44 md:w-48 md:h-48 lg:w-52 lg:h-52 rounded-2xl md:rounded-3xl bg-[var(--component-bg)] border-4 border-[var(--primary-border-color)] flex items-center justify-center shadow-[8px_8px_0px_0px_var(--primary-border-color)] md:shadow-[10px_10px_0px_0px_var(--primary-border-color)] transform hover:translate-x-2 hover:translate-y-2 hover:shadow-[4px_4px_0px_0px_var(--primary-border-color)] md:hover:shadow-[6px_6px_0px_0px_var(--primary-border-color)] transition-all duration-200 p-6 md:p-8">
+                  <div className="w-40 h-40 lg:w-52 lg:h-52 rounded-2xl md:rounded-3xl bg-[var(--component-bg)] border-4 border-[var(--primary-border-color)] flex items-center justify-center shadow-[8px_8px_0px_0px_var(--primary-border-color)] md:shadow-[10px_10px_0px_0px_var(--primary-border-color)] transform hover:translate-x-2 hover:translate-y-2 hover:shadow-[4px_4px_0px_0px_var(--primary-border-color)] md:hover:shadow-[6px_6px_0px_0px_var(--primary-border-color)] transition-all duration-200 p-6">
                     <img
                       src="/landingPage/offthecouch.webp"
                       alt="Off The Couch"
