@@ -143,7 +143,9 @@ const Integration = () => {
               <p className="text-base md:text-lg min-[1700px]:!text-xl text-[var(--contrast-color)] font-bold">
                 Missing your Booking System? &nbsp;
                 <a
-                  onClick={() => {
+                  href="#support"
+                  onClick={(e) => {
+                    e.preventDefault();
                     scrollTo("support");
                     openContactFormWithTopic("integration");
                   }}

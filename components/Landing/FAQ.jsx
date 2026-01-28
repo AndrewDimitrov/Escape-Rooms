@@ -72,7 +72,11 @@ export default function FAQ() {
 
               {/* CTA Link */}
               <a
-                onClick={() => scrollTo("support")}
+                href="#support"
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollTo("support");
+                }}
                 className="inline-flex items-center gap-3 mt-8 px-6 py-3 text-base md:text-lg min-[1700px]:!text-xl font-bold text-[var(--contrast-color)] border-2 border-[var(--contrast-color)] hover:bg-[var(--contrast-color)] hover:text-[var(--primary-bg)] transition-all duration-300 transform hover:translate-x-2 hover:shadow-[6px_6px_0px_0px_var(--secondary-bg)] shadow-[4px_4px_0px_0px_var(--secondary-bg)] group cursor-pointer"
               >
                 <span>Other Questions?</span>

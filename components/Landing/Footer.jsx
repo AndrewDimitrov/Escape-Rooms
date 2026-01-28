@@ -42,7 +42,11 @@ export default function Footer() {
             <ul className="space-y-3">
               <li>
                 <a
-                  onClick={() => scrollTo("home")}
+                  href="#home"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollTo("home");
+                  }}
                   className="hover:text-white min-[1700px]:!text-lg transition-colors cursor-pointer"
                 >
                   Home
@@ -50,7 +54,11 @@ export default function Footer() {
               </li>
               <li>
                 <a
-                  onClick={() => scrollTo("features")}
+                  href="#features"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollTo("features");
+                  }}
                   className="hover:text-white min-[1700px]:!text-lg transition-colors cursor-pointer"
                 >
                   Features
@@ -58,7 +66,11 @@ export default function Footer() {
               </li>
               <li>
                 <a
-                  onClick={() => scrollTo("pricing")}
+                  href="#pricing"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollTo("pricing");
+                  }}
                   className="hover:text-white min-[1700px]:!text-lg transition-colors cursor-pointer"
                 >
                   Pricing
@@ -75,10 +87,10 @@ export default function Footer() {
             <ul className="space-y-3">
               <li>
                 <a
-                  href="mailto:andrew@goescapify.com"
+                  href="mailto:support@goescapify.com"
                   className="hover:text-white min-[1700px]:!text-lg transition-colors"
                 >
-                  andrew@goescapify.com
+                  support@goescapify.com
                 </a>
               </li>
             </ul>

@@ -11,7 +11,7 @@ export default function PricingComponent({ isLoggedIn = false }) {
       id: 1,
       name: "Early Access",
       subtitle: "Free for early adopters",
-      price: "0",
+      price: "99",
       period: "month",
       stickerText: "Custom Dashboard",
       stickerIcon: Target,
@@ -285,8 +285,10 @@ export default function PricingComponent({ isLoggedIn = false }) {
             <p className="text-xs sm:text-sm md:text-base text-[var(--contrast-color)] font-black">
               Have any questions?&nbsp;
               <a
+                href="#support"
                 className="underline decoration-2 underline-offset-4 hover:text-[var(--components-main-text)] transition-colors cursor-pointer"
                 onClick={() => {
+                  e.preventDefault();
                   scrollTo("support");
                   openContactFormWithTopic("pricing");
                 }}

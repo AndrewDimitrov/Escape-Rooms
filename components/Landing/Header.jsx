@@ -25,7 +25,7 @@ const setTheme = (theme) => {
   document.documentElement.setAttribute("data-theme", effectiveTheme);
 
   window.dispatchEvent(
-    new CustomEvent("themeChange", { detail: { theme: effectiveTheme } })
+    new CustomEvent("themeChange", { detail: { theme: effectiveTheme } }),
   );
 
   setTimeout(() => {
@@ -154,31 +154,51 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
             aria-label="Main navigation"
           >
             <a
-              onClick={() => scrollTo("home")}
+              href="#home"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollTo("home");
+              }}
               className="relative text-[var(--contrast-color)] px-4 py-2 min-[1600px]:px-6 min-[1600px]:py-3 min-[1600px]:text-xl rounded-lg duration-200 hover:bg-[var(--secondary-bg)] font-medium border-2 border-transparent hover:border-[var(--contrast-color)] cursor-pointer"
             >
               Home
             </a>
             <a
-              onClick={() => scrollTo("features")}
+              href="#features"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollTo("features");
+              }}
               className="relative text-[var(--contrast-color)] px-4 py-2 min-[1600px]:px-6 min-[1600px]:py-3 min-[1600px]:text-xl rounded-lg duration-200 hover:bg-[var(--secondary-bg)] font-medium border-2 border-transparent hover:border-[var(--contrast-color)] cursor-pointer"
             >
               Features
             </a>
             <a
-              onClick={() => scrollTo("faq")}
+              href="#faq"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollTo("faq");
+              }}
               className="relative text-[var(--contrast-color)] px-4 py-2 min-[1600px]:px-6 min-[1600px]:py-3 min-[1600px]:text-xl rounded-lg duration-200 hover:bg-[var(--secondary-bg)] font-medium border-2 border-transparent hover:border-[var(--contrast-color)] cursor-pointer"
             >
               FAQ
             </a>
             <a
-              onClick={() => scrollTo("pricing")}
+              href="#pricing"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollTo("pricing");
+              }}
               className="relative text-[var(--contrast-color)] px-4 py-2 min-[1600px]:px-6 min-[1600px]:py-3 min-[1600px]:text-xl rounded-lg duration-200 hover:bg-[var(--secondary-bg)] font-medium border-2 border-transparent hover:border-[var(--contrast-color)] cursor-pointer"
             >
               Pricing
             </a>
             <a
-              onClick={() => scrollTo("support")}
+              href="#support"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollTo("support");
+              }}
               className="relative text-[var(--contrast-color)] px-4 py-2 min-[1600px]:px-6 min-[1600px]:py-3 min-[1600px]:text-xl rounded-lg duration-200 hover:bg-[var(--secondary-bg)] font-medium border-2 border-transparent hover:border-[var(--contrast-color)] cursor-pointer"
             >
               Support
@@ -423,8 +443,10 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
         >
           <nav className="py-1" aria-label="Mobile navigation">
             <a
+              href="#home"
               className="block px-6 py-3 text-[var(--contrast-color)] hover:bg-[var(--secondary-bg)] transition-all duration-200 font-medium border-b border-[var(--primary-border-color)]"
               onClick={(e) => {
+                e.preventDefault();
                 setIsMobileMenuOpen(false);
                 scrollTo("home");
               }}
@@ -433,8 +455,10 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
             </a>
 
             <a
+              href="#features"
               className="block px-6 py-3 text-[var(--contrast-color)] hover:bg-[var(--secondary-bg)] transition-all duration-200 font-medium border-b border-[var(--primary-border-color)]"
               onClick={(e) => {
+                e.preventDefault();
                 setIsMobileMenuOpen(false);
                 scrollTo("features");
               }}
@@ -443,8 +467,10 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
             </a>
 
             <a
+              href="#faq"
               className="block px-6 py-3 text-[var(--contrast-color)] hover:bg-[var(--secondary-bg)] transition-all duration-200 font-medium border-b border-[var(--primary-border-color)]"
               onClick={(e) => {
+                e.preventDefault();
                 setIsMobileMenuOpen(false);
                 scrollTo("faq");
               }}
@@ -453,8 +479,10 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
             </a>
 
             <a
+              href="#pricing"
               className="block px-6 py-3 text-[var(--contrast-color)] hover:bg-[var(--secondary-bg)] transition-all duration-200 font-medium border-b border-[var(--primary-border-color)]"
               onClick={(e) => {
+                e.preventDefault();
                 setIsMobileMenuOpen(false);
                 scrollTo("pricing");
               }}
@@ -463,8 +491,10 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
             </a>
 
             <a
+              href="#support"
               className="block px-6 py-3 text-[var(--contrast-color)] hover:bg-[var(--secondary-bg)] transition-all duration-200 font-medium border-b border-[var(--primary-border-color)]"
               onClick={(e) => {
+                e.preventDefault();
                 setIsMobileMenuOpen(false);
                 scrollTo("support");
               }}

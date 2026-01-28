@@ -21,11 +21,22 @@ const nextConfig = {
         headers: [
           {
             key: "Cache-Control",
-            value: "public, max-age=3600, immutable",
+            value: "public, max-age=31536000, immutable",
           },
         ],
       },
     ];
+  },
+
+  webpack: (config, { isServer }) => {
+    if (!isServer) {
+      config.resolve.alias = {
+        ...config.resolve.alias,
+        "next/dist/build/polyfills/polyfill-module":
+          require.resolve("./src/lib/modern-polyfill.js"),
+      };
+    }
+    return config;
   },
 };
 

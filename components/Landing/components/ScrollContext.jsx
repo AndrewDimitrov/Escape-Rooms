@@ -14,9 +14,16 @@ export function useSmoothScroll() {
     const element = document.getElementById(targetId);
     if (!element) return;
 
-    // Use scroll-margin-top consistently
-    element.style.scrollMarginTop = `${getScrollOffset()}px`;
-    element.scrollIntoView({ behavior: "smooth", block: "start" });
+    // Calculate position BEFORE any style changes
+    const elementPosition = element.getBoundingClientRect().top;
+    const offsetPosition =
+      elementPosition + window.pageYOffset - getScrollOffset();
+
+    // Now do the scroll without modifying element styles
+    window.scrollTo({
+      top: offsetPosition,
+      behavior: "smooth",
+    });
   };
 
   useEffect(() => {
@@ -27,13 +34,15 @@ export function useSmoothScroll() {
     const element = document.getElementById(targetId);
     if (!element) return;
 
-    // Set scroll margin
-    element.style.scrollMarginTop = `${getScrollOffset()}px`;
-
-    // Use requestAnimationFrame instead of setTimeout for smoother timing
+    // Batch layout reads together
     requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        element.scrollIntoView({ behavior: "smooth", block: "start" });
+      const elementPosition = element.getBoundingClientRect().top;
+      const offsetPosition =
+        elementPosition + window.pageYOffset - getScrollOffset();
+
+      window.scrollTo({
+        top: offsetPosition,
+        behavior: "smooth",
       });
     });
   }, []);

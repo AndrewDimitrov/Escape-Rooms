@@ -86,7 +86,7 @@ export default function TermsOfService() {
       id: "governing-law",
       title: "10. Governing Law",
       content:
-        "These Terms are governed by and construed in accordance with the laws of Bulgaria, without regard to its conflict of law principles. Any legal action or proceeding arising under these Terms shall be brought exclusively in the courts located in Sofia, Bulgaria, and you consent to their jurisdiction.",
+        "These Terms are governed by and construed in accordance with the laws of the location of residence of the creator, without regard to its conflict of law principles. Any legal action or proceeding arising under these Terms shall be brought exclusively in the courts located in the creator’s place of residence, and you consent to their jurisdiction.",
     },
     {
       id: "third-party",

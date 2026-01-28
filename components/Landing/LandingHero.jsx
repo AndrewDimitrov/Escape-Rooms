@@ -192,7 +192,7 @@ const AnimatedBackground = () => {
             -s * 0.05 * keyScale,
             -s * 0.06 * keyScale,
             s * 0.75 * keyScale,
-            s * 0.12 * keyScale
+            s * 0.12 * keyScale,
           );
 
           // Key teeth
@@ -217,7 +217,7 @@ const AnimatedBackground = () => {
             s * 0.3 * lockScale,
             Math.PI,
             0,
-            false
+            false,
           );
           ctx.stroke();
 
@@ -237,7 +237,7 @@ const AnimatedBackground = () => {
             -s * 0.4 * lockScale,
             s * 0.05 * lockScale,
             s * 0.8 * lockScale,
-            s * 0.6 * lockScale
+            s * 0.6 * lockScale,
           );
 
           // Keyhole
@@ -273,7 +273,7 @@ const AnimatedBackground = () => {
             knobRadius,
             -Math.PI / 2,
             Math.PI / 2,
-            true
+            true,
           );
           ctx.lineTo(pieceSize / 2, pieceSize / 2);
 
@@ -331,7 +331,7 @@ const AnimatedBackground = () => {
         const distanceFromVanishing = y - vanishingPointY;
         const scale = Math.min(
           2,
-          distanceFromVanishing / (canvas.height - vanishingPointY)
+          distanceFromVanishing / (canvas.height - vanishingPointY),
         );
         const lineWidth = canvas.width * scale;
 
@@ -370,7 +370,7 @@ const AnimatedBackground = () => {
           const distanceFromVanishing = y - vanishingPointY;
           const scale = Math.min(
             2,
-            distanceFromVanishing / (canvas.height - vanishingPointY)
+            distanceFromVanishing / (canvas.height - vanishingPointY),
           );
           const xOffset = -i * gridSpacing * 3 * scale;
 
@@ -414,7 +414,7 @@ const HeroSection = () => {
         className="text-[2rem] min-[390px]:text-[2.4rem] min-[430px]:text-5xl sm:text-5xl md:text-6xl lg:text-7xl min-[1700px]:!text-8xl font-bold text-center mt-[calc(65px+6%)] sm:mt-[6%] md:mt-[8%] lg:mt-[10%] xl:mt-[6%] mb-4 md:mb-6 lg:mb-10 min-[1700px]:mb-8 leading-snug md:leading-tight px-4 sm:px-6 lg:px-8 min-[1700px]:px-12"
         initial={{ opacity: 0, y: -30 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 1, ease: "easeOut" }}
+        transition={{ duration: 0.75, ease: "easeOut" }}
       >
         <span className="text-[var(--contrast-color)]">
           <span className="inline sm:inline-block">Turn Your Website</span>{" "}
@@ -434,7 +434,7 @@ const HeroSection = () => {
         className="text-lg md:text-xl min-[1700px]:!text-3xl text-[var(--components-main-color)] text-center max-w-3xl min-[1700px]:max-w-4xl mb-10 min-[1700px]:mb-12 leading-relaxed px-4 min-[1700px]:px-6"
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 1.2, ease: "easeOut" }}
+        transition={{ duration: 1, ease: "easeOut" }}
       >
         Increase Your Bookings by Transforming Curiosity into Customers.
       </motion.p>

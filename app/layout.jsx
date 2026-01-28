@@ -14,6 +14,15 @@ export const metadata = {
   },
 };
 
+if (typeof window !== "undefined") {
+  const observer = new PerformanceObserver((list) => {
+    for (const entry of list.getEntries()) {
+      console.log("Layout shift:", entry);
+    }
+  });
+  observer.observe({ entryTypes: ["layout-shift"] });
+}
+
 export default async function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
