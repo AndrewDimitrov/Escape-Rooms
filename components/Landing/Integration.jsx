@@ -54,7 +54,9 @@ const Integration = () => {
                     <img
                       src="/landingPage/bookeo_logo.webp"
                       alt="Bookeo"
-                      className="w-full h-full object-contain mb-1.5"
+                      width={400}
+                      height={400}
+                      className="object-contain mb-1.5"
                     />
                   </div>
 
@@ -84,7 +86,9 @@ const Integration = () => {
                     <img
                       src="/landingPage/resova_logo.webp"
                       alt="Resova"
-                      className="w-full h-full object-contain mb-1.5"
+                      width={256}
+                      height={256}
+                      className="object-contain mb-1.5"
                     />
                   </div>
 
@@ -114,7 +118,9 @@ const Integration = () => {
                     <img
                       src="/landingPage/offthecouch.webp"
                       alt="Off The Couch"
-                      className="w-full h-full object-contain mb-1.5 filter-[var(--checkmark-filter)]"
+                      width={250}
+                      height={250}
+                      className="object-contain mb-1.5 filter-[var(--checkmark-filter)]"
                     />
                   </div>
 

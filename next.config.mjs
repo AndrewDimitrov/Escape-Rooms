@@ -32,8 +32,10 @@ const nextConfig = {
     if (!isServer) {
       config.resolve.alias = {
         ...config.resolve.alias,
-        "next/dist/build/polyfills/polyfill-module":
-          require.resolve("./src/lib/modern-polyfill.js"),
+        "next/dist/build/polyfills/polyfill-module": path.resolve(
+          __dirname,
+          "./lib/modern-polyfill.js",
+        ),
       };
     }
     return config;
