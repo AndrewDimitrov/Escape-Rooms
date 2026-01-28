@@ -28,17 +28,12 @@ const nextConfig = {
     ];
   },
 
-  webpack: (config, { isServer }) => {
-    if (!isServer) {
-      config.resolve.alias = {
-        ...config.resolve.alias,
-        "next/dist/build/polyfills/polyfill-module": path.resolve(
-          __dirname,
-          "./lib/modern-polyfill.js",
-        ),
-      };
-    }
-    return config;
+  experimental: {
+    turbo: {
+      resolveAlias: {
+        "next/dist/build/polyfills/polyfill-module": "./lib/modern-polyfill.js",
+      },
+    },
   },
 };
 
