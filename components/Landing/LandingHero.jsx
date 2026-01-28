@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { motion } from "framer-motion";
 import { useSmoothScroll } from "./components/ScrollContext";
 
@@ -522,14 +522,19 @@ const HeroSection = () => {
 };
 
 export default function RetroLandingPage() {
+  const [shouldShowCanvas, setShouldShowCanvas] = useState(false);
+
+  useEffect(() => {
+    // Only run on client
+    setShouldShowCanvas(window.innerWidth >= 1024);
+  }, []);
+
   return (
     <div
       id="home"
       className="relative w-full min-h-screen overflow-hidden bg-[var(--primary-bg)]"
     >
-      {typeof window !== "undefined" && window.innerWidth >= 1024 && (
-        <AnimatedBackground />
-      )}
+      {shouldShowCanvas && <AnimatedBackground />}
       <HeroSection />
     </div>
   );
