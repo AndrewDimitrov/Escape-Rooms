@@ -36,7 +36,7 @@ export default function DocsSidebar({
                   title="Return to home"
                 >
                   <img
-                    src="/GoEscapify.svg"
+                    src="/GoEscapify.png"
                     alt="GoEscapify"
                     className="h-9 filter-[var(--logo-filter)]"
                   />
@@ -174,7 +174,7 @@ export default function DocsSidebar({
               className="hover:opacity-80 transition-opacity"
               title="Return to home"
             >
-              <img src="/GoEscapify.svg" alt="GoEscapify" className="h-6.5" />
+              <img src="/GoEscapify.png" alt="GoEscapify" className="h-6.5" />
             </Link>
           </div>
           <button

@@ -142,7 +142,7 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
           {/* Logo */}
           <div className="flex items-center space-x-2 z-50 filter-[var(--logo-filter)]">
             <Image
-              src="/GoEscapify.svg"
+              src="/GoEscapify.png"
               alt="GoEscapify Logo"
               width={175}
               height={100}

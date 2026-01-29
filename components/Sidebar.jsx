@@ -83,7 +83,7 @@ export default function Sidebar({ session }) {
           <div className="flex items-center justify-between p-3 max-sm:py-3.5 max-sm:px-1.5 border-b border-[var(--primary-border-color)]">
             {isExpanded && (
               <Image
-                src="/GoEscapify.svg"
+                src="/GoEscapify.png"
                 alt="GoEscapify Logo"
                 width={140}
                 height={40}
