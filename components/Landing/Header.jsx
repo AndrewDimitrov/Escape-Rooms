@@ -59,14 +59,17 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
   }, []);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-    };
+    // Defer scroll listener to after initial paint
+    const timer = setTimeout(() => {
+      const handleScroll = () => {
+        setIsScrolled(window.scrollY > 50);
+      };
 
-    window.addEventListener("scroll", handleScroll);
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
+      window.addEventListener("scroll", handleScroll);
+      return () => window.removeEventListener("scroll", handleScroll);
+    }, 100);
+
+    return () => clearTimeout(timer);
   }, []);
 
   useEffect(() => {
@@ -144,7 +147,6 @@ export default function Header({ isLoggedIn = false, isLoading = false }) {
               width={175}
               height={100}
               className="min-[1600px]:w-[200px] min-[1600px]:h-auto"
-              priority
             />
           </div>
 
